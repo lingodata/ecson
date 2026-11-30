@@ -1,6 +1,6 @@
 # 2026-11-13: implementação alinhada às mudanças da spec
 
-Sessão do agente construtor, pedida pelo coordenador. Spec em `main` 5b10548 (commits 4460255 e 5b10548 do autor). Branch `feat/spec-2026-11-13`, não integrado, sem push. Plano: `docs/superpowers/plans/2026-11-13-alinhamento-spec.md`.
+Sessão do agente construtor, pedida pelo coordenador. Spec em `main` 5b10548 (commits 4460255 e 5b10548 do autor). Branch `feat/spec-2026-11-13`, não integrado, sem push. Plano: `docs/superpowers/plans/2026-11-13-spec-alignment.md`.
 
 ## O que mudou
 
