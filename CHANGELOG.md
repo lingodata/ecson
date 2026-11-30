@@ -24,3 +24,4 @@ Session summaries in [`docs/changelog/`](docs/changelog/).
 - 2026-11-30: code and specs under Apache 2.0 (before, code was MIT), copyright 2026 Gustavo Gondim
 - 2026-11-30: family name as LingoData
 - 2026-11-30: [first npm publication preparation](docs/changelog/2026-11-30-npm.md): version 0.1.0, metadata, dependencies between repositories through npm, `bun run link-local`, `release.yml` workflow (token or trusted publishing)
+- 2026-11-30: [translation to English](docs/changelog/2026-11-30-english.md): READMEs, CHANGELOG, session summaries, decisions, spec issues, plans and design notes translated from Portuguese; files with Portuguese names renamed.
