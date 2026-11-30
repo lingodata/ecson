@@ -2,7 +2,15 @@
 
 Reference implementation of the References type set of [ECSON](../../spec/) 0.2.0 (spec section 4.2): the tag `$rel`, a reference from one value to another resource. It covers links to anything addressable by URI (URLs, URNs, `Link` header values, link objects) and references to resources of the same data source (collection objects).
 
-Runtime independent TypeScript (standard ECMAScript only, no `node:*` imports). The only dependency is [`@ecson/core`](../core/). Not published to npm yet.
+Runtime independent TypeScript (standard ECMAScript only, no `node:*` imports). The only dependency is [`@ecson/core`](../core/).
+
+## Install
+
+```sh
+npm install @ecson/core @ecson/references
+```
+
+ESM only, Node >= 24.
 
 ## Conformance
 
@@ -81,6 +89,8 @@ The specification leaves some details open. This implementation chose as follows
 - **Host values.** `new Rel(value)` applies the same rules to host values. The difference is that it receives host values, not an ECSON tree: a plain object such as `{ $date: '...' }` is only a plain object with a `$date` key, so it is valid as `data` and invalid as an id. Dates, bigints and other typed host values are valid ids.
 
 ## Build and test
+
+In the repository (the `@ecson/source` condition reads `src/`, which is not part of the npm package):
 
 ```sh
 bun run build                                                      # emits dist/

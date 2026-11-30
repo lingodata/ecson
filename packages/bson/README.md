@@ -4,6 +4,14 @@ The official BSON type set of [ECSON](../../spec/README.md) (spec section 4.1): 
 
 The package is standard ECMAScript only. It depends on `@ecson/core` and does not depend on the `bson` or `mongodb` packages: it ships its own small value classes.
 
+## Install
+
+```sh
+npm install @ecson/core @ecson/bson
+```
+
+ESM only, Node >= 24.
+
 ## Conformance
 
 Used together with `@ecson/core`, an implementation conforms to **Core + BSON** (`CONFORMANCE_DECLARE`):

@@ -9,6 +9,8 @@ Especificação e implementação de referência do **ECSON**, parte da família
 
 Design da implementação: `docs/superpowers/specs/`.
 
+Os pacotes estão publicados no npm (versão 0.1.0, ESM, Node >= 24): `npm install @ecson/core` (ou `bun add @ecson/core`).
+
 ## Pacotes
 
 | Pacote | Conteúdo | Conformidade |
@@ -27,6 +29,7 @@ Requer Bun (testado no 1.2.19), Node 24 e, opcionalmente, Deno 2.
 
 ```sh
 bun install
+bun run verify          # build, typecheck, testes e conformidade
 bun run test            # testes unitários em Bun e Node
 bun run test:deno       # os mesmos testes no Deno
 bun run typecheck
@@ -35,4 +38,14 @@ bun run conformance     # vetores de conformidade (Bun); conformance:node no Nod
 bun run conformance:schema  # vetores do ESType para o @ecson/schema; conformance:schema:node no Node
 ```
 
-Formato dos vetores e linguagem de descrição de valores: [`conformance/README.md`](conformance/README.md). Relatório de cobertura: [`conformance/coverage.md`](conformance/coverage.md). Vetores do `@ecson/schema` (regras do ESType, seção 4): [`conformance/estype/`](conformance/estype/README.md). O `@ecson/schema` depende do `@estype/convert` por tarballs de uma cópia congelada do ESType (`docs/decisions.md`). Decisões: [`docs/decisions.md`](docs/decisions.md). Problemas da spec: [`docs/spec-issues.md`](docs/spec-issues.md).
+Formato dos vetores e linguagem de descrição de valores: [`conformance/README.md`](conformance/README.md). Relatório de cobertura: [`conformance/coverage.md`](conformance/coverage.md). Vetores do `@ecson/schema` (regras do ESType, seção 4): [`conformance/estype/`](conformance/estype/README.md). O `@ecson/schema` depende do `@estype/convert` (npm, `^0.1.0`; veja `docs/decisions.md`). Decisões: [`docs/decisions.md`](docs/decisions.md). Problemas da spec: [`docs/spec-issues.md`](docs/spec-issues.md).
+
+### Desenvolvimento entre repositórios
+
+Até os pacotes estarem no npm, e para testar mudanças entre repositórios, o `bun install` não resolve os pacotes dos outros repositórios LingoData. Use `bun run link-local` (`scripts/link-local.sh`): ele instala as dependências do registro, liga por links simbólicos os pacotes dos outros repositórios a partir de cópias vizinhas e os compila. O ECSON precisa do ESType (para o `@ecson/schema`), por padrão em `../estype`; o caminho pode ser trocado com a variável `ESTYPE_DIR` (`ECSON_DIR` e `UNQUERY_DIR` valem para os demais repositórios). O `package.json` e o `bun.lock` não mudam, e um `bun install` posterior desfaz os links.
+
+Para desenvolver no repositório, os pacotes têm a condição personalizada `@ecson/source`, que aponta para `src/` e só funciona dentro deste monorepo (o `src/` não vai para o pacote npm).
+
+### Versões e publicação
+
+`bun scripts/release.ts set-version <versão>` muda a versão de todos os pacotes. A publicação é feita pelo workflow do GitHub Actions `.github/workflows/release.yml` (veja `docs/changelog/`).

@@ -4,6 +4,14 @@ The official error type set of [ECSON](../../spec/README.md) (spec section 4.3):
 
 The package is standard ECMAScript only and depends only on `@ecson/core`.
 
+## Install
+
+```sh
+npm install @ecson/core @ecson/error
+```
+
+ESM only, Node >= 24.
+
 ## Conformance
 
 Used together with `@ecson/core`, an implementation conforms to **Core + Error** (`CONFORMANCE_DECLARE`):

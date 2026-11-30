@@ -2,7 +2,7 @@
 
 Reference implementation of [ECSON](../../spec/) (ECMAScript Object Notation) 0.2.0, **Core** conformance level: typed values, escape convention, every built-in type (section 3), type definitions, processing limits, plain JSON form, application classes (`$class`), values outside the model, tag ownership, unknown tags, canonical mode (RFC 8785) and JSON5 input.
 
-Runtime independent TypeScript (standard APIs only), tested on Node 24, Bun and Deno. No runtime dependencies. Not published to npm yet.
+Runtime independent TypeScript (standard APIs only), tested on Node 24, Bun and Deno. No runtime dependencies. ESM only, Node >= 24.
 
 ## Conformance
 
@@ -16,21 +16,14 @@ conformance.temporal; // 'native' when the runtime has Temporal, otherwise 'opaq
 
 Core is Structural (sections 1, 2, 5, 6 and 7) plus every type of section 3. On runtimes without a native `Temporal` (Node 24, Bun), Temporal values are `OpaqueTemporal` objects: strings validated against the format of their type (`TYPE_TEMPORAL_OPAQUE`). With an official extension set the level becomes, for example, `Core + BSON` (`createCodec({ types: [bson] }).conformance.level`).
 
-## Install (local, until published)
+## Install
 
 ```sh
-# in this repository
-bun install
-cd packages/core && bun run build   # emits dist/ (JS, .d.ts, source maps)
+npm install @ecson/core
+# or: bun add @ecson/core
 ```
 
-In the consuming project, depend on the folder:
-
-```json
-{ "dependencies": { "@ecson/core": "file:../ecson/packages/core" } }
-```
-
-The package `exports` point to `dist/`. Tooling that understands the custom condition `@ecson/source` (for example `bun --conditions=@ecson/source`, `node --conditions=@ecson/source`, `deno --conditions=@ecson/source`, or `customConditions` in `tsconfig.json`) reads the TypeScript sources directly, without a build.
+The npm package contains only `dist/` (JS and `.d.ts`), this README and the license. For development in this repository, tooling that understands the custom condition `@ecson/source` (for example `bun --conditions=@ecson/source`, `node --conditions=@ecson/source`, `deno --conditions=@ecson/source`, or `customConditions` in `tsconfig.json`) reads the TypeScript sources directly, without a build. The condition points to `src/`, which is not part of the npm package, so it only works inside the monorepo.
 
 ## API
 

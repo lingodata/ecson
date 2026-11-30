@@ -4,6 +4,14 @@ Reading [ECSON](../../spec/README.md) or plain JSON with a JSON Schema that uses
 
 The conversion itself is the one of [`@estype/convert`](https://github.com/lingodata/estype/tree/main/packages/convert); this package wires it to the ECSON codec. Standard ECMAScript only.
 
+## Install
+
+```sh
+npm install @ecson/core @ecson/schema
+```
+
+ESM only, Node >= 24.
+
 ## Usage
 
 ```ts
