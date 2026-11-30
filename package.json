@@ -18,7 +18,7 @@
     "conformance:schema": "bun --conditions=@ecson/source scripts/conformance-schema.ts",
     "conformance:schema:node": "node --conditions=@ecson/source scripts/conformance-schema.ts",
     "link-local": "sh scripts/link-local.sh",
-    "verify": "bun scripts/release.ts verify"
+    "verify": "bun scripts/release.ts verify --all"
   },
   "devDependencies": {
     "@types/node": "24",
