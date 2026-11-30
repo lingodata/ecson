@@ -10,40 +10,36 @@
     },
     "packages/bson": {
       "name": "@ecson/bson",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@ecson/core": "workspace:*",
+        "@ecson/core": "workspace:^",
       },
     },
     "packages/core": {
       "name": "@ecson/core",
-      "version": "0.0.0",
+      "version": "0.1.0",
     },
     "packages/error": {
       "name": "@ecson/error",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@ecson/core": "workspace:*",
+        "@ecson/core": "workspace:^",
       },
     },
     "packages/references": {
       "name": "@ecson/references",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@ecson/core": "workspace:*",
+        "@ecson/core": "workspace:^",
       },
     },
     "packages/schema": {
       "name": "@ecson/schema",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@ecson/core": "workspace:*",
-        "@estype/convert": "file:/Users/ggondim/repos/lingodata/.worktrees/estype-convert-0a94c71/pack/estype-convert-0.0.0.tgz",
+        "@ecson/core": "workspace:^",
       },
     },
-  },
-  "overrides": {
-    "@estype/core": "file:/Users/ggondim/repos/lingodata/.worktrees/estype-convert-0a94c71/pack/estype-core-0.0.0.tgz",
   },
   "packages": {
     "@ecson/bson": ["@ecson/bson@workspace:packages/bson"],
@@ -55,10 +51,6 @@
     "@ecson/references": ["@ecson/references@workspace:packages/references"],
 
     "@ecson/schema": ["@ecson/schema@workspace:packages/schema"],
-
-    "@estype/convert": ["@estype/convert@/Users/ggondim/repos/lingodata/.worktrees/estype-convert-0a94c71/pack/estype-convert-0.0.0.tgz", { "dependencies": { "@estype/core": "0.0.0" }, "peerDependencies": { "@ecson/core": "0.0.0" } }],
-
-    "@estype/core": ["@estype/core@/Users/ggondim/repos/lingodata/.worktrees/estype-convert-0a94c71/pack/estype-core-0.0.0.tgz", {}],
 
     "@types/node": ["@types/node@24.19.2", "", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ=="],
 

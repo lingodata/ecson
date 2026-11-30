@@ -27,8 +27,5 @@
   },
   "volta": {
     "node": "24.19.0"
-  },
-  "overrides": {
-    "@estype/core": "file:/Users/ggondim/repos/lingodata/.worktrees/estype-convert-0a94c71/pack/estype-core-0.0.0.tgz"
   }
 }

@@ -1,8 +1,26 @@
 {
   "name": "@ecson/schema",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ECSON reference implementation: reading with a JSON Schema with the ESType vocabulary (native values for estype fields)",
+  "keywords": [
+    "ecson",
+    "estype",
+    "json-schema",
+    "schema",
+    "json",
+    "lingodata"
+  ],
+  "homepage": "https://lingodata.3gr.am/ecson/",
+  "bugs": {
+    "url": "https://github.com/lingodata/ecson/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lingodata/ecson.git",
+    "directory": "packages/schema"
+  },
   "license": "Apache-2.0",
+  "author": "Gustavo Gondim",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -13,13 +31,24 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "src", "README.md", "LICENSE"],
-  "dependencies": {
-    "@ecson/core": "workspace:*",
-    "@estype/convert": "file:/Users/ggondim/repos/lingodata/.worktrees/estype-convert-0a94c71/pack/estype-convert-0.0.0.tgz"
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ecson/core": "workspace:^",
+    "@estype/convert": "^0.1.0"
   }
 }

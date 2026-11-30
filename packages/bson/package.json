@@ -1,8 +1,26 @@
 {
   "name": "@ecson/bson",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ECSON reference implementation: BSON type set (MongoDB Extended JSON v2 canonical forms)",
+  "keywords": [
+    "ecson",
+    "bson",
+    "extended-json",
+    "mongodb",
+    "json",
+    "lingodata"
+  ],
+  "homepage": "https://lingodata.3gr.am/ecson/",
+  "bugs": {
+    "url": "https://github.com/lingodata/ecson/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lingodata/ecson.git",
+    "directory": "packages/bson"
+  },
   "license": "Apache-2.0",
+  "author": "Gustavo Gondim",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -13,12 +31,23 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "src", "README.md", "LICENSE"],
-  "dependencies": {
-    "@ecson/core": "workspace:*"
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ecson/core": "workspace:^"
   }
 }
