@@ -1,51 +1,50 @@
 # ECSON: ECMAScript Object Notation
 
-Especificação e implementação de referência do **ECSON**, parte da família **LingoData** de especificações abertas para interoperabilidade de dados.
+Specification and reference implementation of **ECSON**, part of the **LingoData** family of open specifications for data interoperability.
 
-- `spec/`: a especificação (Markdown + YAML, um arquivo por seção), licença Apache 2.0 (`spec/LICENSE`). É a fonte da verdade.
-- `packages/`: implementação de referência em TypeScript (`@ecson/*`), licença Apache 2.0.
-- `conformance/`: vetores de conformidade em JSON, independentes de linguagem, cada um ligado a um código de regra da spec.
+- `spec/`: the specification (Markdown + YAML, one file per section), Apache 2.0 license (`spec/LICENSE`). It is the source of truth.
+- `packages/`: reference implementation in TypeScript (`@ecson/*`), Apache 2.0 license.
+- `conformance/`: conformance vectors in JSON, language independent, each one tied to a rule code of the spec.
 
+Implementation design: `docs/superpowers/specs/`.
 
-Design da implementação: `docs/superpowers/specs/`.
+The packages are published on npm (version 0.1.0, ESM, Node >= 24): `npm install @ecson/core` (or `bun add @ecson/core`).
 
-Os pacotes estão publicados no npm (versão 0.1.0, ESM, Node >= 24): `npm install @ecson/core` (ou `bun add @ecson/core`).
+## Packages
 
-## Pacotes
-
-| Pacote | Conteúdo | Conformidade |
+| Package | Contents | Conformance |
 |---|---|---|
-| [`@ecson/core`](packages/core/) | Núcleo: valores tipados, escape, os 17 tipos da seção 3, definições de tipo, limites, forma em JSON puro, classes de aplicação (`$class`), valores fora do modelo, tags, tags desconhecidas, modo canônico (RFC 8785), JSON5 | **Core** |
-| [`@ecson/bson`](packages/bson/) | Conjunto BSON (seção 4.1), idêntico ao MongoDB Extended JSON v2 canônico | **Core + BSON** (com o núcleo) |
-| [`@ecson/references`](packages/references/) | Conjunto References (`$rel`, seção 4.2) | **Core + References** (com o núcleo) |
-| [`@ecson/error`](packages/error/) | Conjunto Error (`$error`, seção 4.3) | **Core + Error** (com o núcleo) |
-| [`@ecson/schema`](packages/schema/) | Leitura com JSON Schema do vocabulário [ESType](https://github.com/lingodata/estype): campos com `estype` viram valores nativos, na forma ECSON ou em JSON puro, com o `@estype/convert` | ESType `CONVERT_ECSON_WITH_SCHEMA` (para os tipos do codec) |
+| [`@ecson/core`](packages/core/) | Core: typed values, escaping, the 17 types of section 3, type definitions, limits, plain JSON form, application classes (`$class`), values outside the model, tags, unknown tags, canonical mode (RFC 8785), JSON5 | **Core** |
+| [`@ecson/bson`](packages/bson/) | BSON set (section 4.1), identical to MongoDB Extended JSON v2 canonical | **Core + BSON** (with the core) |
+| [`@ecson/references`](packages/references/) | References set (`$rel`, section 4.2) | **Core + References** (with the core) |
+| [`@ecson/error`](packages/error/) | Error set (`$error`, section 4.3) | **Core + Error** (with the core) |
+| [`@ecson/schema`](packages/schema/) | Reading with a JSON Schema of the [ESType](https://github.com/lingodata/estype) vocabulary: fields with `estype` become native values, in ECSON form or plain JSON, with `@estype/convert` | ESType `CONVERT_ECSON_WITH_SCHEMA` (for the codec's types) |
 
-Declaração de conformidade (`CONFORMANCE_DECLARE`): `@ecson/core` atinge o nível **Core** da ECSON 0.2.0 (Structural, que reúne as seções 1, 2, 5, 6 e 7, mais todos os tipos da seção 3). Em runtimes sem `Temporal` nativo (Node 24, Bun), os valores Temporal ficam opacos (`OpaqueTemporal`, `TYPE_TEMPORAL_OPAQUE`): strings validadas pelo formato de cada tipo. Com `@ecson/bson`, `@ecson/references` e `@ecson/error`, o codec declara `Core + BSON + References + Error`. A mesma declaração está no export `conformance` de cada codec.
+Conformance declaration (`CONFORMANCE_DECLARE`): `@ecson/core` reaches the **Core** level of ECSON 0.2.0 (Structural, which gathers sections 1, 2, 5, 6 and 7, plus all the types of section 3). On runtimes without native `Temporal` (Node 24, Bun), Temporal values stay opaque (`OpaqueTemporal`, `TYPE_TEMPORAL_OPAQUE`): strings validated by the format of each type. With `@ecson/bson`, `@ecson/references` and `@ecson/error`, the codec declares `Core + BSON + References + Error`. The same declaration is in the `conformance` export of each codec.
 
-## Desenvolvimento
+## Development
 
-Requer Bun (testado no 1.2.19), Node 24 e, opcionalmente, Deno 2.
+Requires Bun (tested on 1.2.19), Node 24 and, optionally, Deno 2.
 
 ```sh
 bun install
-bun run verify          # build, typecheck, testes e conformidade
-bun run test            # testes unitários em Bun e Node
-bun run test:deno       # os mesmos testes no Deno
+bun run verify          # build, typecheck, tests and conformance
+bun run test            # unit tests on Bun and Node
+bun run test:deno       # the same tests on Deno
 bun run typecheck
-bun run build           # dist/ de cada pacote (JS, .d.ts)
-bun run conformance     # vetores de conformidade (Bun); conformance:node no Node
-bun run conformance:schema  # vetores do ESType para o @ecson/schema; conformance:schema:node no Node
+bun run build           # dist/ of each package (JS, .d.ts)
+bun run conformance     # conformance vectors (Bun); conformance:node on Node
+bun run conformance:schema  # ESType vectors for @ecson/schema; conformance:schema:node on Node
 ```
 
-Formato dos vetores e linguagem de descrição de valores: [`conformance/README.md`](conformance/README.md). Relatório de cobertura: [`conformance/coverage.md`](conformance/coverage.md). Vetores do `@ecson/schema` (regras do ESType, seção 4): [`conformance/estype/`](conformance/estype/README.md). O `@ecson/schema` depende do `@estype/convert` (npm, `^0.1.0`; veja `docs/decisions.md`). Decisões: [`docs/decisions.md`](docs/decisions.md). Problemas da spec: [`docs/spec-issues.md`](docs/spec-issues.md).
+Vector format and value description language: [`conformance/README.md`](conformance/README.md). Coverage report: [`conformance/coverage.md`](conformance/coverage.md). `@ecson/schema` vectors (ESType rules, section 4): [`conformance/estype/`](conformance/estype/README.md). `@ecson/schema` depends on `@estype/convert` (npm, `^0.1.0`; see `docs/decisions.md`). Decisions: [`docs/decisions.md`](docs/decisions.md). Spec issues: [`docs/spec-issues.md`](docs/spec-issues.md).
 
-### Desenvolvimento entre repositórios
+### Development across repositories
 
-Até os pacotes estarem no npm, e para testar mudanças entre repositórios, o `bun install` não resolve os pacotes dos outros repositórios LingoData. Use `bun run link-local` (`scripts/link-local.sh`): ele instala as dependências do registro, liga por links simbólicos os pacotes dos outros repositórios a partir de cópias vizinhas e os compila. O ECSON precisa do ESType (para o `@ecson/schema`), por padrão em `../estype`; o caminho pode ser trocado com a variável `ESTYPE_DIR` (`ECSON_DIR` e `UNQUERY_DIR` valem para os demais repositórios). O `package.json` e o `bun.lock` não mudam, e um `bun install` posterior desfaz os links.
+Until the packages are on npm, and to test changes across repositories, `bun install` does not resolve the packages of the other LingoData repositories. Use `bun run link-local` (`scripts/link-local.sh`): it installs the dependencies from the registry, links the packages of the other repositories by symbolic links from neighboring copies, and builds them. ECSON needs ESType (for `@ecson/schema`), by default at `../estype`; the path can be changed with the `ESTYPE_DIR` variable (`ECSON_DIR` and `UNQUERY_DIR` apply to the other repositories). `package.json` and `bun.lock` do not change, and a later `bun install` undoes the links.
 
-Para desenvolver no repositório, os pacotes têm a condição personalizada `@ecson/source`, que aponta para `src/` e só funciona dentro deste monorepo (o `src/` não vai para o pacote npm).
+To develop in the repository, the packages have the custom condition `@ecson/source`, which points to `src/` and only works inside this monorepo (`src/` does not go into the npm package).
 
-### Versões e publicação
+### Versions and publishing
 
-`bun scripts/release.ts set-version <versão>` muda a versão de todos os pacotes. A publicação é feita pelo workflow do GitHub Actions `.github/workflows/release.yml` (veja `docs/changelog/`).
+`bun scripts/release.ts set-version <version>` changes the version of all packages. Publishing is done by the GitHub Actions workflow `.github/workflows/release.yml` (see `docs/changelog/`).
