@@ -25,3 +25,4 @@ Session summaries in [`docs/changelog/`](docs/changelog/).
 - 2026-11-30: family name as LingoData
 - 2026-11-30: [first npm publication preparation](docs/changelog/2026-11-30-npm.md): version 0.1.0, metadata, dependencies between repositories through npm, `bun run link-local`, `release.yml` workflow (token or trusted publishing)
 - 2026-11-30: [translation to English](docs/changelog/2026-11-30-english.md): READMEs, CHANGELOG, session summaries, decisions, spec issues, plans and design notes translated from Portuguese; files with Portuguese names renamed.
+- 2026-11-30: [published manifests without the source condition](docs/changelog/2026-11-30-publish-exports.md): 0.1.1 of all packages; `exports` in the tarball without `@ecson/source`, tarball check for files outside the package, `release.yml` with trusted publishing only
