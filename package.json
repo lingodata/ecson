@@ -16,7 +16,9 @@
     "conformance:node": "node --conditions=@ecson/source scripts/conformance.ts",
     "conformance:deno": "deno run -A --conditions=@ecson/source scripts/conformance.ts",
     "conformance:schema": "bun --conditions=@ecson/source scripts/conformance-schema.ts",
-    "conformance:schema:node": "node --conditions=@ecson/source scripts/conformance-schema.ts"
+    "conformance:schema:node": "node --conditions=@ecson/source scripts/conformance-schema.ts",
+    "link-local": "sh scripts/link-local.sh",
+    "verify": "bun scripts/release.ts verify"
   },
   "devDependencies": {
     "@types/node": "24",
@@ -27,5 +29,17 @@
   },
   "volta": {
     "node": "24.19.0"
+  },
+  "release": {
+    "verify": [
+      "build",
+      "typecheck",
+      "test",
+      "conformance",
+      "conformance:schema"
+    ],
+    "verifyPartial": [
+      "conformance"
+    ]
   }
 }
