@@ -1,0 +1,2096 @@
+{
+  "format": 1,
+  "spec": "ecson",
+  "specVersion": "0.2.0",
+  "title": "Error type set (section 4.3)",
+  "typeSets": [
+    "error"
+  ],
+  "descriptions": {
+    "note": "Host value description for errors, added to the common host value description language (conformance/README.md, section 4). Every case in this file loads the error type set.",
+    "error": "{ \"type\": \"error\", \"name\": \"TypeError\", \"message\": \"x\", \"cause\"?: <d>, \"errors\"?: [<d>, ...], \"stack\"?: \"...\", \"props\"?: { \"<key>\": <d>, ... } }: an error. For Error, EvalError, RangeError, ReferenceError, SyntaxError, TypeError, URIError and AggregateError, the native error (AggregateError takes errors, empty when absent); for any other name, an Error whose own name is name. cause, when present, is an own property (absent means no own cause). errors on another name is an own property. stack, when present, replaces the stack of the error. Each member of props is an own enumerable property of the error, in order. Compared by exact prototype, name, message, presence and value of cause, errors (absent: an empty list for AggregateError and no own errors otherwise) stack when the description has it, and own enumerable string-keyed properties, which must be exactly the members of props (none when absent).",
+    "errorStack": "Option errorStack: true runs the case with the error set that serializes stack (ERROR_STACK_OPT_IN)."
+  },
+  "cases": [
+    {
+      "name": "serialize Error",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "boom"
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"boom\"}}"
+    },
+    {
+      "name": "serialize EvalError",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "EvalError",
+        "message": "boom"
+      },
+      "expect": "{\"$error\":{\"name\":\"EvalError\",\"message\":\"boom\"}}"
+    },
+    {
+      "name": "serialize RangeError",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "RangeError",
+        "message": "boom"
+      },
+      "expect": "{\"$error\":{\"name\":\"RangeError\",\"message\":\"boom\"}}"
+    },
+    {
+      "name": "serialize ReferenceError",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "ReferenceError",
+        "message": "boom"
+      },
+      "expect": "{\"$error\":{\"name\":\"ReferenceError\",\"message\":\"boom\"}}"
+    },
+    {
+      "name": "serialize SyntaxError",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "SyntaxError",
+        "message": "boom"
+      },
+      "expect": "{\"$error\":{\"name\":\"SyntaxError\",\"message\":\"boom\"}}"
+    },
+    {
+      "name": "serialize TypeError",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "boom"
+      },
+      "expect": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"boom\"}}"
+    },
+    {
+      "name": "serialize URIError",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "URIError",
+        "message": "boom"
+      },
+      "expect": "{\"$error\":{\"name\":\"URIError\",\"message\":\"boom\"}}"
+    },
+    {
+      "name": "serialize empty message",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": ""
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"\"}}"
+    },
+    {
+      "name": "serialize spec example: TypeError with an error cause",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "amount must be a string",
+        "cause": {
+          "type": "error",
+          "name": "Error",
+          "message": "invalid input"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"amount must be a string\",\"cause\":{\"$error\":{\"name\":\"Error\",\"message\":\"invalid input\"}}}}"
+    },
+    {
+      "name": "serialize cause with typed values and an escaped key",
+      "rule": [
+        "ERROR_FORM",
+        "ESCAPE_SERIALIZE",
+        "RECURSION"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": {
+          "type": "object",
+          "entries": [
+            [
+              "at",
+              {
+                "type": "date",
+                "value": "2024-01-15T00:00:00.000Z"
+              }
+            ],
+            [
+              "$kind",
+              {
+                "type": "bigint",
+                "value": "1"
+              }
+            ],
+            [
+              "tags",
+              {
+                "type": "set",
+                "values": [
+                  "a"
+                ]
+              }
+            ]
+          ]
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":{\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"$$kind\":{\"$bigint\":\"1\"},\"tags\":{\"$set\":[\"a\"]}}}}"
+    },
+    {
+      "name": "serialize cause that is a string",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "RangeError",
+        "message": "r",
+        "cause": "too big"
+      },
+      "expect": "{\"$error\":{\"name\":\"RangeError\",\"message\":\"r\",\"cause\":\"too big\"}}"
+    },
+    {
+      "name": "serialize cause that is null",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": null
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":null}}"
+    },
+    {
+      "name": "serialize cause that is undefined (present as own property)",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": {
+          "type": "undefined"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":{\"$undefined\":true}}}"
+    },
+    {
+      "name": "serialize nested causes",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "a",
+        "cause": {
+          "type": "error",
+          "name": "TypeError",
+          "message": "b",
+          "cause": {
+            "type": "error",
+            "name": "SyntaxError",
+            "message": "c"
+          }
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"a\",\"cause\":{\"$error\":{\"name\":\"TypeError\",\"message\":\"b\",\"cause\":{\"$error\":{\"name\":\"SyntaxError\",\"message\":\"c\"}}}}}}"
+    },
+    {
+      "name": "serialize AggregateError with errors",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "many",
+        "errors": [
+          {
+            "type": "error",
+            "name": "RangeError",
+            "message": "r"
+          },
+          1,
+          "two",
+          {
+            "type": "bigint",
+            "value": "3"
+          }
+        ]
+      },
+      "expect": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"many\",\"errors\":[{\"$error\":{\"name\":\"RangeError\",\"message\":\"r\"}},1,\"two\",{\"$bigint\":\"3\"}]}}"
+    },
+    {
+      "name": "serialize AggregateError with no errors",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "none",
+        "errors": []
+      },
+      "expect": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"none\",\"errors\":[]}}"
+    },
+    {
+      "name": "serialize AggregateError with cause: members name, message, cause, errors",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "m",
+        "cause": "c",
+        "errors": [
+          {
+            "type": "error",
+            "name": "Error",
+            "message": "e"
+          }
+        ]
+      },
+      "expect": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"cause\":\"c\",\"errors\":[{\"$error\":{\"name\":\"Error\",\"message\":\"e\"}}]}}"
+    },
+    {
+      "name": "serialize custom name",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "HttpError",
+        "message": "not found"
+      },
+      "expect": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"not found\"}}"
+    },
+    {
+      "name": "serialize errors inside objects and arrays",
+      "rule": [
+        "ERROR_FORM",
+        "RECURSION"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "value": {
+          "$e": [
+            {
+              "type": "error",
+              "name": "URIError",
+              "message": "u"
+            }
+          ]
+        }
+      },
+      "expect": "{\"$$e\":[{\"$error\":{\"name\":\"URIError\",\"message\":\"u\"}}]}"
+    },
+    {
+      "name": "serialize circular object inside cause fails",
+      "rule": [
+        "CIRCULAR_FAIL",
+        "ERROR_FORM"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": {
+          "type": "object",
+          "id": "a",
+          "entries": [
+            [
+              "self",
+              {
+                "type": "ref",
+                "ref": "a"
+              }
+            ]
+          ]
+        }
+      },
+      "error": {
+        "rule": "CIRCULAR_FAIL",
+        "category": "circular"
+      }
+    },
+    {
+      "name": "stack is not serialized by default",
+      "rule": "ERROR_STACK_OPT_IN",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "t",
+        "stack": "TypeError: t\n    at f (app.js:1:1)"
+      },
+      "expect": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"t\"}}"
+    },
+    {
+      "name": "stack is serialized with errorStack",
+      "rule": [
+        "ERROR_STACK_OPT_IN",
+        "ERROR_FORM"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "t",
+        "stack": "TypeError: t\n    at f (app.js:1:1)"
+      },
+      "expect": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"t\",\"stack\":\"TypeError: t\\n    at f (app.js:1:1)\"}}",
+      "options": {
+        "errorStack": true
+      }
+    },
+    {
+      "name": "stack with errorStack comes last, after cause and errors",
+      "rule": [
+        "ERROR_STACK_OPT_IN",
+        "ERROR_FORM"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "m",
+        "cause": 1,
+        "errors": [],
+        "stack": "S"
+      },
+      "expect": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"cause\":1,\"errors\":[],\"stack\":\"S\"}}",
+      "options": {
+        "errorStack": true
+      }
+    },
+    {
+      "name": "stack of a nested cause is not serialized by default",
+      "rule": "ERROR_STACK_OPT_IN",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "a",
+        "stack": "A",
+        "cause": {
+          "type": "error",
+          "name": "Error",
+          "message": "b",
+          "stack": "B"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"a\",\"cause\":{\"$error\":{\"name\":\"Error\",\"message\":\"b\"}}}}"
+    },
+    {
+      "name": "stack is read without any option",
+      "rule": [
+        "ERROR_STACK_READ",
+        "ERROR_STACK_OPT_IN"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"t\",\"stack\":\"TypeError: t\\n    at f (app.js:1:1)\"}}",
+      "expect": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "t",
+        "stack": "TypeError: t\n    at f (app.js:1:1)"
+      }
+    },
+    {
+      "name": "roundtrip drops stack by default",
+      "rule": "ERROR_STACK_OPT_IN",
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"EvalError\",\"message\":\"e\",\"stack\":\"S\"}}",
+      "expect": "{\"$error\":{\"name\":\"EvalError\",\"message\":\"e\"}}"
+    },
+    {
+      "name": "roundtrip keeps stack with errorStack",
+      "rule": [
+        "ERROR_STACK_OPT_IN",
+        "ERROR_STACK_READ"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"EvalError\",\"message\":\"e\",\"stack\":\"S\"}}",
+      "options": {
+        "errorStack": true
+      }
+    },
+    {
+      "name": "deserialize Error creates the native type",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize EvalError creates the native type",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"EvalError\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "EvalError",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize RangeError creates the native type",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"RangeError\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "RangeError",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize ReferenceError creates the native type",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"ReferenceError\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "ReferenceError",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize SyntaxError creates the native type",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"SyntaxError\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "SyntaxError",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize TypeError creates the native type",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize URIError creates the native type",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"URIError\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "URIError",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize AggregateError with errors",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"errors\":[{\"$error\":{\"name\":\"TypeError\",\"message\":\"t\"}},{\"$bigint\":\"5\"},null]}}",
+      "expect": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "m",
+        "errors": [
+          {
+            "type": "error",
+            "name": "TypeError",
+            "message": "t"
+          },
+          {
+            "type": "bigint",
+            "value": "5"
+          },
+          null
+        ]
+      }
+    },
+    {
+      "name": "deserialize AggregateError without errors is malformed",
+      "rule": [
+        "ERROR_ERRORS_READ",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "deserialize custom name creates an Error with that name",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"not found\"}}",
+      "expect": {
+        "type": "error",
+        "name": "HttpError",
+        "message": "not found"
+      }
+    },
+    {
+      "name": "deserialize name \"typeerror\" creates an Error (exact names only)",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"typeerror\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "typeerror",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize name \"toString\" creates an Error (exact names only)",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"toString\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "toString",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize name \"constructor\" creates an Error (exact names only)",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"constructor\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "constructor",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize name \"__proto__\" creates an Error (exact names only)",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"__proto__\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "__proto__",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize name \"Object\" creates an Error (exact names only)",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Object\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "Object",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize name \"\" creates an Error (exact names only)",
+      "rule": "ERROR_NATIVE",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"\",\"message\":\"m\"}}",
+      "expect": {
+        "type": "error",
+        "name": "",
+        "message": "m"
+      }
+    },
+    {
+      "name": "deserialize errors on a name other than AggregateError",
+      "rule": [
+        "ERROR_ERRORS_READ",
+        "ERROR_NATIVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"m\",\"errors\":[1]}}",
+      "expect": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "m",
+        "errors": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "deserialize spec example: cause is an error",
+      "rule": [
+        "ERROR_NATIVE",
+        "ERROR_FORM"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"amount must be a string\",\"cause\":{\"$error\":{\"name\":\"Error\",\"message\":\"invalid input\"}}}}",
+      "expect": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "amount must be a string",
+        "cause": {
+          "type": "error",
+          "name": "Error",
+          "message": "invalid input"
+        }
+      }
+    },
+    {
+      "name": "deserialize cause with typed values and an escaped key",
+      "rule": [
+        "ERROR_FORM",
+        "ESCAPE_DESERIALIZE",
+        "RECURSION"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":{\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"$$kind\":1}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": {
+          "type": "object",
+          "entries": [
+            [
+              "at",
+              {
+                "type": "date",
+                "value": "2024-01-15T00:00:00.000Z"
+              }
+            ],
+            [
+              "$kind",
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "deserialize cause null is present",
+      "rule": "ERROR_FORM",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":null}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": null
+      }
+    },
+    {
+      "name": "deserialize cause $undefined is present",
+      "rule": "ERROR_FORM",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":{\"$undefined\":true}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": {
+          "type": "undefined"
+        }
+      }
+    },
+    {
+      "name": "deserialize members in any order",
+      "rule": "ERROR_FORM",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"message\":\"m\",\"cause\":1,\"name\":\"RangeError\"}}",
+      "expect": {
+        "type": "error",
+        "name": "RangeError",
+        "message": "m",
+        "cause": 1
+      }
+    },
+    {
+      "name": "deserialize unknown tag inside cause is preserved",
+      "rule": [
+        "ERROR_FORM",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":{\"$acme.code\":7}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": {
+          "type": "unknown",
+          "tag": "$acme.code",
+          "value": 7
+        }
+      }
+    },
+    {
+      "name": "malformed: form is a string",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":\"Error\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: form is a number",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":1}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: form is null",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: form is an array",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":[\"Error\",\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: form is true",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: form is an empty object",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: name is missing",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"message\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: message is missing",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: name is not a string",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":1,\"message\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: name is null",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":null,\"message\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: message is not a string",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":42}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: message is a typed value",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":{\"$bigint\":\"1\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: extra member",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"code\":404}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: extra escaped member",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"$$cause\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: extra member __proto__",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"__proto__\":{}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: errors is an object",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"x\",\"errors\":{}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: errors is a string",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"x\",\"errors\":\"e\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: errors is a typed $set",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"x\",\"errors\":{\"$set\":[]}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: errors is null",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"x\",\"errors\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: stack is not a string",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"stack\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: stack is null",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"stack\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed value inside cause fails",
+      "rule": [
+        "TYPEDEF_VALIDATE",
+        "ERROR_FORM"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"cause\":{\"$bigint\":\"1.5\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed error inside errors fails",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"x\",\"errors\":[{\"$error\":{\"name\":\"Error\"}}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "plain form is the serialized form without the tag",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "ERROR_FORM"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "object",
+        "value": {
+          "e": {
+            "type": "error",
+            "name": "TypeError",
+            "message": "a",
+            "cause": {
+              "type": "object",
+              "entries": [
+                [
+                  "at",
+                  {
+                    "type": "date",
+                    "value": "2024-01-15T00:00:00.000Z"
+                  }
+                ],
+                [
+                  "$k",
+                  {
+                    "type": "bigint",
+                    "value": "1"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "expect": "{\"e\":{\"name\":\"TypeError\",\"message\":\"a\",\"cause\":{\"at\":\"2024-01-15T00:00:00.000Z\",\"$k\":1}}}"
+    },
+    {
+      "name": "plain form never has stack by default",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "ERROR_STACK_OPT_IN"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "stack": "S"
+      },
+      "expect": "{\"name\":\"Error\",\"message\":\"x\"}"
+    },
+    {
+      "name": "plainFromEcson of an AggregateError",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "ERROR_FORM"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"errors\":[{\"$error\":{\"name\":\"RangeError\",\"message\":\"r\",\"cause\":{\"$undefined\":true}}},{\"$bigint\":\"9\"}]}}",
+      "expect": "{\"name\":\"AggregateError\",\"message\":\"m\",\"errors\":[{\"name\":\"RangeError\",\"message\":\"r\"},9]}"
+    },
+    {
+      "name": "plainFromEcson with an escaped key in cause",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "PLAIN_FORM_NO_ESCAPE"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"m\",\"cause\":{\"$$ref\":\"a\"}}}",
+      "expect": "{\"name\":\"HttpError\",\"message\":\"m\",\"cause\":{\"$ref\":\"a\"}}"
+    },
+    {
+      "name": "roundtrip spec example",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_NATIVE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"amount must be a string\",\"cause\":{\"$error\":{\"name\":\"Error\",\"message\":\"invalid input\"}}}}"
+    },
+    {
+      "name": "roundtrip AggregateError",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_NATIVE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"cause\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"errors\":[{\"$error\":{\"name\":\"SyntaxError\",\"message\":\"s\"}},{\"$$x\":1}]}}"
+    },
+    {
+      "name": "roundtrip custom name",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_NATIVE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"not found\"}}"
+    },
+    {
+      "name": "roundtrip keeps errors on a name other than AggregateError",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_ERRORS_READ"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"m\",\"errors\":[1]}}",
+      "note": "errors read on another name is an own property (ERROR_ERRORS_READ) and is written back (implementation choice, docs/spec-issues.md item 33)."
+    },
+    {
+      "name": "roundtrip writes members in the canonical order",
+      "rule": "ERROR_FORM",
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"cause\":1,\"message\":\"m\",\"name\":\"URIError\"}}",
+      "expect": "{\"$error\":{\"name\":\"URIError\",\"message\":\"m\",\"cause\":1}}"
+    },
+    {
+      "name": "roundtrip canonical (JCS)",
+      "rule": [
+        "ERROR_FORM",
+        "CANONICAL_JCS"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"m\",\"cause\":1}}",
+      "expect": "{\"$error\":{\"cause\":1,\"message\":\"m\",\"name\":\"TypeError\"}}",
+      "options": {
+        "canonical": true
+      }
+    },
+    {
+      "name": "serialize cause that is a function: omitted",
+      "rule": [
+        "ERROR_FORM",
+        "FUNCTION_NOT_SERIALIZED"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "cause": {
+          "type": "host",
+          "name": "function"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\"}}",
+      "note": "cause is an object member of the serialized form, where functions are omitted (docs/spec-issues.md item 26)."
+    },
+    {
+      "name": "serialize spec example: props",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "code": "ENOENT",
+          "path": "/tmp/a.txt"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"code\":\"ENOENT\",\"path\":\"/tmp/a.txt\"}}}"
+    },
+    {
+      "name": "deserialize spec example: props restored as own properties",
+      "rule": [
+        "ERROR_PROPS",
+        "ERROR_FORM"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"code\":\"ENOENT\",\"path\":\"/tmp/a.txt\"}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "code": "ENOENT",
+          "path": "/tmp/a.txt"
+        }
+      }
+    },
+    {
+      "name": "roundtrip spec example: props",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_PROPS"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"code\":\"ENOENT\",\"path\":\"/tmp/a.txt\"}}}"
+    },
+    {
+      "name": "serialize props as ECSON: typed values and escaped keys",
+      "rule": [
+        "ERROR_FORM",
+        "ESCAPE_SERIALIZE"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "at": {
+            "type": "date",
+            "value": "2024-01-15T00:00:00.000Z"
+          },
+          "n": {
+            "type": "bigint",
+            "value": "1"
+          },
+          "$ref": 1,
+          "tags": {
+            "type": "set",
+            "values": [
+              "a"
+            ]
+          }
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"n\":{\"$bigint\":\"1\"},\"$$ref\":1,\"tags\":{\"$set\":[\"a\"]}}}}"
+    },
+    {
+      "name": "deserialize props as ECSON: typed values and escaped keys",
+      "rule": [
+        "ERROR_PROPS",
+        "ESCAPE_DESERIALIZE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"n\":{\"$bigint\":\"1\"},\"$$ref\":1}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "props": {
+          "at": {
+            "type": "date",
+            "value": "2024-01-15T00:00:00.000Z"
+          },
+          "n": {
+            "type": "bigint",
+            "value": "1"
+          },
+          "$ref": 1
+        }
+      }
+    },
+    {
+      "name": "serialize props keep the order of the own properties",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "z": 1,
+          "a": 2,
+          "m": 3
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"z\":1,\"a\":2,\"m\":3}}}"
+    },
+    {
+      "name": "serialize props come after the other members",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "m",
+        "cause": 1,
+        "props": {
+          "status": 400
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"m\",\"cause\":1,\"props\":{\"status\":400}}}"
+    },
+    {
+      "name": "serialize props of an AggregateError",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "m",
+        "errors": [
+          1
+        ],
+        "props": {
+          "code": "E"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"errors\":[1],\"props\":{\"code\":\"E\"}}}"
+    },
+    {
+      "name": "deserialize props of a custom name",
+      "rule": [
+        "ERROR_PROPS",
+        "ERROR_NATIVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"not found\",\"props\":{\"status\":404}}}",
+      "expect": {
+        "type": "error",
+        "name": "HttpError",
+        "message": "not found",
+        "props": {
+          "status": 404
+        }
+      }
+    },
+    {
+      "name": "serialize props with a nested error",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "inner": {
+            "type": "error",
+            "name": "RangeError",
+            "message": "r"
+          }
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"inner\":{\"$error\":{\"name\":\"RangeError\",\"message\":\"r\"}}}}}"
+    },
+    {
+      "name": "deserialize props with a nested error",
+      "rule": "ERROR_PROPS",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"inner\":{\"$error\":{\"name\":\"RangeError\",\"message\":\"r\",\"props\":{\"code\":1}}}}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "props": {
+          "inner": {
+            "type": "error",
+            "name": "RangeError",
+            "message": "r",
+            "props": {
+              "code": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "serialize props: undefined member is $undefined",
+      "rule": [
+        "ERROR_FORM",
+        "TYPE_UNDEFINED"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "u": {
+            "type": "undefined"
+          }
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"u\":{\"$undefined\":true}}}}"
+    },
+    {
+      "name": "serialize props: function member omitted",
+      "rule": [
+        "ERROR_FORM",
+        "FUNCTION_NOT_SERIALIZED"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "code": 1,
+          "f": {
+            "type": "host",
+            "name": "function"
+          }
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"code\":1}}}"
+    },
+    {
+      "name": "serialize props: only function members, props not written",
+      "rule": [
+        "ERROR_FORM",
+        "FUNCTION_NOT_SERIALIZED"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "f": {
+            "type": "host",
+            "name": "function"
+          }
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"file not found\"}}",
+      "note": "Functions are omitted from objects (OUT_OF_MODEL_JSON), so props would be empty."
+    },
+    {
+      "name": "deserialize props: __proto__ key is an own property",
+      "rule": [
+        "ERROR_PROPS",
+        "PROTO_OWN_PROPERTY"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"__proto__\":{\"a\":1}}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "props": {
+          "__proto__": {
+            "type": "object",
+            "value": {
+              "a": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "deserialize props: empty object",
+      "rule": [
+        "ERROR_PROPS",
+        "ERROR_PROPS_KEYS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{}}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "x"
+      }
+    },
+    {
+      "name": "deserialize props: unknown tag inside is preserved",
+      "rule": [
+        "ERROR_PROPS",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}}}"
+    },
+    {
+      "name": "plain form with props",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "ERROR_FORM",
+        "PLAIN_FORM_NO_ESCAPE"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "file not found",
+        "props": {
+          "at": {
+            "type": "date",
+            "value": "2024-01-15T00:00:00.000Z"
+          },
+          "$ref": 1,
+          "u": {
+            "type": "undefined"
+          }
+        }
+      },
+      "expect": "{\"name\":\"Error\",\"message\":\"file not found\",\"props\":{\"at\":\"2024-01-15T00:00:00.000Z\",\"$ref\":1}}"
+    },
+    {
+      "name": "malformed: props is a number",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props is a string",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":\"code\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props is null",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props is an array",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":[[\"code\",\"E\"]]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props is a typed value",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"$date\":0}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props is an unknown tag",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"$acme.x\":{\"code\":1}}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props has message",
+      "rule": [
+        "ERROR_PROPS_KEYS",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"message\":\"y\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props has name",
+      "rule": [
+        "ERROR_PROPS_KEYS",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"name\":\"y\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props has stack",
+      "rule": [
+        "ERROR_PROPS_KEYS",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"stack\":\"y\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props has cause",
+      "rule": [
+        "ERROR_PROPS_KEYS",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"cause\":1}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: props has errors",
+      "rule": [
+        "ERROR_PROPS_KEYS",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"errors\":[]}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: malformed value inside props",
+      "rule": [
+        "ERROR_PROPS",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"at\":{\"$date\":\"x\"}}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed: code outside props is still an extra member",
+      "rule": [
+        "ERROR_FORM",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"code\":\"ENOENT\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "registered Error subclass is written as $class, not $error",
+      "rule": [
+        "CLASS_OVER_ERROR",
+        "CLASS_FORM",
+        "SERIALIZE_ORDER"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "errorClass",
+        "ctor": "acme.Problem",
+        "value": {
+          "type": "object",
+          "value": {
+            "code": "E1"
+          }
+        }
+      },
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      },
+      "expect": "{\"$class\":{\"ctor\":\"acme.Problem\",\"value\":{\"code\":\"E1\"}}}",
+      "note": "errorClass: the test class of the identifier extends Error; toJSON returns value and the static fromJSON returns a new instance holding it. Registered when options.errorClasses lists the identifier."
+    },
+    {
+      "name": "registered Error subclass is read back through fromJSON",
+      "rule": [
+        "CLASS_OVER_ERROR",
+        "CLASS_REGISTERED_ONLY"
+      ],
+      "op": "deserialize",
+      "input": "{\"$class\":{\"ctor\":\"acme.Problem\",\"value\":{\"code\":\"E1\"}}}",
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      },
+      "expect": {
+        "type": "errorClass",
+        "ctor": "acme.Problem",
+        "value": {
+          "type": "object",
+          "value": {
+            "code": "E1"
+          }
+        }
+      }
+    },
+    {
+      "name": "registered Error subclass round trip",
+      "rule": [
+        "CLASS_OVER_ERROR",
+        "CLASS_FORM"
+      ],
+      "op": "roundtrip",
+      "input": "[{\"$class\":{\"ctor\":\"acme.Problem\",\"value\":\"x\"}},{\"$error\":{\"name\":\"TypeError\",\"message\":\"t\"}}]",
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      }
+    },
+    {
+      "name": "other errors keep $error next to a registered Error subclass",
+      "rule": [
+        "CLASS_OVER_ERROR",
+        "ERROR_FORM"
+      ],
+      "op": "serialize",
+      "input": [
+        {
+          "type": "errorClass",
+          "ctor": "acme.Problem",
+          "value": "p"
+        },
+        {
+          "type": "error",
+          "name": "RangeError",
+          "message": "r"
+        }
+      ],
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      },
+      "expect": "[{\"$class\":{\"ctor\":\"acme.Problem\",\"value\":\"p\"}},{\"$error\":{\"name\":\"RangeError\",\"message\":\"r\"}}]"
+    },
+    {
+      "name": "registered Error subclass as a cause is written as $class",
+      "rule": [
+        "CLASS_OVER_ERROR",
+        "ERROR_FORM",
+        "RECURSION"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "outer",
+        "cause": {
+          "type": "errorClass",
+          "ctor": "acme.Problem",
+          "value": "c"
+        }
+      },
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"outer\",\"cause\":{\"$class\":{\"ctor\":\"acme.Problem\",\"value\":\"c\"}}}}"
+    },
+    {
+      "name": "plain form of a registered Error subclass is the plain form of value",
+      "rule": [
+        "CLASS_OVER_ERROR",
+        "PLAIN_FORM_DEFAULT"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "errorClass",
+        "ctor": "acme.Problem",
+        "value": {
+          "type": "object",
+          "value": {
+            "code": "E1"
+          }
+        }
+      },
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      },
+      "expect": "{\"code\":\"E1\"}"
+    },
+    {
+      "name": "toJSON of a registered Error subclass gets the key",
+      "rule": [
+        "CLASS_OVER_ERROR",
+        "TOJSON_CALL"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "value": {
+          "e": {
+            "type": "errorClass",
+            "ctor": "acme.Problem",
+            "value": {
+              "type": "toJSONKey"
+            }
+          }
+        }
+      },
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      },
+      "expect": "{\"e\":{\"$class\":{\"ctor\":\"acme.Problem\",\"value\":\"e\"}}}"
+    },
+    {
+      "name": "deserialize AggregateError with cause and without errors is malformed",
+      "rule": [
+        "ERROR_ERRORS_READ",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"cause\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "deserialize nested AggregateError without errors is malformed",
+      "rule": [
+        "ERROR_ERRORS_READ",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"a\":[{\"$error\":{\"name\":\"Error\",\"message\":\"m\",\"cause\":{\"$error\":{\"name\":\"AggregateError\",\"message\":\"n\"}}}}]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "deserialize AggregateError with an empty errors list",
+      "rule": "ERROR_ERRORS_READ",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"errors\":[]}}",
+      "expect": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "m",
+        "errors": []
+      }
+    },
+    {
+      "name": "deserialize errors on a custom name",
+      "rule": [
+        "ERROR_ERRORS_READ",
+        "ERROR_NATIVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"m\",\"errors\":[{\"$bigint\":\"1\"}]}}",
+      "expect": {
+        "type": "error",
+        "name": "HttpError",
+        "message": "m",
+        "errors": [
+          {
+            "type": "bigint",
+            "value": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "serialize an own errors array on another error",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_ERRORS_READ"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "RangeError",
+        "message": "r",
+        "errors": [
+          {
+            "type": "error",
+            "name": "Error",
+            "message": "e"
+          }
+        ]
+      },
+      "expect": "{\"$error\":{\"name\":\"RangeError\",\"message\":\"r\",\"errors\":[{\"$error\":{\"name\":\"Error\",\"message\":\"e\"}}]}}",
+      "note": "Written back so that the round trip keeps what ERROR_ERRORS_READ restores (implementation choice, docs/spec-issues.md item 33)."
+    },
+    {
+      "name": "serialize an own enumerable errors array on another error, not in props",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_PROPS_KEYS"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "TypeError",
+        "message": "t",
+        "props": {
+          "errors": [
+            1,
+            {
+              "type": "bigint",
+              "value": "2"
+            }
+          ],
+          "code": "E"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"TypeError\",\"message\":\"t\",\"errors\":[1,{\"$bigint\":\"2\"}],\"props\":{\"code\":\"E\"}}}"
+    },
+    {
+      "name": "serialize an own errors array on a custom name",
+      "rule": "ERROR_FORM",
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "HttpError",
+        "message": "h",
+        "errors": []
+      },
+      "expect": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"h\",\"errors\":[]}}"
+    },
+    {
+      "name": "an own errors that is not an array is not written",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_PROPS_KEYS"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "error",
+        "name": "Error",
+        "message": "x",
+        "props": {
+          "errors": "not a list"
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\"}}"
+    },
+    {
+      "name": "roundtrip keeps errors on a custom name",
+      "rule": [
+        "ERROR_FORM",
+        "ERROR_ERRORS_READ"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"m\",\"errors\":[{\"$error\":{\"name\":\"Error\",\"message\":\"e\"}},{\"$date\":\"2024-01-15T00:00:00.000Z\"}]}}"
+    },
+    {
+      "name": "deserialize a received stack replaces the stack of a custom name",
+      "rule": [
+        "ERROR_STACK_READ",
+        "ERROR_NATIVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"HttpError\",\"message\":\"m\",\"stack\":\"HttpError: m\\n    at f (a.js:1:1)\"}}",
+      "expect": {
+        "type": "error",
+        "name": "HttpError",
+        "message": "m",
+        "stack": "HttpError: m\n    at f (a.js:1:1)"
+      }
+    },
+    {
+      "name": "deserialize a received stack replaces the stack of an AggregateError",
+      "rule": "ERROR_STACK_READ",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"AggregateError\",\"message\":\"m\",\"errors\":[],\"stack\":\"S\"}}",
+      "expect": {
+        "type": "error",
+        "name": "AggregateError",
+        "message": "m",
+        "errors": [],
+        "stack": "S"
+      }
+    },
+    {
+      "name": "deserialize an empty received stack",
+      "rule": "ERROR_STACK_READ",
+      "op": "deserialize",
+      "input": "{\"$error\":{\"name\":\"Error\",\"message\":\"m\",\"stack\":\"\"}}",
+      "expect": {
+        "type": "error",
+        "name": "Error",
+        "message": "m",
+        "stack": ""
+      }
+    },
+    {
+      "name": "result of toJSON that is a registered Error subclass is written as $error",
+      "rule": [
+        "TOJSON_RESULT",
+        "CLASS_OVER_ERROR",
+        "ERROR_FORM"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "toJSON",
+        "value": {
+          "type": "errorClass",
+          "ctor": "acme.Problem",
+          "value": 1
+        }
+      },
+      "expect": "{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"value\":1}}}",
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      }
+    },
+    {
+      "name": "registered Error subclass whose toJSON returns itself has its $error as value",
+      "rule": [
+        "TOJSON_RESULT",
+        "CLASS_OVER_ERROR",
+        "CIRCULAR_FAIL"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "errorClass",
+        "ctor": "acme.Problem",
+        "toJSON": "this",
+        "value": 1
+      },
+      "expect": "{\"$class\":{\"ctor\":\"acme.Problem\",\"value\":{\"$error\":{\"name\":\"Error\",\"message\":\"x\",\"props\":{\"value\":1}}}}}",
+      "options": {
+        "errorClasses": [
+          "acme.Problem"
+        ]
+      }
+    }
+  ]
+}

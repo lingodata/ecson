@@ -1,0 +1,2567 @@
+{
+ "format": 1,
+ "spec": "ecson",
+ "specVersion": "0.2.0",
+ "title": "BSON type set (section 4.1)",
+ "typeSets": [
+  "bson"
+ ],
+ "descriptions": {
+  "note": "Host value descriptions for BSON values, added to the common host value description language (conformance/README.md, section 4). Every case in this file loads the bson type set.",
+  "bson.objectId": "{ \"type\": \"bson.objectId\", \"hex\": \"507f1f77bcf86cd799439011\" }: an ObjectId; hex is 24 hexadecimal characters in any case.",
+  "bson.binary": "{ \"type\": \"bson.binary\", \"base64\": \"c3VyZS4=\", \"subType\": 0 }: a Binary; base64 is the padded Base64 of the bytes, subType an integer from 0 to 255.",
+  "bson.decimal128": "{ \"type\": \"bson.decimal128\", \"value\": \"9.99\" }: a Decimal128; value is its canonical string (decimal128 spec To String), compared as a string.",
+  "bson.timestamp": "{ \"type\": \"bson.timestamp\", \"t\": 1678886400, \"i\": 1 }: a Timestamp; t and i are integers from 0 to 4294967295.",
+  "bson.minKey": "{ \"type\": \"bson.minKey\" }: the MinKey value.",
+  "bson.maxKey": "{ \"type\": \"bson.maxKey\" }: the MaxKey value.",
+  "dates": "Dates use the common description { \"type\": \"date\", \"value\": \"<toISOString>\" }."
+ },
+ "cases": [
+  {
+   "name": "oid deserialize",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507f1f77bcf86cd799439011\"}",
+   "expect": {
+    "type": "bson.objectId",
+    "hex": "507f1f77bcf86cd799439011"
+   }
+  },
+  {
+   "name": "oid serialize",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.objectId",
+    "hex": "507f1f77bcf86cd799439011"
+   },
+   "expect": "{\"$oid\":\"507f1f77bcf86cd799439011\"}"
+  },
+  {
+   "name": "oid roundtrip",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$oid\":\"507f1f77bcf86cd799439011\"}"
+  },
+  {
+   "name": "oid all zeroes",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"a\":{\"$oid\":\"000000000000000000000000\"}}"
+  },
+  {
+   "name": "oid all ones",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"a\":{\"$oid\":\"ffffffffffffffffffffffff\"}}"
+  },
+  {
+   "name": "oid random",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"a\":{\"$oid\":\"56e1fc72e0c917e9c4714161\"}}"
+  },
+  {
+   "name": "oid uppercase read",
+   "rule": [
+    "BSON_HEX_CASE",
+    "BSON_FORMS"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507F1F77BCF86CD799439011\"}",
+   "expect": {
+    "type": "bson.objectId",
+    "hex": "507f1f77bcf86cd799439011"
+   }
+  },
+  {
+   "name": "oid mixed case read",
+   "rule": "BSON_HEX_CASE",
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507F1f77BCf86CD799439011\"}",
+   "expect": {
+    "type": "bson.objectId",
+    "hex": "507f1f77bcf86cd799439011"
+   }
+  },
+  {
+   "name": "oid uppercase rewritten as lowercase",
+   "rule": "BSON_HEX_CASE",
+   "op": "roundtrip",
+   "input": "{\"$oid\":\"507F1F77BCF86CD799439011\"}",
+   "expect": "{\"$oid\":\"507f1f77bcf86cd799439011\"}"
+  },
+  {
+   "name": "oid writer emits lowercase",
+   "rule": "BSON_HEX_CASE",
+   "op": "serialize",
+   "input": {
+    "type": "bson.objectId",
+    "hex": "507F1F77BCF86CD799439011"
+   },
+   "expect": "{\"$oid\":\"507f1f77bcf86cd799439011\"}"
+  },
+  {
+   "name": "oid in nested array",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"ids\":[{\"$oid\":\"507f1f77bcf86cd799439011\"},{\"$oid\":\"000000000000000000000000\"}]}"
+  },
+  {
+   "name": "oid malformed: 23 digits",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507f1f77bcf86cd79943901\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: 25 digits",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507f1f77bcf86cd7994390111\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: non hex character",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507f1f77bcf86cd79943901g\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: empty string",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: with space",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507f1f77bcf86cd79943901 \"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: with 0x prefix",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"0x507f1f77bcf86cd7994390\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: hyphenated",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507f1f77-bcf8-6cd7-9943-9011\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: number",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":5}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: null",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":null}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: true",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":true}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: array",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":[]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: array of hex",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":[\"507f1f77bcf86cd799439011\"]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: object",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid malformed: object empty",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$oid\":{}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "oid plain form",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "bson.objectId",
+    "hex": "507f1f77bcf86cd799439011"
+   },
+   "expect": "\"507f1f77bcf86cd799439011\""
+  },
+  {
+   "name": "oid plain form from ecson",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plainFromEcson",
+   "input": "{\"$oid\":\"507F1F77BCF86CD799439011\"}",
+   "expect": "\"507f1f77bcf86cd799439011\""
+  },
+  {
+   "name": "oid plain form in object",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "object",
+    "value": {
+     "id": {
+      "type": "bson.objectId",
+      "hex": "507f1f77bcf86cd799439011"
+     },
+     "n": 1
+    }
+   },
+   "expect": "{\"id\":\"507f1f77bcf86cd799439011\",\"n\":1}"
+  },
+  {
+   "name": "binary deserialize",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"c3VyZS4=\",\"subType\":\"00\"}}",
+   "expect": {
+    "type": "bson.binary",
+    "base64": "c3VyZS4=",
+    "subType": 0
+   }
+  },
+  {
+   "name": "binary serialize",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.binary",
+    "base64": "c3VyZS4=",
+    "subType": 0
+   },
+   "expect": "{\"$binary\":{\"base64\":\"c3VyZS4=\",\"subType\":\"00\"}}"
+  },
+  {
+   "name": "binary zero length",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"x\":{\"$binary\":{\"base64\":\"\",\"subType\":\"00\"}}}"
+  },
+  {
+   "name": "binary subtype 01",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"x\":{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"01\"}}}"
+  },
+  {
+   "name": "binary subtype 02",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"x\":{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"02\"}}}"
+  },
+  {
+   "name": "binary uuid subtype 04",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"x\":{\"$binary\":{\"base64\":\"c//SZESzTGmQ6OfR38A11A==\",\"subType\":\"04\"}}}"
+  },
+  {
+   "name": "binary subtype 09",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"x\":{\"$binary\":{\"base64\":\"JwAAAP5CAADgQA==\",\"subType\":\"09\"}}}"
+  },
+  {
+   "name": "binary subtype 80",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"80\"}}",
+   "expect": {
+    "type": "bson.binary",
+    "base64": "//8=",
+    "subType": 128
+   }
+  },
+  {
+   "name": "binary subtype ff",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.binary",
+    "base64": "//8=",
+    "subType": 255
+   },
+   "expect": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"ff\"}}"
+  },
+  {
+   "name": "binary subtype single digit padded on write",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.binary",
+    "base64": "//8=",
+    "subType": 5
+   },
+   "expect": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"05\"}}"
+  },
+  {
+   "name": "binary keys reversed are canonicalized",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$binary\":{\"subType\":\"00\",\"base64\":\"\"}}",
+   "expect": "{\"$binary\":{\"base64\":\"\",\"subType\":\"00\"}}"
+  },
+  {
+   "name": "binary subType one digit read",
+   "rule": "BSON_HEX_CASE",
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"4\"}}",
+   "expect": {
+    "type": "bson.binary",
+    "base64": "//8=",
+    "subType": 4
+   }
+  },
+  {
+   "name": "binary subType uppercase read",
+   "rule": "BSON_HEX_CASE",
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"AB\"}}",
+   "expect": {
+    "type": "bson.binary",
+    "base64": "//8=",
+    "subType": 171
+   }
+  },
+  {
+   "name": "binary subType uppercase rewritten as lowercase",
+   "rule": "BSON_HEX_CASE",
+   "op": "roundtrip",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"AB\"}}",
+   "expect": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"ab\"}}"
+  },
+  {
+   "name": "binary subType single uppercase digit rewritten",
+   "rule": "BSON_HEX_CASE",
+   "op": "roundtrip",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"A\"}}",
+   "expect": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"0a\"}}"
+  },
+  {
+   "name": "binary subType lowercase hex on write",
+   "rule": "BSON_HEX_CASE",
+   "op": "serialize",
+   "input": {
+    "type": "bson.binary",
+    "base64": "//8=",
+    "subType": 171
+   },
+   "expect": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"ab\"}}"
+  },
+  {
+   "name": "binary malformed: string instead of object",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":\"//8=\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: empty object",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: missing subType",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: missing base64",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"subType\":\"00\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: extra key",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"00\",\"x\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: base64 without padding",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8\",\"subType\":\"00\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: base64 excess padding",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8==\",\"subType\":\"00\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: base64url alphabet",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"_-8=\",\"subType\":\"00\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: base64 with whitespace",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8= \",\"subType\":\"00\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: base64 non-zero pad bits",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//9=\",\"subType\":\"00\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: base64 not a string",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":5,\"subType\":\"00\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: subType number",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":0}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: subType empty",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: subType three digits",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"100\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: subType not hex",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"0g\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: subType negative",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"-1\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: subType null",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":null}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: array",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":[]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: number",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":1}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary malformed: null",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$binary\":null}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "binary plain form",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "bson.binary",
+    "base64": "c3VyZS4=",
+    "subType": 4
+   },
+   "expect": "\"c3VyZS4=\""
+  },
+  {
+   "name": "binary plain form empty",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "bson.binary",
+    "base64": "",
+    "subType": 0
+   },
+   "expect": "\"\""
+  },
+  {
+   "name": "binary plain form from ecson",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plainFromEcson",
+   "input": "{\"$binary\":{\"base64\":\"//8=\",\"subType\":\"04\"}}",
+   "expect": "\"//8=\""
+  },
+  {
+   "name": "binary plain form in object",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "object",
+    "value": {
+     "k": {
+      "type": "bson.binary",
+      "base64": "c3VyZS4=",
+      "subType": 0
+     }
+    }
+   },
+   "expect": "{\"k\":\"c3VyZS4=\"}"
+  },
+  {
+   "name": "decimal deserialize",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"9.99\"}",
+   "expect": {
+    "type": "bson.decimal128",
+    "value": "9.99"
+   }
+  },
+  {
+   "name": "decimal serialize",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.decimal128",
+    "value": "9.99"
+   },
+   "expect": "{\"$numberDecimal\":\"9.99\"}"
+  },
+  {
+   "name": "decimal integer text is kept",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"1000\"}"
+  },
+  {
+   "name": "decimal exponent form canonicalized",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_CANONICAL",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"1e3\"}",
+   "expect": "{\"$numberDecimal\":\"1E+3\"}"
+  },
+  {
+   "name": "decimal exponent form read",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1e3\"}",
+   "expect": {
+    "type": "bson.decimal128",
+    "value": "1E+3"
+   }
+  },
+  {
+   "name": "decimal negative zero",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"-0\"}"
+  },
+  {
+   "name": "decimal positive sign dropped",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"+1234567890123456789012345678901234\"}",
+   "expect": "{\"$numberDecimal\":\"1234567890123456789012345678901234\"}"
+  },
+  {
+   "name": "decimal trailing zeros kept",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"2.000\"}"
+  },
+  {
+   "name": "decimal small value plain notation",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"0.001234\"}"
+  },
+  {
+   "name": "decimal small value scientific notation",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"0.0000001\"}",
+   "expect": "{\"$numberDecimal\":\"1E-7\"}"
+  },
+  {
+   "name": "decimal adjusted exponent limit",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"0.000001234567890123456789012345678901234\"}"
+  },
+  {
+   "name": "decimal 34 digits",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"0.1234567890123456789012345678901234\"}"
+  },
+  {
+   "name": "decimal largest",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"9.999999999999999999999999999999999E+6144\"}"
+  },
+  {
+   "name": "decimal tiniest",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"9.999999999999999999999999999999999E-6143\"}"
+  },
+  {
+   "name": "decimal smallest exponent",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"1E-6176\"}"
+  },
+  {
+   "name": "decimal long significand",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"12345689012345789012345E+12\"}",
+   "expect": "{\"$numberDecimal\":\"1.2345689012345789012345E+34\"}"
+  },
+  {
+   "name": "decimal clamped zero, large exponent",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_CANONICAL",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"0E+2147483647\"}",
+   "expect": "{\"$numberDecimal\":\"0E+6111\"}"
+  },
+  {
+   "name": "decimal clamped zero, small exponent",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_CANONICAL",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"-0E-2147483647\"}",
+   "expect": "{\"$numberDecimal\":\"-0E-6176\"}"
+  },
+  {
+   "name": "decimal NaN",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"NaN\"}"
+  },
+  {
+   "name": "decimal NaN any case",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"nAn\"}",
+   "expect": "{\"$numberDecimal\":\"NaN\"}"
+  },
+  {
+   "name": "decimal negative NaN is NaN",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"-NaN\"}",
+   "expect": "{\"$numberDecimal\":\"NaN\"}"
+  },
+  {
+   "name": "decimal Infinity",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"Infinity\"}"
+  },
+  {
+   "name": "decimal infinity any case",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"+infinity\"}",
+   "expect": "{\"$numberDecimal\":\"Infinity\"}"
+  },
+  {
+   "name": "decimal Inf",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"inf\"}",
+   "expect": "{\"$numberDecimal\":\"Infinity\"}"
+  },
+  {
+   "name": "decimal -Infinity",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"-Infinity\"}",
+   "expect": {
+    "type": "bson.decimal128",
+    "value": "-Infinity"
+   }
+  },
+  {
+   "name": "decimal -Inf",
+   "rule": [
+    "BSON_FORMS",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"-INF\"}",
+   "expect": "{\"$numberDecimal\":\"-Infinity\"}"
+  },
+  {
+   "name": "decimal serialize NaN",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.decimal128",
+    "value": "NaN"
+   },
+   "expect": "{\"$numberDecimal\":\"NaN\"}"
+  },
+  {
+   "name": "decimal malformed: empty",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: letters",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"abc\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: lone dot",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\".\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: two dots",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1..2\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: missing exponent digits",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1e\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: exponent not a number",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1ez\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: double sign",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"++1\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: leading space",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\" 1\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: trailing space",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"12 \"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: sNaN",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"sNaN\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: partial Infinity",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"Infin\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: digits before Inf",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"0Inf\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: dot before NaN",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\".NaN\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: exponent with dot",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1e1.0\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: hex",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"0x10\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: 35 digits needs rounding",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"12345678901234567890123456789012345\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: inexact rounding",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1.11111111111111111111111111111234550\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: exponent overflow",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"7e10000\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: subnormal would round",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE",
+    "BSON_DECIMAL_EXACT"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1E-6177\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: form is a number",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":9.99}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: form is a integer",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":1}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: form is a null",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":null}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: form is a true",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":true}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: form is a array",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":[\"1\"]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: form is a object",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":{\"value\":\"1\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal plain form",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "bson.decimal128",
+    "value": "9.99"
+   },
+   "expect": "\"9.99\""
+  },
+  {
+   "name": "decimal plain form is canonical",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "plainFromEcson",
+   "input": "{\"$numberDecimal\":\"1e3\"}",
+   "expect": "\"1E+3\""
+  },
+  {
+   "name": "decimal plain form in object",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "object",
+    "value": {
+     "price": {
+      "type": "bson.decimal128",
+      "value": "9.99"
+     }
+    }
+   },
+   "expect": "{\"price\":\"9.99\"}"
+  },
+  {
+   "name": "timestamp deserialize",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":1678886400,\"i\":1}}",
+   "expect": {
+    "type": "bson.timestamp",
+    "t": 1678886400,
+    "i": 1
+   }
+  },
+  {
+   "name": "timestamp serialize",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.timestamp",
+    "t": 1678886400,
+    "i": 1
+   },
+   "expect": "{\"$timestamp\":{\"t\":1678886400,\"i\":1}}"
+  },
+  {
+   "name": "timestamp corpus value",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"a\":{\"$timestamp\":{\"t\":123456789,\"i\":42}}}"
+  },
+  {
+   "name": "timestamp zero",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$timestamp\":{\"t\":0,\"i\":0}}"
+  },
+  {
+   "name": "timestamp maximum values",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":4294967295,\"i\":4294967295}}",
+   "expect": {
+    "type": "bson.timestamp",
+    "t": 4294967295,
+    "i": 4294967295
+   }
+  },
+  {
+   "name": "timestamp high bit set",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$timestamp\":{\"t\":4000000000,\"i\":4000000000}}"
+  },
+  {
+   "name": "timestamp keys reversed are canonicalized",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$timestamp\":{\"i\":42,\"t\":123456789}}",
+   "expect": "{\"$timestamp\":{\"t\":123456789,\"i\":42}}"
+  },
+  {
+   "name": "timestamp malformed: negative t",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":-1,\"i\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: negative i",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":1,\"i\":-1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: t above uint32",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":4294967296,\"i\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: i above uint32",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":1,\"i\":4294967296}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: fractional t",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":1.5,\"i\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: string t",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":\"1\",\"i\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: missing i",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: missing t",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"i\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: extra key",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{\"t\":1,\"i\":1,\"x\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: empty object",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":{}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: array",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":[1,1]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: number",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":1}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: null",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":null}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp malformed: string",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$timestamp\":\"1\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "timestamp plain form",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "bson.timestamp",
+    "t": 1678886400,
+    "i": 1
+   },
+   "expect": "{\"t\":1678886400,\"i\":1}"
+  },
+  {
+   "name": "timestamp plain form from ecson",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plainFromEcson",
+   "input": "{\"$timestamp\":{\"t\":5,\"i\":6}}",
+   "expect": "{\"t\":5,\"i\":6}"
+  },
+  {
+   "name": "minKey deserialize",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$minKey\":1}",
+   "expect": {
+    "type": "bson.minKey"
+   }
+  },
+  {
+   "name": "maxKey deserialize",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$maxKey\":1}",
+   "expect": {
+    "type": "bson.maxKey"
+   }
+  },
+  {
+   "name": "minKey serialize",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.minKey"
+   },
+   "expect": "{\"$minKey\":1}"
+  },
+  {
+   "name": "maxKey serialize",
+   "rule": "BSON_FORMS",
+   "op": "serialize",
+   "input": {
+    "type": "bson.maxKey"
+   },
+   "expect": "{\"$maxKey\":1}"
+  },
+  {
+   "name": "minKey in object",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"a\":{\"$minKey\":1}}"
+  },
+  {
+   "name": "maxKey in array",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "[{\"$maxKey\":1},{\"$minKey\":1}]"
+  },
+  {
+   "name": "minKey malformed: zero",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":0}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: two",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":2}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: negative one",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":-1}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: fraction",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":1.5}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: true",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":true}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: string",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":\"1\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: null",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":null}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: array",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":[1]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey malformed: object",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$minKey\":{\"a\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: zero",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":0}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: two",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":2}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: negative one",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":-1}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: fraction",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":1.5}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: true",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":true}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: string",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":\"1\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: null",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":null}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: array",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":[1]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "maxKey malformed: object",
+   "rule": [
+    "BSON_FORMS",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$maxKey\":{\"a\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "minKey plain form is null",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "bson.minKey"
+   },
+   "expect": "null"
+  },
+  {
+   "name": "maxKey plain form is null",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "bson.maxKey"
+   },
+   "expect": "null"
+  },
+  {
+   "name": "minKey plain form from ecson",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plainFromEcson",
+   "input": "{\"$minKey\":1}",
+   "expect": "null"
+  },
+  {
+   "name": "keys plain form in object and array",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plain",
+   "input": {
+    "type": "object",
+    "value": {
+     "lo": {
+      "type": "bson.minKey"
+     },
+     "hi": {
+      "type": "bson.maxKey"
+     },
+     "list": {
+      "type": "array",
+      "values": [
+       {
+        "type": "bson.maxKey"
+       },
+       1
+      ]
+     }
+    }
+   },
+   "expect": "{\"lo\":null,\"hi\":null,\"list\":[null,1]}"
+  },
+  {
+   "name": "canonical date epoch",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"0\"}}",
+   "expect": {
+    "type": "date",
+    "value": "1970-01-01T00:00:00.000Z"
+   }
+  },
+  {
+   "name": "canonical date positive",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"a\":{\"$date\":{\"$numberLong\":\"1356351330501\"}}}",
+   "expect": {
+    "type": "object",
+    "value": {
+     "a": {
+      "type": "date",
+      "value": "2012-12-24T12:15:30.501Z"
+     }
+    }
+   }
+  },
+  {
+   "name": "canonical date negative",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"-284643869501\"}}",
+   "expect": {
+    "type": "date",
+    "value": "1960-12-24T12:15:30.499Z"
+   }
+  },
+  {
+   "name": "canonical date year 10000",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"253402300800000\"}}",
+   "expect": {
+    "type": "date",
+    "value": "+010000-01-01T00:00:00.000Z"
+   }
+  },
+  {
+   "name": "canonical date maximum",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"8640000000000000\"}}",
+   "expect": {
+    "type": "date",
+    "value": "+275760-09-13T00:00:00.000Z"
+   }
+  },
+  {
+   "name": "canonical date minimum",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"-8640000000000000\"}}",
+   "expect": {
+    "type": "date",
+    "value": "-271821-04-20T00:00:00.000Z"
+   }
+  },
+  {
+   "name": "canonical date negative zero",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"-0\"}}",
+   "expect": {
+    "type": "date",
+    "value": "1970-01-01T00:00:00.000Z"
+   }
+  },
+  {
+   "name": "canonical date in array",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "[{\"$date\":{\"$numberLong\":\"1\"}}]",
+   "expect": {
+    "type": "array",
+    "values": [
+     {
+      "type": "date",
+      "value": "1970-01-01T00:00:00.001Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "canonical date is rewritten in core form",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "roundtrip",
+   "input": "{\"$date\":{\"$numberLong\":\"1356351330501\"}}",
+   "expect": "{\"$date\":\"2012-12-24T12:15:30.501Z\"}"
+  },
+  {
+   "name": "canonical date beyond year 9999 is rewritten as epoch",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "roundtrip",
+   "input": "{\"$date\":{\"$numberLong\":\"253402300800000\"}}",
+   "expect": "{\"$date\":253402300800000}"
+  },
+  {
+   "name": "writers never emit the canonical date form",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "serialize",
+   "input": {
+    "type": "date",
+    "value": "2012-12-24T12:15:30.501Z"
+   },
+   "expect": "{\"$date\":\"2012-12-24T12:15:30.501Z\"}"
+  },
+  {
+   "name": "writers emit epoch for dates beyond year 9999",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "serialize",
+   "input": {
+    "type": "date",
+    "value": "+010000-01-01T00:00:00.000Z"
+   },
+   "expect": "{\"$date\":253402300800000}"
+  },
+  {
+   "name": "core date forms still read",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":\"2024-01-15T00:00:00.000Z\"}",
+   "expect": {
+    "type": "date",
+    "value": "2024-01-15T00:00:00.000Z"
+   }
+  },
+  {
+   "name": "core epoch date form still read",
+   "rule": "BSON_READ_CANONICAL_DATE",
+   "op": "deserialize",
+   "input": "{\"$date\":0}",
+   "expect": {
+    "type": "date",
+    "value": "1970-01-01T00:00:00.000Z"
+   }
+  },
+  {
+   "name": "canonical date plain form",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plainFromEcson",
+   "input": "{\"$date\":{\"$numberLong\":\"1356351330501\"}}",
+   "expect": "\"2012-12-24T12:15:30.501Z\""
+  },
+  {
+   "name": "canonical date out of range: one ms above the range",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"8640000000000001\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date out of range: one ms below the range",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"-8640000000000001\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date out of range: int64 maximum",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"9223372036854775807\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date out of range: int64 minimum",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"-9223372036854775808\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date out of range: above int64",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"9223372036854775808\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date out of range: below int64",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"-9223372036854775809\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date out of range: huge",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"99999999999999999999999999\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: number instead of string",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":5}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: fractional",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"1.5\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: not digits",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"abc\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: empty string",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: plus sign",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"+1\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: extra key",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberLong\":\"1\",\"x\":1}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: empty object",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: other number tag",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":{\"$numberInt\":\"1\"}}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "canonical date malformed: array",
+   "rule": [
+    "BSON_READ_CANONICAL_DATE",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$date\":[]}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "document with every BSON type roundtrips",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"},\"bin\":{\"$binary\":{\"base64\":\"c3VyZS4=\",\"subType\":\"00\"}},\"price\":{\"$numberDecimal\":\"9.99\"},\"ts\":{\"$timestamp\":{\"t\":1678886400,\"i\":1}},\"lo\":{\"$minKey\":1},\"hi\":{\"$maxKey\":1},\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"big\":{\"$bigint\":\"42\"}}"
+  },
+  {
+   "name": "document with every BSON type deserializes",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"},\"bin\":{\"$binary\":{\"base64\":\"c3VyZS4=\",\"subType\":\"00\"}},\"price\":{\"$numberDecimal\":\"9.99\"},\"ts\":{\"$timestamp\":{\"t\":1678886400,\"i\":1}},\"lo\":{\"$minKey\":1},\"hi\":{\"$maxKey\":1},\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"big\":{\"$bigint\":\"42\"}}",
+   "expect": {
+    "type": "object",
+    "value": {
+     "id": {
+      "type": "bson.objectId",
+      "hex": "507f1f77bcf86cd799439011"
+     },
+     "bin": {
+      "type": "bson.binary",
+      "base64": "c3VyZS4=",
+      "subType": 0
+     },
+     "price": {
+      "type": "bson.decimal128",
+      "value": "9.99"
+     },
+     "ts": {
+      "type": "bson.timestamp",
+      "t": 1678886400,
+      "i": 1
+     },
+     "lo": {
+      "type": "bson.minKey"
+     },
+     "hi": {
+      "type": "bson.maxKey"
+     },
+     "at": {
+      "type": "date",
+      "value": "2024-01-15T00:00:00.000Z"
+     },
+     "big": {
+      "type": "bigint",
+      "value": "42"
+     }
+    }
+   }
+  },
+  {
+   "name": "BSON values as map keys and set members",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$map\":[[{\"$oid\":\"507f1f77bcf86cd799439011\"},{\"$set\":[{\"$numberDecimal\":\"1\"},{\"$numberDecimal\":\"2\"}]}]]}"
+  },
+  {
+   "name": "document with every BSON type in plain form",
+   "rule": [
+    "BSON_FORMS",
+    "PLAIN_FORM_DEFAULT"
+   ],
+   "op": "plainFromEcson",
+   "input": "{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"},\"bin\":{\"$binary\":{\"base64\":\"c3VyZS4=\",\"subType\":\"00\"}},\"price\":{\"$numberDecimal\":\"9.99\"},\"ts\":{\"$timestamp\":{\"t\":1678886400,\"i\":1}},\"lo\":{\"$minKey\":1},\"hi\":{\"$maxKey\":1},\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"big\":{\"$bigint\":\"42\"}}",
+   "expect": "{\"id\":\"507f1f77bcf86cd799439011\",\"bin\":\"c3VyZS4=\",\"price\":\"9.99\",\"ts\":{\"t\":1678886400,\"i\":1},\"lo\":null,\"hi\":null,\"at\":\"2024-01-15T00:00:00.000Z\",\"big\":42}"
+  },
+  {
+   "name": "escaped keys next to BSON values",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$$oid\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}"
+  },
+  {
+   "name": "BSON tag with a sibling key is a plain object",
+   "rule": "BSON_FORMS",
+   "op": "deserialize",
+   "input": "{\"$oid\":\"507f1f77bcf86cd799439011\",\"x\":1}",
+   "expect": {
+    "type": "object",
+    "entries": [
+     [
+      "$oid",
+      "507f1f77bcf86cd799439011"
+     ],
+     [
+      "x",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "BSON tag with a sibling key is escaped on write",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$oid\":\"507f1f77bcf86cd799439011\",\"x\":1}",
+   "expect": "{\"$$oid\":\"507f1f77bcf86cd799439011\",\"x\":1}"
+  },
+  {
+   "name": "canonical form check",
+   "rule": "BSON_FORMS",
+   "op": "roundtrip",
+   "input": "{\"$binary\":{\"base64\":\"c3VyZS4=\",\"subType\":\"00\"}}",
+   "expect": "{\"$binary\":{\"base64\":\"c3VyZS4=\",\"subType\":\"00\"}}",
+   "options": {
+    "canonical": true
+   }
+  },
+  {
+   "name": "decimal exponent with uppercase E",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"1E3\"}",
+   "expect": "{\"$numberDecimal\":\"1E+3\"}"
+  },
+  {
+   "name": "decimal INFINITY in uppercase",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"INFINITY\"}",
+   "expect": "{\"$numberDecimal\":\"Infinity\"}"
+  },
+  {
+   "name": "decimal -iNf in mixed case",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"-iNf\"}",
+   "expect": "{\"$numberDecimal\":\"-Infinity\"}"
+  },
+  {
+   "name": "decimal with more than 34 digits whose extra digits are zeros is exact",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"1.0000000000000000000000000000000000000E+3\"}",
+   "expect": "{\"$numberDecimal\":\"1000.000000000000000000000000000000\"}"
+  },
+  {
+   "name": "decimal integer with more than 34 digits ending in zeros is exact",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "BSON_DECIMAL_CANONICAL"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$numberDecimal\":\"10000000000000000000000000000000000000E-3\"}",
+   "expect": "{\"$numberDecimal\":\"1.000000000000000000000000000000000E+34\"}"
+  },
+  {
+   "name": "decimal malformed: 35 significant digits",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"1.0000000000000000000000000000000001\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: hexadecimal is not Decimal128 syntax",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"0x10\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "decimal malformed: empty string",
+   "rule": [
+    "BSON_DECIMAL_EXACT",
+    "TYPEDEF_VALIDATE"
+   ],
+   "op": "deserialize",
+   "input": "{\"$numberDecimal\":\"\"}",
+   "error": {
+    "rule": "TYPEDEF_VALIDATE",
+    "category": "malformed"
+   }
+  },
+  {
+   "name": "MongoDB $code is an unknown tag, never evaluated",
+   "rule": [
+    "CODE_NOT_EVALUATED",
+    "UNKNOWN_PRESERVE"
+   ],
+   "op": "roundtrip",
+   "input": "{\"$code\":\"function () { return 1; }\"}"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "spec": "estype",
+  "specVersion": "0.1.0",
+  "title": "@ecson/schema: error type (ESType section 4)",
+  "typeSets": ["error"],
+  "cases": [
+    {"name":"error: plain form","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"e":{"estype":"error"}}},"text":"{\"e\":{\"name\":\"TypeError\",\"message\":\"bad\"}}"},"expect":{"type":"object","value":{"e":{"type":"error","name":"TypeError","message":"bad"}}}},
+    {"name":"error: ECSON form with a cause","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"parse","input":{"schema":{"properties":{"e":{"estype":"error"}}},"text":"{\"e\":{\"$error\":{\"name\":\"Error\",\"message\":\"outer\",\"cause\":{\"$error\":{\"name\":\"RangeError\",\"message\":\"inner\"}}}}}"},"expect":{"type":"object","value":{"e":{"type":"error","name":"Error","message":"outer","cause":{"type":"error","name":"RangeError","message":"inner"}}}}},
+    {"name":"error: ECSON input, typed value inside the plain form","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"e":{"estype":"error"}}},"text":"{\"e\":{\"name\":\"Error\",\"message\":\"m\",\"cause\":{\"$error\":{\"name\":\"TypeError\",\"message\":\"c\"}}}}"},"expect":{"type":"object","value":{"e":{"type":"error","name":"Error","message":"m","cause":{"type":"error","name":"TypeError","message":"c"}}}}},
+    {"name":"error: JSON input, $ keys inside the plain form are plain keys","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"e":{"estype":"error"}}},"text":"{\"e\":{\"name\":\"Error\",\"message\":\"m\",\"cause\":{\"$error\":{\"name\":\"TypeError\",\"message\":\"c\"}}}}"},"options":{"input":"json"},"expect":{"type":"object","value":{"e":{"type":"error","name":"Error","message":"m","cause":{"type":"object","value":{"$error":{"type":"object","value":{"name":"TypeError","message":"c"}}}}}}}},
+    {"name":"error: plain form without message","rule":"CONVERT_FAIL","op":"parse","input":{"schema":{"properties":{"e":{"estype":"error"}}},"text":"{\"e\":{\"name\":\"TypeError\"}}"},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["e"]}}
+  ]
+}

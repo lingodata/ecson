@@ -1,0 +1,6168 @@
+{
+  "format": 1,
+  "spec": "ecson",
+  "specVersion": "0.2.0",
+  "title": "Built-in Temporal types (section 3.10)",
+  "cases": [
+    {
+      "name": "Instant spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00Z\"}"
+    },
+    {
+      "name": "Instant spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T00:00:00Z"
+      }
+    },
+    {
+      "name": "Instant spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T00:00:00Z"
+      },
+      "expect": "{\"$instant\":\"2024-01-15T00:00:00Z\"}"
+    },
+    {
+      "name": "Instant epoch roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"1970-01-01T00:00:00Z\"}"
+    },
+    {
+      "name": "Instant epoch deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"1970-01-01T00:00:00Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "1970-01-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "Instant epoch serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "1970-01-01T00:00:00Z"
+      },
+      "expect": "{\"$instant\":\"1970-01-01T00:00:00Z\"}"
+    },
+    {
+      "name": "Instant milliseconds roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T12:30:45.123Z\"}"
+    },
+    {
+      "name": "Instant milliseconds deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T12:30:45.123Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T12:30:45.123Z"
+      }
+    },
+    {
+      "name": "Instant milliseconds serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T12:30:45.123Z"
+      },
+      "expect": "{\"$instant\":\"2024-01-15T12:30:45.123Z\"}"
+    },
+    {
+      "name": "Instant one fraction digit roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T12:30:45.5Z\"}"
+    },
+    {
+      "name": "Instant one fraction digit deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T12:30:45.5Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T12:30:45.5Z"
+      }
+    },
+    {
+      "name": "Instant one fraction digit serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T12:30:45.5Z"
+      },
+      "expect": "{\"$instant\":\"2024-01-15T12:30:45.5Z\"}"
+    },
+    {
+      "name": "Instant nanosecond fraction roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T12:30:45.123456789Z\"}"
+    },
+    {
+      "name": "Instant nanosecond fraction deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T12:30:45.123456789Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T12:30:45.123456789Z"
+      }
+    },
+    {
+      "name": "Instant nanosecond fraction serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T12:30:45.123456789Z"
+      },
+      "expect": "{\"$instant\":\"2024-01-15T12:30:45.123456789Z\"}"
+    },
+    {
+      "name": "Instant single nanosecond roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.000000001Z\"}"
+    },
+    {
+      "name": "Instant single nanosecond deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.000000001Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T00:00:00.000000001Z"
+      }
+    },
+    {
+      "name": "Instant single nanosecond serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T00:00:00.000000001Z"
+      },
+      "expect": "{\"$instant\":\"2024-01-15T00:00:00.000000001Z\"}"
+    },
+    {
+      "name": "Instant leap day roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-02-29T23:59:59Z\"}"
+    },
+    {
+      "name": "Instant leap day deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-02-29T23:59:59Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-02-29T23:59:59Z"
+      }
+    },
+    {
+      "name": "Instant leap day serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-02-29T23:59:59Z"
+      },
+      "expect": "{\"$instant\":\"2024-02-29T23:59:59Z\"}"
+    },
+    {
+      "name": "Instant extended positive year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"+010000-01-01T00:00:00Z\"}"
+    },
+    {
+      "name": "Instant extended positive year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"+010000-01-01T00:00:00Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "+010000-01-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "Instant extended positive year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "+010000-01-01T00:00:00Z"
+      },
+      "expect": "{\"$instant\":\"+010000-01-01T00:00:00Z\"}"
+    },
+    {
+      "name": "Instant extended negative year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"-000001-12-31T23:59:59.5Z\"}"
+    },
+    {
+      "name": "Instant extended negative year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"-000001-12-31T23:59:59.5Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "-000001-12-31T23:59:59.5Z"
+      }
+    },
+    {
+      "name": "Instant extended negative year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "-000001-12-31T23:59:59.5Z"
+      },
+      "expect": "{\"$instant\":\"-000001-12-31T23:59:59.5Z\"}"
+    },
+    {
+      "name": "Instant year 0000 roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"0000-01-01T00:00:00Z\"}"
+    },
+    {
+      "name": "Instant year 0000 deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$instant\":\"0000-01-01T00:00:00Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "0000-01-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "Instant year 0000 serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "0000-01-01T00:00:00Z"
+      },
+      "expect": "{\"$instant\":\"0000-01-01T00:00:00Z\"}"
+    },
+    {
+      "name": "ZonedDateTime spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"}"
+    },
+    {
+      "name": "ZonedDateTime spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Sao_Paulo]"
+      }
+    },
+    {
+      "name": "ZonedDateTime spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Sao_Paulo]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"}"
+    },
+    {
+      "name": "ZonedDateTime UTC zone roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00[UTC]\"}"
+    },
+    {
+      "name": "ZonedDateTime UTC zone deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00[UTC]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00+00:00[UTC]"
+      }
+    },
+    {
+      "name": "ZonedDateTime UTC zone serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00+00:00[UTC]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00[UTC]\"}"
+    },
+    {
+      "name": "ZonedDateTime positive offset roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-07-01T12:00:00+09:00[Asia/Tokyo]\"}"
+    },
+    {
+      "name": "ZonedDateTime positive offset deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-07-01T12:00:00+09:00[Asia/Tokyo]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-07-01T12:00:00+09:00[Asia/Tokyo]"
+      }
+    },
+    {
+      "name": "ZonedDateTime positive offset serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-07-01T12:00:00+09:00[Asia/Tokyo]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-07-01T12:00:00+09:00[Asia/Tokyo]\"}"
+    },
+    {
+      "name": "ZonedDateTime nanosecond fraction roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-07-01T12:00:00.123456789+09:00[Asia/Tokyo]\"}"
+    },
+    {
+      "name": "ZonedDateTime nanosecond fraction deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-07-01T12:00:00.123456789+09:00[Asia/Tokyo]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-07-01T12:00:00.123456789+09:00[Asia/Tokyo]"
+      }
+    },
+    {
+      "name": "ZonedDateTime nanosecond fraction serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-07-01T12:00:00.123456789+09:00[Asia/Tokyo]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-07-01T12:00:00.123456789+09:00[Asia/Tokyo]\"}"
+    },
+    {
+      "name": "ZonedDateTime half hour offset roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+05:30[Asia/Kolkata]\"}"
+    },
+    {
+      "name": "ZonedDateTime half hour offset deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+05:30[Asia/Kolkata]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00+05:30[Asia/Kolkata]"
+      }
+    },
+    {
+      "name": "ZonedDateTime half hour offset serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00+05:30[Asia/Kolkata]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+05:30[Asia/Kolkata]\"}"
+    },
+    {
+      "name": "ZonedDateTime offset time zone roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+01:00[+01:00]\"}"
+    },
+    {
+      "name": "ZonedDateTime offset time zone deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+01:00[+01:00]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00+01:00[+01:00]"
+      }
+    },
+    {
+      "name": "ZonedDateTime offset time zone serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00+01:00[+01:00]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+01:00[+01:00]\"}"
+    },
+    {
+      "name": "ZonedDateTime three part zone name roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Argentina/Buenos_Aires]\"}"
+    },
+    {
+      "name": "ZonedDateTime three part zone name deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Argentina/Buenos_Aires]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Argentina/Buenos_Aires]"
+      }
+    },
+    {
+      "name": "ZonedDateTime three part zone name serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Argentina/Buenos_Aires]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Argentina/Buenos_Aires]\"}"
+    },
+    {
+      "name": "ZonedDateTime daylight saving offset roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-07-01T12:00:00-04:00[America/New_York]\"}"
+    },
+    {
+      "name": "ZonedDateTime daylight saving offset deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-07-01T12:00:00-04:00[America/New_York]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-07-01T12:00:00-04:00[America/New_York]"
+      }
+    },
+    {
+      "name": "ZonedDateTime daylight saving offset serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-07-01T12:00:00-04:00[America/New_York]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-07-01T12:00:00-04:00[America/New_York]\"}"
+    },
+    {
+      "name": "ZonedDateTime calendar annotation roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo][u-ca=hebrew]\"}"
+    },
+    {
+      "name": "ZonedDateTime calendar annotation deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo][u-ca=hebrew]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Sao_Paulo][u-ca=hebrew]"
+      }
+    },
+    {
+      "name": "ZonedDateTime calendar annotation serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Sao_Paulo][u-ca=hebrew]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo][u-ca=hebrew]\"}"
+    },
+    {
+      "name": "ZonedDateTime extended year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"+010000-01-01T00:00:00+00:00[UTC]\"}"
+    },
+    {
+      "name": "ZonedDateTime extended year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"+010000-01-01T00:00:00+00:00[UTC]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "+010000-01-01T00:00:00+00:00[UTC]"
+      }
+    },
+    {
+      "name": "ZonedDateTime extended year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "+010000-01-01T00:00:00+00:00[UTC]"
+      },
+      "expect": "{\"$zoneddatetime\":\"+010000-01-01T00:00:00+00:00[UTC]\"}"
+    },
+    {
+      "name": "PlainDateTime spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00\"}"
+    },
+    {
+      "name": "PlainDateTime spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00"
+      }
+    },
+    {
+      "name": "PlainDateTime spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00"
+      },
+      "expect": "{\"$plaindatetime\":\"2024-01-15T12:30:00\"}"
+    },
+    {
+      "name": "PlainDateTime midnight roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-01-15T00:00:00\"}"
+    },
+    {
+      "name": "PlainDateTime midnight deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T00:00:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T00:00:00"
+      }
+    },
+    {
+      "name": "PlainDateTime midnight serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T00:00:00"
+      },
+      "expect": "{\"$plaindatetime\":\"2024-01-15T00:00:00\"}"
+    },
+    {
+      "name": "PlainDateTime one fraction digit roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00.5\"}"
+    },
+    {
+      "name": "PlainDateTime one fraction digit deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00.5\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00.5"
+      }
+    },
+    {
+      "name": "PlainDateTime one fraction digit serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00.5"
+      },
+      "expect": "{\"$plaindatetime\":\"2024-01-15T12:30:00.5\"}"
+    },
+    {
+      "name": "PlainDateTime nanosecond fraction roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00.123456789\"}"
+    },
+    {
+      "name": "PlainDateTime nanosecond fraction deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00.123456789\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00.123456789"
+      }
+    },
+    {
+      "name": "PlainDateTime nanosecond fraction serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00.123456789"
+      },
+      "expect": "{\"$plaindatetime\":\"2024-01-15T12:30:00.123456789\"}"
+    },
+    {
+      "name": "PlainDateTime single nanosecond roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-01-15T00:00:00.000000001\"}"
+    },
+    {
+      "name": "PlainDateTime single nanosecond deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T00:00:00.000000001\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T00:00:00.000000001"
+      }
+    },
+    {
+      "name": "PlainDateTime single nanosecond serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T00:00:00.000000001"
+      },
+      "expect": "{\"$plaindatetime\":\"2024-01-15T00:00:00.000000001\"}"
+    },
+    {
+      "name": "PlainDateTime extended positive year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"+010000-01-01T00:00:00\"}"
+    },
+    {
+      "name": "PlainDateTime extended positive year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"+010000-01-01T00:00:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "+010000-01-01T00:00:00"
+      }
+    },
+    {
+      "name": "PlainDateTime extended positive year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "+010000-01-01T00:00:00"
+      },
+      "expect": "{\"$plaindatetime\":\"+010000-01-01T00:00:00\"}"
+    },
+    {
+      "name": "PlainDateTime extended negative year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"-000001-01-01T00:00:00\"}"
+    },
+    {
+      "name": "PlainDateTime extended negative year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"-000001-01-01T00:00:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "-000001-01-01T00:00:00"
+      }
+    },
+    {
+      "name": "PlainDateTime extended negative year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "-000001-01-01T00:00:00"
+      },
+      "expect": "{\"$plaindatetime\":\"-000001-01-01T00:00:00\"}"
+    },
+    {
+      "name": "PlainDateTime calendar annotation roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00[u-ca=hebrew]\"}"
+    },
+    {
+      "name": "PlainDateTime calendar annotation deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00[u-ca=hebrew]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00[u-ca=hebrew]"
+      }
+    },
+    {
+      "name": "PlainDateTime calendar annotation serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00[u-ca=hebrew]"
+      },
+      "expect": "{\"$plaindatetime\":\"2024-01-15T12:30:00[u-ca=hebrew]\"}"
+    },
+    {
+      "name": "PlainDateTime leap day roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-02-29T23:59:59\"}"
+    },
+    {
+      "name": "PlainDateTime leap day deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-02-29T23:59:59\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-02-29T23:59:59"
+      }
+    },
+    {
+      "name": "PlainDateTime leap day serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-02-29T23:59:59"
+      },
+      "expect": "{\"$plaindatetime\":\"2024-02-29T23:59:59\"}"
+    },
+    {
+      "name": "PlainDate spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-01-15\"}"
+    },
+    {
+      "name": "PlainDate spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15"
+      }
+    },
+    {
+      "name": "PlainDate spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15"
+      },
+      "expect": "{\"$plaindate\":\"2024-01-15\"}"
+    },
+    {
+      "name": "PlainDate leap day roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-02-29\"}"
+    },
+    {
+      "name": "PlainDate leap day deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-02-29\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-02-29"
+      }
+    },
+    {
+      "name": "PlainDate leap day serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-02-29"
+      },
+      "expect": "{\"$plaindate\":\"2024-02-29\"}"
+    },
+    {
+      "name": "PlainDate year 0000 roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"0000-01-01\"}"
+    },
+    {
+      "name": "PlainDate year 0000 deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"0000-01-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "0000-01-01"
+      }
+    },
+    {
+      "name": "PlainDate year 0000 serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "0000-01-01"
+      },
+      "expect": "{\"$plaindate\":\"0000-01-01\"}"
+    },
+    {
+      "name": "PlainDate extended positive year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"+010000-01-01\"}"
+    },
+    {
+      "name": "PlainDate extended positive year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"+010000-01-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "+010000-01-01"
+      }
+    },
+    {
+      "name": "PlainDate extended positive year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "+010000-01-01"
+      },
+      "expect": "{\"$plaindate\":\"+010000-01-01\"}"
+    },
+    {
+      "name": "PlainDate extended negative year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"-000001-01-01\"}"
+    },
+    {
+      "name": "PlainDate extended negative year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"-000001-01-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "-000001-01-01"
+      }
+    },
+    {
+      "name": "PlainDate extended negative year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "-000001-01-01"
+      },
+      "expect": "{\"$plaindate\":\"-000001-01-01\"}"
+    },
+    {
+      "name": "PlainDate hebrew calendar annotation roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=hebrew]\"}"
+    },
+    {
+      "name": "PlainDate hebrew calendar annotation deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=hebrew]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15[u-ca=hebrew]"
+      }
+    },
+    {
+      "name": "PlainDate hebrew calendar annotation serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15[u-ca=hebrew]"
+      },
+      "expect": "{\"$plaindate\":\"2024-01-15[u-ca=hebrew]\"}"
+    },
+    {
+      "name": "PlainDate hyphenated calendar annotation roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=islamic-civil]\"}"
+    },
+    {
+      "name": "PlainDate hyphenated calendar annotation deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=islamic-civil]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15[u-ca=islamic-civil]"
+      }
+    },
+    {
+      "name": "PlainDate hyphenated calendar annotation serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15[u-ca=islamic-civil]"
+      },
+      "expect": "{\"$plaindate\":\"2024-01-15[u-ca=islamic-civil]\"}"
+    },
+    {
+      "name": "PlainDate japanese calendar annotation roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=japanese]\"}"
+    },
+    {
+      "name": "PlainDate japanese calendar annotation deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=japanese]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15[u-ca=japanese]"
+      }
+    },
+    {
+      "name": "PlainDate japanese calendar annotation serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15[u-ca=japanese]"
+      },
+      "expect": "{\"$plaindate\":\"2024-01-15[u-ca=japanese]\"}"
+    },
+    {
+      "name": "PlainDate last day of the year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2023-12-31\"}"
+    },
+    {
+      "name": "PlainDate last day of the year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2023-12-31\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2023-12-31"
+      }
+    },
+    {
+      "name": "PlainDate last day of the year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2023-12-31"
+      },
+      "expect": "{\"$plaindate\":\"2023-12-31\"}"
+    },
+    {
+      "name": "PlainTime spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaintime\":\"12:30:00\"}"
+    },
+    {
+      "name": "PlainTime spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "12:30:00"
+      }
+    },
+    {
+      "name": "PlainTime spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "12:30:00"
+      },
+      "expect": "{\"$plaintime\":\"12:30:00\"}"
+    },
+    {
+      "name": "PlainTime midnight roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaintime\":\"00:00:00\"}"
+    },
+    {
+      "name": "PlainTime midnight deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"00:00:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "00:00:00"
+      }
+    },
+    {
+      "name": "PlainTime midnight serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "00:00:00"
+      },
+      "expect": "{\"$plaintime\":\"00:00:00\"}"
+    },
+    {
+      "name": "PlainTime last second of the day roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaintime\":\"23:59:59\"}"
+    },
+    {
+      "name": "PlainTime last second of the day deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"23:59:59\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "23:59:59"
+      }
+    },
+    {
+      "name": "PlainTime last second of the day serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "23:59:59"
+      },
+      "expect": "{\"$plaintime\":\"23:59:59\"}"
+    },
+    {
+      "name": "PlainTime one fraction digit roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaintime\":\"12:30:00.5\"}"
+    },
+    {
+      "name": "PlainTime one fraction digit deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00.5\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "12:30:00.5"
+      }
+    },
+    {
+      "name": "PlainTime one fraction digit serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "12:30:00.5"
+      },
+      "expect": "{\"$plaintime\":\"12:30:00.5\"}"
+    },
+    {
+      "name": "PlainTime nanosecond fraction roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaintime\":\"23:59:59.999999999\"}"
+    },
+    {
+      "name": "PlainTime nanosecond fraction deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"23:59:59.999999999\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "23:59:59.999999999"
+      }
+    },
+    {
+      "name": "PlainTime nanosecond fraction serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "23:59:59.999999999"
+      },
+      "expect": "{\"$plaintime\":\"23:59:59.999999999\"}"
+    },
+    {
+      "name": "PlainTime single nanosecond roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plaintime\":\"00:00:00.000000001\"}"
+    },
+    {
+      "name": "PlainTime single nanosecond deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"00:00:00.000000001\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "00:00:00.000000001"
+      }
+    },
+    {
+      "name": "PlainTime single nanosecond serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "00:00:00.000000001"
+      },
+      "expect": "{\"$plaintime\":\"00:00:00.000000001\"}"
+    },
+    {
+      "name": "PlainYearMonth spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}"
+    },
+    {
+      "name": "PlainYearMonth spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-01"
+      }
+    },
+    {
+      "name": "PlainYearMonth spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-01"
+      },
+      "expect": "{\"$plainyearmonth\":\"2024-01\"}"
+    },
+    {
+      "name": "PlainYearMonth december roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"2024-12\"}"
+    },
+    {
+      "name": "PlainYearMonth december deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-12\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-12"
+      }
+    },
+    {
+      "name": "PlainYearMonth december serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-12"
+      },
+      "expect": "{\"$plainyearmonth\":\"2024-12\"}"
+    },
+    {
+      "name": "PlainYearMonth extended positive year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"+010000-12\"}"
+    },
+    {
+      "name": "PlainYearMonth extended positive year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"+010000-12\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "+010000-12"
+      }
+    },
+    {
+      "name": "PlainYearMonth extended positive year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "+010000-12"
+      },
+      "expect": "{\"$plainyearmonth\":\"+010000-12\"}"
+    },
+    {
+      "name": "PlainYearMonth extended negative year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"-000001-06\"}"
+    },
+    {
+      "name": "PlainYearMonth extended negative year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"-000001-06\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "-000001-06"
+      }
+    },
+    {
+      "name": "PlainYearMonth extended negative year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "-000001-06"
+      },
+      "expect": "{\"$plainyearmonth\":\"-000001-06\"}"
+    },
+    {
+      "name": "PlainYearMonth year 0000 roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"0000-01\"}"
+    },
+    {
+      "name": "PlainYearMonth year 0000 deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"0000-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "0000-01"
+      }
+    },
+    {
+      "name": "PlainYearMonth year 0000 serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "0000-01"
+      },
+      "expect": "{\"$plainyearmonth\":\"0000-01\"}"
+    },
+    {
+      "name": "PlainMonthDay spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainmonthday\":\"01-15\"}"
+    },
+    {
+      "name": "PlainMonthDay spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-15\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "01-15"
+      }
+    },
+    {
+      "name": "PlainMonthDay spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "01-15"
+      },
+      "expect": "{\"$plainmonthday\":\"01-15\"}"
+    },
+    {
+      "name": "PlainMonthDay leap day roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainmonthday\":\"02-29\"}"
+    },
+    {
+      "name": "PlainMonthDay leap day deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"02-29\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "02-29"
+      }
+    },
+    {
+      "name": "PlainMonthDay leap day serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "02-29"
+      },
+      "expect": "{\"$plainmonthday\":\"02-29\"}"
+    },
+    {
+      "name": "PlainMonthDay last day of the year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainmonthday\":\"12-31\"}"
+    },
+    {
+      "name": "PlainMonthDay last day of the year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"12-31\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "12-31"
+      }
+    },
+    {
+      "name": "PlainMonthDay last day of the year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "12-31"
+      },
+      "expect": "{\"$plainmonthday\":\"12-31\"}"
+    },
+    {
+      "name": "PlainMonthDay first day of the year roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$plainmonthday\":\"01-01\"}"
+    },
+    {
+      "name": "PlainMonthDay first day of the year deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "01-01"
+      }
+    },
+    {
+      "name": "PlainMonthDay first day of the year serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "01-01"
+      },
+      "expect": "{\"$plainmonthday\":\"01-01\"}"
+    },
+    {
+      "name": "Duration spec example roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"P1Y2M3DT4H5M6S\"}"
+    },
+    {
+      "name": "Duration spec example deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y2M3DT4H5M6S\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y2M3DT4H5M6S"
+      }
+    },
+    {
+      "name": "Duration spec example serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y2M3DT4H5M6S"
+      },
+      "expect": "{\"$duration\":\"P1Y2M3DT4H5M6S\"}"
+    },
+    {
+      "name": "Duration zero roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT0S\"}"
+    },
+    {
+      "name": "Duration zero deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT0S\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT0S"
+      }
+    },
+    {
+      "name": "Duration zero serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT0S"
+      },
+      "expect": "{\"$duration\":\"PT0S\"}"
+    },
+    {
+      "name": "Duration one day roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"P1D\"}"
+    },
+    {
+      "name": "Duration one day deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1D\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1D"
+      }
+    },
+    {
+      "name": "Duration one day serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1D"
+      },
+      "expect": "{\"$duration\":\"P1D\"}"
+    },
+    {
+      "name": "Duration negative years and months roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"-P1Y2M\"}"
+    },
+    {
+      "name": "Duration negative years and months deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"-P1Y2M\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "-P1Y2M"
+      }
+    },
+    {
+      "name": "Duration negative years and months serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "-P1Y2M"
+      },
+      "expect": "{\"$duration\":\"-P1Y2M\"}"
+    },
+    {
+      "name": "Duration fractional seconds roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT1.5S\"}"
+    },
+    {
+      "name": "Duration fractional seconds deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.5S\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT1.5S"
+      }
+    },
+    {
+      "name": "Duration fractional seconds serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT1.5S"
+      },
+      "expect": "{\"$duration\":\"PT1.5S\"}"
+    },
+    {
+      "name": "Duration nanosecond roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT0.000000001S\"}"
+    },
+    {
+      "name": "Duration nanosecond deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT0.000000001S\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT0.000000001S"
+      }
+    },
+    {
+      "name": "Duration nanosecond serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT0.000000001S"
+      },
+      "expect": "{\"$duration\":\"PT0.000000001S\"}"
+    },
+    {
+      "name": "Duration negative hours and minutes roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"-PT4H30M\"}"
+    },
+    {
+      "name": "Duration negative hours and minutes deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"-PT4H30M\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "-PT4H30M"
+      }
+    },
+    {
+      "name": "Duration negative hours and minutes serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "-PT4H30M"
+      },
+      "expect": "{\"$duration\":\"-PT4H30M\"}"
+    },
+    {
+      "name": "Duration hours above a day are not normalized roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT36H\"}"
+    },
+    {
+      "name": "Duration hours above a day are not normalized deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT36H\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT36H"
+      }
+    },
+    {
+      "name": "Duration hours above a day are not normalized serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT36H"
+      },
+      "expect": "{\"$duration\":\"PT36H\"}"
+    },
+    {
+      "name": "Duration years only roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"P1Y\"}"
+    },
+    {
+      "name": "Duration years only deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y"
+      }
+    },
+    {
+      "name": "Duration years only serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y"
+      },
+      "expect": "{\"$duration\":\"P1Y\"}"
+    },
+    {
+      "name": "Duration weeks roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"P1W\"}"
+    },
+    {
+      "name": "Duration weeks deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1W\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1W"
+      }
+    },
+    {
+      "name": "Duration weeks serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1W"
+      },
+      "expect": "{\"$duration\":\"P1W\"}"
+    },
+    {
+      "name": "Duration negative fractional seconds roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"-PT0.5S\"}"
+    },
+    {
+      "name": "Duration negative fractional seconds deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"-PT0.5S\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "-PT0.5S"
+      }
+    },
+    {
+      "name": "Duration negative fractional seconds serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "-PT0.5S"
+      },
+      "expect": "{\"$duration\":\"-PT0.5S\"}"
+    },
+    {
+      "name": "Duration large years roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"P100Y\"}"
+    },
+    {
+      "name": "Duration large years deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P100Y\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P100Y"
+      }
+    },
+    {
+      "name": "Duration large years serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P100Y"
+      },
+      "expect": "{\"$duration\":\"P100Y\"}"
+    },
+    {
+      "name": "Duration time only roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT4H5M6S\"}"
+    },
+    {
+      "name": "Duration time only deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT4H5M6S\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT4H5M6S"
+      }
+    },
+    {
+      "name": "Duration time only serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT4H5M6S"
+      },
+      "expect": "{\"$duration\":\"PT4H5M6S\"}"
+    },
+    {
+      "name": "Duration date only roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"P1Y2M3D\"}"
+    },
+    {
+      "name": "Duration date only deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y2M3D\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y2M3D"
+      }
+    },
+    {
+      "name": "Duration date only serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y2M3D"
+      },
+      "expect": "{\"$duration\":\"P1Y2M3D\"}"
+    },
+    {
+      "name": "Duration minutes only roundtrips",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT90M\"}"
+    },
+    {
+      "name": "Duration minutes only deserializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT90M\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT90M"
+      }
+    },
+    {
+      "name": "Duration minutes only serializes",
+      "rule": "TYPE_TEMPORAL",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "PT90M"
+      },
+      "expect": "{\"$duration\":\"PT90M\"}"
+    },
+    {
+      "name": "Instant without Z is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant with numeric offset is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00+01:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant with offset zero is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00+00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant date only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant lowercase t and z is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15t00:00:00z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant space separator is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15 00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant month 13 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-13-01T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant invalid day is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-02-30T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant 29 February of a common year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2023-02-29T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant hour 24 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T24:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant leap second is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:60Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant without seconds is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant ten fraction digits is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.1234567890Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant dot without fraction digits is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant empty string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant five digit year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"10000-01-01T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant five digit signed year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"+10000-01-01T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant negative zero year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"-000000-01-01T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant with zone annotation is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00Z[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant leading space is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\" 2024-01-15T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant trailing space is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00Z \"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant plain time is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Instant object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime without zone annotation is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime without offset is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00[America/Sao_Paulo]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime Z instead of numeric offset is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00Z[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime empty zone annotation is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00[]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime offset hour 24 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+24:00[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime invalid month is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-13-15T12:30:00+00:00[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime date only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime space separator is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15 12:30:00+00:00[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime offset without colon is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+0000[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime zone without brackets is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00 UTC\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime plain datetime is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime unterminated annotation is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00[UTC\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime zone name starting with digit is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00[1UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "ZonedDateTime object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime with Z is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime with numeric offset is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00-03:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime date only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime without seconds is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime space separator is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15 12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime invalid day is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-02-30T12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime hour 24 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T24:00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime minute 60 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:60:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime lowercase t is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15t12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime with time zone annotation is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime ten fraction digits is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00.1234567890\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime time only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDateTime object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate one digit month and day is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-1-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate basic format is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"20240115\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate day 32 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-32\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate 29 February of a common year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2023-02-29\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate day 31 of April is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-04-31\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate month 13 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-13-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate month 00 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-00-10\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate day 00 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate with time is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15T00:00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate with Z is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate negative zero year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"-000000-01-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate month and day only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"01-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate year and month only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate empty calendar annotation is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate uppercase calendar annotation is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=HEBREW]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate five digit year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"10000-01-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate slash separators is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024/01/15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate trailing space is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15 \"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate empty string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainDate object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime hour 24 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"24:00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime minute 60 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:60:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime without seconds is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime second 60 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:60\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime with Z is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime with offset is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00+01:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime leading T is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"T12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime ten fraction digits is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00.1234567890\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime one digit hour is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"1:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime with date is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"2024-01-15T12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime dot without digits is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00.\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime empty string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime basic format is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"123000\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainTime object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth month 13 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-13\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth month 00 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth one digit month is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-1\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth year only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth basic format is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"202401\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth negative zero year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"-000000-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth full date without calendar is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth with time is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01T00:00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth slash separator is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024/01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth five digit year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"10000-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth empty string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay month 13 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"13-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay month 00 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"00-10\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay day 30 of February is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"02-30\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay day 32 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-32\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay day 00 is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay one digit month is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"1-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay with year is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-15-2024\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay ISO double hyphen prefix is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"--01-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay full date without calendar is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"2024-01-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay slash separator is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01/15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay empty string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay day 31 of April is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"04-31\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration only P is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration only PT is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration missing designator is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y2\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration missing P is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"1Y\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration negative component is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P-1Y\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration fractional years is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1.5Y\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration fractional hours is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.5H\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration fractional minutes is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.5M\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration T without time components is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1DT\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration lowercase is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"p1d\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration plus sign prefix is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"+P1D\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration components out of order is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1M1Y\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration time components out of order is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1S1M\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration space inside is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y 2M\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration sign only is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"-P\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration dot without digits is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration no digit before dot is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT.5S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration ten fraction digits is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.1234567890S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration empty string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration comma fraction is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1,5S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration time designator without T is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1H\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration duplicate designator is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y1Y\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration trailing space is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1D \"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration seconds before minutes is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT5S4M\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration number instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":0}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration null instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":null}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration true instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration empty object instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration array of one string instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":[\"x\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Duration object with value instead of string is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":{\"value\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "a string valid for another tag is malformed for this one",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"12:30:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "instant text under plaindate tag is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "plaindate text under instant tag is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "duration text under plaintime tag is malformed",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"PT1S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "malformed temporal inside an array",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "[{\"$plaindate\":\"2024-13-01\"}]",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "temporal values in object members",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "RECURSION"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "value": {
+          "day": {
+            "type": "temporal",
+            "kind": "PlainDate",
+            "value": "2024-01-15"
+          },
+          "at": {
+            "type": "temporal",
+            "kind": "Instant",
+            "value": "2024-01-15T00:00:00Z"
+          }
+        }
+      },
+      "expect": "{\"day\":{\"$plaindate\":\"2024-01-15\"},\"at\":{\"$instant\":\"2024-01-15T00:00:00Z\"}}"
+    },
+    {
+      "name": "temporal values in array",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "RECURSION"
+      ],
+      "op": "serialize",
+      "input": [
+        {
+          "type": "temporal",
+          "kind": "PlainTime",
+          "value": "12:30:00"
+        },
+        {
+          "type": "temporal",
+          "kind": "Duration",
+          "value": "PT1S"
+        }
+      ],
+      "expect": "[{\"$plaintime\":\"12:30:00\"},{\"$duration\":\"PT1S\"}]"
+    },
+    {
+      "name": "temporal value in set",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPE_SET"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "set",
+        "values": [
+          {
+            "type": "temporal",
+            "kind": "PlainDate",
+            "value": "2024-01-15"
+          }
+        ]
+      },
+      "expect": "{\"$set\":[{\"$plaindate\":\"2024-01-15\"}]}"
+    },
+    {
+      "name": "temporal value as map key",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPE_MAP"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "map",
+        "entries": [
+          [
+            {
+              "type": "temporal",
+              "kind": "PlainDate",
+              "value": "2024-01-15"
+            },
+            "day"
+          ]
+        ]
+      },
+      "expect": "{\"$map\":[[{\"$plaindate\":\"2024-01-15\"},\"day\"]]}"
+    },
+    {
+      "name": "deserialize temporal values in a set",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPE_SET"
+      ],
+      "op": "deserialize",
+      "input": "{\"$set\":[{\"$plaindate\":\"2024-01-15\"},{\"$plaindate\":\"2024-01-16\"}]}",
+      "expect": {
+        "type": "set",
+        "values": [
+          {
+            "type": "temporal",
+            "kind": "PlainDate",
+            "value": "2024-01-15"
+          },
+          {
+            "type": "temporal",
+            "kind": "PlainDate",
+            "value": "2024-01-16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "deserialize temporal values in a map",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPE_MAP"
+      ],
+      "op": "deserialize",
+      "input": "{\"$map\":[[{\"$plaindate\":\"2024-01-15\"},{\"$duration\":\"P1D\"}]]}",
+      "expect": {
+        "type": "map",
+        "entries": [
+          [
+            {
+              "type": "temporal",
+              "kind": "PlainDate",
+              "value": "2024-01-15"
+            },
+            {
+              "type": "temporal",
+              "kind": "Duration",
+              "value": "P1D"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "deserialize temporal inside object",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "RECURSION"
+      ],
+      "op": "deserialize",
+      "input": "{\"a\":{\"b\":[{\"$instant\":\"2024-01-15T00:00:00Z\"}]}}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "a": {
+            "type": "object",
+            "value": {
+              "b": [
+                {
+                  "type": "temporal",
+                  "kind": "Instant",
+                  "value": "2024-01-15T00:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "roundtrip document with every temporal tag",
+      "rule": "TYPE_TEMPORAL",
+      "op": "roundtrip",
+      "input": "{\"i\":{\"$instant\":\"2024-01-15T00:00:00Z\"},\"z\":{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"},\"dt\":{\"$plaindatetime\":\"2024-01-15T12:30:00\"},\"d\":{\"$plaindate\":\"2024-01-15\"},\"t\":{\"$plaintime\":\"12:30:00\"},\"ym\":{\"$plainyearmonth\":\"2024-01\"},\"md\":{\"$plainmonthday\":\"01-15\"},\"du\":{\"$duration\":\"P1Y2M3DT4H5M6S\"}}"
+    },
+    {
+      "name": "tag names are case sensitive so a capitalized tag is not a temporal value",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$Instant\":\"2024-01-15T00:00:00Z\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$Instant",
+        "value": "2024-01-15T00:00:00Z"
+      }
+    },
+    {
+      "name": "plain from ECSON Instant is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00Z\"}",
+      "expect": "\"2024-01-15T00:00:00Z\""
+    },
+    {
+      "name": "plain Instant is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T00:00:00Z"
+      },
+      "expect": "\"2024-01-15T00:00:00Z\""
+    },
+    {
+      "name": "plain from ECSON ZonedDateTime is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"}",
+      "expect": "\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\""
+    },
+    {
+      "name": "plain ZonedDateTime is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Sao_Paulo]"
+      },
+      "expect": "\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\""
+    },
+    {
+      "name": "plain from ECSON PlainDateTime is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00\"}",
+      "expect": "\"2024-01-15T12:30:00\""
+    },
+    {
+      "name": "plain PlainDateTime is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00"
+      },
+      "expect": "\"2024-01-15T12:30:00\""
+    },
+    {
+      "name": "plain from ECSON PlainDate is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$plaindate\":\"2024-01-15\"}",
+      "expect": "\"2024-01-15\""
+    },
+    {
+      "name": "plain PlainDate is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15"
+      },
+      "expect": "\"2024-01-15\""
+    },
+    {
+      "name": "plain from ECSON PlainTime is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$plaintime\":\"12:30:00\"}",
+      "expect": "\"12:30:00\""
+    },
+    {
+      "name": "plain PlainTime is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "12:30:00"
+      },
+      "expect": "\"12:30:00\""
+    },
+    {
+      "name": "plain from ECSON PlainYearMonth is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}",
+      "expect": "\"2024-01\""
+    },
+    {
+      "name": "plain PlainYearMonth is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-01"
+      },
+      "expect": "\"2024-01\""
+    },
+    {
+      "name": "plain from ECSON PlainMonthDay is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$plainmonthday\":\"01-15\"}",
+      "expect": "\"01-15\""
+    },
+    {
+      "name": "plain PlainMonthDay is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "01-15"
+      },
+      "expect": "\"01-15\""
+    },
+    {
+      "name": "plain from ECSON Duration is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$duration\":\"P1Y2M3DT4H5M6S\"}",
+      "expect": "\"P1Y2M3DT4H5M6S\""
+    },
+    {
+      "name": "plain Duration is the string",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plain",
+      "input": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y2M3DT4H5M6S"
+      },
+      "expect": "\"P1Y2M3DT4H5M6S\""
+    },
+    {
+      "name": "plain from ECSON temporal in object",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"day\":{\"$plaindate\":\"2024-01-15[u-ca=hebrew]\"}}",
+      "expect": "{\"day\":\"2024-01-15[u-ca=hebrew]\"}"
+    },
+    {
+      "name": "plain from ECSON temporal in array",
+      "rule": [
+        "PLAIN_FORM_DEFAULT",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "plainFromEcson",
+      "input": "[{\"$duration\":\"-PT0.5S\"}]",
+      "expect": "[\"-PT0.5S\"]"
+    },
+    {
+      "name": "opaque mode keeps Instant as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T00:00:00Z"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips Instant",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00Z\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps ZonedDateTime as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Sao_Paulo]"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips ZonedDateTime",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps PlainDateTime as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDateTime",
+        "value": "2024-01-15T12:30:00"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips PlainDateTime",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps PlainDate as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips PlainDate",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-01-15\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps PlainTime as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainTime",
+        "value": "12:30:00"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips PlainTime",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plaintime\":\"12:30:00\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps PlainYearMonth as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-01"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips PlainYearMonth",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps PlainMonthDay as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-15\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "01-15"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips PlainMonthDay",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plainmonthday\":\"01-15\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps Duration as a string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y2M3DT4H5M6S\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "P1Y2M3DT4H5M6S"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips Duration",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"P1Y2M3DT4H5M6S\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps a calendar annotation",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=hebrew]\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "2024-01-15[u-ca=hebrew]"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps nanosecond precision",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T12:30:45.123456789Z\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Instant",
+        "value": "2024-01-15T12:30:45.123456789Z"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps negative duration",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"-PT4H30M\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "Duration",
+        "value": "-PT4H30M"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode keeps extended year",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"+010000-01-01\"}",
+      "expect": {
+        "type": "temporal",
+        "kind": "PlainDate",
+        "value": "+010000-01-01"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode in object",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "deserialize",
+      "input": "{\"d\":{\"$plaindate\":\"2024-01-15\"}}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "d": {
+            "type": "temporal",
+            "kind": "PlainDate",
+            "value": "2024-01-15"
+          }
+        }
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode in set",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "TYPE_SET"
+      ],
+      "op": "deserialize",
+      "input": "{\"$set\":[{\"$plaintime\":\"12:30:00\"}]}",
+      "expect": {
+        "type": "set",
+        "values": [
+          {
+            "type": "temporal",
+            "kind": "PlainTime",
+            "value": "12:30:00"
+          }
+        ]
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode serializes an opaque value",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "ZonedDateTime",
+        "value": "2024-01-15T12:30:00-03:00[America/Sao_Paulo]"
+      },
+      "expect": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode roundtrips a document with every tag",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"i\":{\"$instant\":\"2024-01-15T00:00:00Z\"},\"z\":{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00[America/Sao_Paulo]\"},\"dt\":{\"$plaindatetime\":\"2024-01-15T12:30:00\"},\"d\":{\"$plaindate\":\"2024-01-15\"},\"t\":{\"$plaintime\":\"12:30:00\"},\"ym\":{\"$plainyearmonth\":\"2024-01\"},\"md\":{\"$plainmonthday\":\"01-15\"},\"du\":{\"$duration\":\"P1Y2M3DT4H5M6S\"}}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode plain form is the string",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "PLAIN_FORM_DEFAULT"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$plaindate\":\"2024-01-15\"}",
+      "expect": "\"2024-01-15\"",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode still validates Instant strings",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode still validates PlainDate strings",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-02-30\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode still validates Duration strings",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode still validates PlainTime strings",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"24:00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode still validates ZonedDateTime strings",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-03:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "opaque mode rejects non string forms",
+      "rule": [
+        "TYPE_TEMPORAL_OPAQUE",
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":1}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "$plaintime non-canonical: fraction with trailing zeros",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaintime\":\"12:30:00.500\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$instant non-canonical: instant fraction with trailing zero",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.10Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$instant non-canonical: six-digit year inside 0000-9999",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"+002024-01-15T00:00:00Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$plaindate non-canonical: explicit iso8601 calendar",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$plaindatetime non-canonical: explicit iso8601 calendar on date-time",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindatetime\":\"2024-01-15T12:30:00[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$zoneddatetime non-canonical: offset with seconds",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"1900-01-01T00:00:00-03:06:28[America/Sao_Paulo]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$zoneddatetime non-canonical: time zone not in canonical case",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00+00:00[utc]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$zoneddatetime non-canonical: negative zero offset",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$zoneddatetime\":\"2024-01-15T12:30:00-00:00[UTC]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$duration non-canonical: zero duration other than PT0S",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P0D\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$duration non-canonical: negative zero duration",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"-PT0S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$duration non-canonical: zero-valued component",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P1Y0M\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$duration non-canonical: leading zero in component",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P01D\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$duration non-canonical: seconds fraction with trailing zero",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.50S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "$plainyearmonth non-canonical: six-digit year in year-month",
+      "rule": [
+        "TYPE_TEMPORAL",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"+002024-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Only the strings that toString() produces with default options are valid, so native and opaque readers agree (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "PlainYearMonth in a non-ISO calendar fails to deserialize",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01-11[u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "PlainYearMonth and PlainMonthDay only in the ISO 8601 calendar (TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY)."
+    },
+    {
+      "name": "PlainYearMonth in a non-ISO calendar fails to deserialize in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01-11[u-ca=hebrew]\"}",
+      "options": {
+        "temporal": "opaque"
+      },
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth in a non-ISO calendar does not roundtrip",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"2024-01-11[u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth in a non-ISO calendar fails in the plain form",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "plainFromEcson",
+      "input": "{\"$plainyearmonth\":\"2024-01-11[u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth in a non-ISO calendar fails to serialize",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-01-11[u-ca=hebrew]"
+      },
+      "requires": [
+        "temporal-native"
+      ],
+      "error": {
+        "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "category": "unsupported"
+      },
+      "note": "Needs a native Temporal value: an opaque value cannot hold a non-ISO PlainYearMonth or PlainMonthDay."
+    },
+    {
+      "name": "PlainYearMonth in a non-ISO calendar inside an object fails to serialize",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "value": {
+          "v": {
+            "type": "temporal",
+            "kind": "PlainYearMonth",
+            "value": "2024-01-11[u-ca=hebrew]"
+          }
+        }
+      },
+      "requires": [
+        "temporal-native"
+      ],
+      "error": {
+        "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "category": "unsupported"
+      }
+    },
+    {
+      "name": "PlainMonthDay in a non-ISO calendar fails to deserialize",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"1972-01-21[u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "PlainYearMonth and PlainMonthDay only in the ISO 8601 calendar (TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY)."
+    },
+    {
+      "name": "PlainMonthDay in a non-ISO calendar fails to deserialize in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"1972-01-21[u-ca=hebrew]\"}",
+      "options": {
+        "temporal": "opaque"
+      },
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay in a non-ISO calendar does not roundtrip",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "roundtrip",
+      "input": "{\"$plainmonthday\":\"1972-01-21[u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay in a non-ISO calendar fails in the plain form",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "plainFromEcson",
+      "input": "{\"$plainmonthday\":\"1972-01-21[u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay in a non-ISO calendar fails to serialize",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "1972-01-21[u-ca=hebrew]"
+      },
+      "requires": [
+        "temporal-native"
+      ],
+      "error": {
+        "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "category": "unsupported"
+      },
+      "note": "Needs a native Temporal value: an opaque value cannot hold a non-ISO PlainYearMonth or PlainMonthDay."
+    },
+    {
+      "name": "PlainMonthDay in a non-ISO calendar inside an object fails to serialize",
+      "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "value": {
+          "v": {
+            "type": "temporal",
+            "kind": "PlainMonthDay",
+            "value": "1972-01-21[u-ca=hebrew]"
+          }
+        }
+      },
+      "requires": [
+        "temporal-native"
+      ],
+      "error": {
+        "rule": "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "category": "unsupported"
+      }
+    },
+    {
+      "name": "PlainYearMonth with an explicit ISO annotation is not a toString() form",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01-01[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "toString() with default options never writes [u-ca=iso8601] (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "PlainYearMonth with another calendar annotation fails",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"5784-03-01[u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainYearMonth in the ISO calendar serializes without annotation",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainYearMonth",
+        "value": "2024-01"
+      },
+      "expect": "{\"$plainyearmonth\":\"2024-01\"}"
+    },
+    {
+      "name": "PlainYearMonth in the ISO calendar roundtrips",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}"
+    },
+    {
+      "name": "PlainMonthDay with an explicit ISO annotation is not a toString() form",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"1972-01-15[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "toString() with default options never writes [u-ca=iso8601] (docs/spec-issues.md item 12)."
+    },
+    {
+      "name": "PlainMonthDay with another calendar annotation fails",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"1972-01-15[u-ca=chinese]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "PlainMonthDay in the ISO calendar serializes without annotation",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "temporal",
+        "kind": "PlainMonthDay",
+        "value": "01-15"
+      },
+      "expect": "{\"$plainmonthday\":\"01-15\"}"
+    },
+    {
+      "name": "PlainMonthDay in the ISO calendar roundtrips",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plainmonthday\":\"01-15\"}"
+    },
+    {
+      "name": "PlainYearMonth with a critical calendar annotation fails",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPE_TEMPORAL_SYNTAX"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2026-11-01[!u-ca=hebrew]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00.5Z is accepted",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.5Z\"}"
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00.5Z is accepted in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.5Z\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: PlainDate 2024-01-15[u-ca=hebrew] is accepted",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=hebrew]\"}"
+    },
+    {
+      "name": "canonical table: PlainDate 2024-01-15[u-ca=hebrew] is accepted in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=hebrew]\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: Duration PT0S is accepted",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT0S\"}"
+    },
+    {
+      "name": "canonical table: Duration PT0S is accepted in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT0S\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: Duration PT1.5S is accepted",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT1.5S\"}"
+    },
+    {
+      "name": "canonical table: Duration PT1.5S is accepted in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$duration\":\"PT1.5S\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: PlainYearMonth 2024-01 is accepted",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}"
+    },
+    {
+      "name": "canonical table: PlainYearMonth 2024-01 is accepted in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$plainyearmonth\":\"2024-01\"}",
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00.000Z is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.000Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00.000Z is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.000Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00.500Z is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.500Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00.500Z is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00.500Z\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00+00:00 is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00+00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: Instant 2024-01-15T00:00:00+00:00 is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$instant\":\"2024-01-15T00:00:00+00:00\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: PlainDate 20240115 is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"20240115\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: PlainDate 20240115 is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"20240115\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: PlainDate 2024-01-15[u-ca=iso8601] is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: PlainDate 2024-01-15[u-ca=iso8601] is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plaindate\":\"2024-01-15[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: PlainYearMonth 2024-01-01 is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: PlainYearMonth 2024-01-01 is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01-01\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: PlainYearMonth 2024-01[u-ca=iso8601] is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: PlainYearMonth 2024-01[u-ca=iso8601] is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainyearmonth\":\"2024-01[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: PlainMonthDay 01-15[u-ca=iso8601] is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-15[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: PlainMonthDay 01-15[u-ca=iso8601] is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$plainmonthday\":\"01-15[u-ca=iso8601]\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: Duration P0D is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P0D\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: Duration P0D is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"P0D\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    },
+    {
+      "name": "canonical table: Duration PT1.50S is rejected",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.50S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "canonical table: Duration PT1.50S is rejected in opaque mode",
+      "rule": [
+        "TYPE_TEMPORAL_SYNTAX",
+        "TYPEDEF_VALIDATE",
+        "TYPE_TEMPORAL_OPAQUE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$duration\":\"PT1.50S\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "temporal": "opaque"
+      }
+    }
+  ]
+}

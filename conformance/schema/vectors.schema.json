@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lingodata/ecson/conformance/schema/vectors.schema.json",
+  "title": "LingoData conformance vector file (format 1)",
+  "description": "Common format of conformance vectors, see conformance/README.md. Operation-specific encodings of input and expect are defined per specification.",
+  "type": "object",
+  "required": ["format", "spec", "specVersion", "title", "cases"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": 1 },
+    "spec": { "type": "string", "minLength": 1 },
+    "specVersion": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "typeSets": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "descriptions": { "description": "Free text documenting extension host value descriptions." },
+    "cases": { "type": "array", "items": { "$ref": "#/$defs/case" } }
+  },
+  "$defs": {
+    "ruleCode": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+    "case": {
+      "type": "object",
+      "required": ["name", "rule", "op", "input"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "rule": {
+          "oneOf": [
+            { "$ref": "#/$defs/ruleCode" },
+            { "type": "array", "items": { "$ref": "#/$defs/ruleCode" }, "minItems": 1 }
+          ]
+        },
+        "op": { "type": "string", "minLength": 1 },
+        "input": true,
+        "expect": true,
+        "error": {
+          "type": "object",
+          "required": ["rule"],
+          "properties": {
+            "rule": { "$ref": "#/$defs/ruleCode" },
+            "category": { "enum": ["syntax", "malformed", "unsupported", "circular", "limit", "unknown-tag", "registry"] }
+          },
+          "additionalProperties": false
+        },
+        "options": { "type": "object" },
+        "requires": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      },
+      "not": { "required": ["expect", "error"] },
+      "additionalProperties": false
+    }
+  }
+}

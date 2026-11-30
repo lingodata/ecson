@@ -1,0 +1,1360 @@
+{
+  "format": 1,
+  "spec": "ecson",
+  "specVersion": "0.2.0",
+  "title": "Unknown tags (section 7)",
+  "cases": [
+    {
+      "name": "spec example: oid without a BSON set stays opaque",
+      "rule": [
+        "UNKNOWN_IGNORE_DEFAULT",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "id": {
+            "type": "unknown",
+            "tag": "$oid",
+            "value": "507f1f77bcf86cd799439011"
+          }
+        }
+      }
+    },
+    {
+      "name": "spec example roundtrip",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}"
+    },
+    {
+      "name": "top-level unknown tag",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$oid\":\"507f1f77bcf86cd799439011\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$oid",
+        "value": "507f1f77bcf86cd799439011"
+      }
+    },
+    {
+      "name": "unknown namespaced tag with an object value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.money\":{\"amount\":\"9.90\",\"currency\":\"BRL\"}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.money",
+        "value": {
+          "amount": "9.90",
+          "currency": "BRL"
+        }
+      }
+    },
+    {
+      "name": "unknown tag with a string value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.s\":\"x\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.s",
+        "value": "x"
+      }
+    },
+    {
+      "name": "unknown tag with a number value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.n\":1.5}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.n",
+        "value": 1.5
+      }
+    },
+    {
+      "name": "unknown tag with a null value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.n\":null}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.n",
+        "value": null
+      }
+    },
+    {
+      "name": "unknown tag with a boolean value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.b\":false}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.b",
+        "value": false
+      }
+    },
+    {
+      "name": "unknown tag with an empty object value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.e\":{}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.e",
+        "value": {}
+      }
+    },
+    {
+      "name": "unknown tag with an empty array value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.e\":[]}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.e",
+        "value": []
+      }
+    },
+    {
+      "name": "unknown tag with an array value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.l\":[1,{\"a\":2},[3]]}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.l",
+        "value": [
+          1,
+          {
+            "a": 2
+          },
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "name": "unknown tags inside an array",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "[{\"$a.x\":1},{\"$a.y\":2}]",
+      "expect": [
+        {
+          "type": "unknown",
+          "tag": "$a.x",
+          "value": 1
+        },
+        {
+          "type": "unknown",
+          "tag": "$a.y",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "unknown tag inside a set",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$set\":[{\"$acme.x\":1}]}",
+      "expect": {
+        "type": "set",
+        "values": [
+          {
+            "type": "unknown",
+            "tag": "$acme.x",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown tag as a map key and value",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$map\":[[{\"$acme.k\":1},{\"$acme.v\":2}]]}",
+      "expect": {
+        "type": "map",
+        "entries": [
+          [
+            {
+              "type": "unknown",
+              "tag": "$acme.k",
+              "value": 1
+            },
+            {
+              "type": "unknown",
+              "tag": "$acme.v",
+              "value": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "unknown tag next to a known one",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "[{\"$acme.x\":1},{\"$bigint\":\"1\"}]",
+      "expect": [
+        {
+          "type": "unknown",
+          "tag": "$acme.x",
+          "value": 1
+        },
+        {
+          "type": "bigint",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "name": "unknown tag name is case sensitive",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$BigInt\":\"1\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$BigInt",
+        "value": "1"
+      }
+    },
+    {
+      "name": "unknown tag in an object with a single key at depth",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"a\":{\"b\":[{\"$acme.x\":{\"c\":1}}]}}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "a": {
+            "type": "object",
+            "value": {
+              "b": [
+                {
+                  "type": "unknown",
+                  "tag": "$acme.x",
+                  "value": {
+                    "c": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown tag with a malformed-looking value does not fail",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.x\":{\"$bigint\":\"not a number\"}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.x",
+        "value": {
+          "$bigint": "not a number"
+        }
+      }
+    },
+    {
+      "name": "unknown tag whose name is a known tag with a different case, not a known tag",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$DATE\":0}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$DATE",
+        "value": 0
+      }
+    },
+    {
+      "name": "multi-key object with a dollar key is not an unknown tag",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$oid\":\"x\",\"a\":1}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "$oid": "x",
+          "a": 1
+        }
+      }
+    },
+    {
+      "name": "escaped key is not an unknown tag",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$$oid\":\"x\"}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "$oid": "x"
+        }
+      }
+    },
+    {
+      "name": "MongoDB numberLong is unknown",
+      "rule": [
+        "UNKNOWN_IGNORE_DEFAULT",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$numberLong\":\"1705276800000\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$numberLong",
+        "value": "1705276800000"
+      }
+    },
+    {
+      "name": "MongoDB numberInt is unknown",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$numberInt\":\"42\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$numberInt",
+        "value": "42"
+      }
+    },
+    {
+      "name": "MongoDB numberDouble is unknown",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$numberDouble\":\"1.5\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$numberDouble",
+        "value": "1.5"
+      }
+    },
+    {
+      "name": "MongoDB numberDecimal is unknown without BSON",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$numberDecimal\":\"1.50\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$numberDecimal",
+        "value": "1.50"
+      }
+    },
+    {
+      "name": "MongoDB binary is unknown without BSON",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$binary\":{\"base64\":\"AQID\",\"subType\":\"00\"}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$binary",
+        "value": {
+          "base64": "AQID",
+          "subType": "00"
+        }
+      }
+    },
+    {
+      "name": "MongoDB timestamp is unknown without BSON",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$timestamp\":{\"t\":1,\"i\":2}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$timestamp",
+        "value": {
+          "t": 1,
+          "i": 2
+        }
+      }
+    },
+    {
+      "name": "MongoDB minKey and maxKey are unknown without BSON",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "[{\"$minKey\":1},{\"$maxKey\":1}]",
+      "expect": [
+        {
+          "type": "unknown",
+          "tag": "$minKey",
+          "value": 1
+        },
+        {
+          "type": "unknown",
+          "tag": "$maxKey",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "references tag is unknown without the References set",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"users/1\"}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$rel",
+        "value": "users/1"
+      }
+    },
+    {
+      "name": "MongoDB canonical date nested in an unknown wrapper",
+      "rule": "UNKNOWN_IGNORE_DEFAULT",
+      "op": "deserialize",
+      "input": "{\"$acme.wrap\":{\"$date\":{\"$numberLong\":\"1\"}}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.wrap",
+        "value": {
+          "$date": {
+            "$numberLong": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown tag value with escaped-looking keys is raw",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.t\":{\"$$a\":1}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.t",
+        "value": {
+          "$$a": 1
+        }
+      }
+    },
+    {
+      "name": "unknown tag value with known-looking tags is raw",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.t\":{\"d\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"s\":{\"$set\":[1]}}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.t",
+        "value": {
+          "d": {
+            "$date": "2024-01-15T00:00:00.000Z"
+          },
+          "s": {
+            "$set": [
+              1
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown tag value that is itself a typed value is raw",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.outer\":{\"$acme.inner\":{\"$$x\":1}}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.outer",
+        "value": {
+          "$acme.inner": {
+            "$$x": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "preserve: nested escaped keys inside an unknown tag",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":{\"$$a\":{\"$$$b\":1},\"c\":[{\"$$d\":2}]}}"
+    },
+    {
+      "name": "preserve: nested known-looking tags inside an unknown tag",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":{\"d\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"b\":{\"$bigint\":\"1\"},\"u\":{\"$undefined\":true}}}"
+    },
+    {
+      "name": "preserve: unescaped dollar key inside an unknown tag is not escaped",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":{\"$a\":1,\"b\":2}}"
+    },
+    {
+      "name": "preserve: single dollar key inside an unknown tag is not interpreted",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":{\"$a\":1}}"
+    },
+    {
+      "name": "preserve: malformed known-looking tag inside an unknown tag",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":{\"$bigint\":\"not a number\"}}"
+    },
+    {
+      "name": "preserve: unknown tag inside unknown tag",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.outer\":{\"$acme.inner\":[1,2]}}"
+    },
+    {
+      "name": "preserve: MongoDB numberLong",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"a\":{\"$numberLong\":\"9007199254740993\"}}"
+    },
+    {
+      "name": "preserve: MongoDB numberInt, numberDouble, numberDecimal",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "[{\"$numberInt\":\"1\"},{\"$numberDouble\":\"1.5\"},{\"$numberDecimal\":\"1.50\"}]"
+    },
+    {
+      "name": "preserve: oid without BSON",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"_id\":{\"$oid\":\"507f1f77bcf86cd799439011\"},\"n\":1}"
+    },
+    {
+      "name": "preserve: binary, timestamp and keys without BSON",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"b\":{\"$binary\":{\"base64\":\"AQID\",\"subType\":\"00\"}},\"t\":{\"$timestamp\":{\"t\":1,\"i\":2}},\"lo\":{\"$minKey\":1},\"hi\":{\"$maxKey\":1}}"
+    },
+    {
+      "name": "preserve: member order inside the raw value",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":{\"z\":1,\"a\":2,\"m\":{\"y\":1,\"b\":2}}}"
+    },
+    {
+      "name": "preserve: arrays, strings with escapes and numbers",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":[\"a\\nb\",1.5,-2,1e21,null,true,[],{}]}"
+    },
+    {
+      "name": "preserve: raw string with control characters and surrogates",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "OUTPUT_JSON"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.t\":\"\\u0000\\u001f\\ud800\\u2028\"}"
+    },
+    {
+      "name": "preserve: unknown tag inside a set and a map",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "[{\"$set\":[{\"$acme.x\":1}]},{\"$map\":[[{\"$acme.k\":[1]},{\"$acme.v\":{\"a\":1}}]]}]"
+    },
+    {
+      "name": "preserve: unknown tags among known ones",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"d\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"u\":{\"$acme.x\":{\"a\":[1]}},\"s\":{\"$set\":[{\"$acme.y\":1}]}}"
+    },
+    {
+      "name": "preserve: whitespace in the input is not kept",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": " { \"id\" : { \"$oid\" : \"507f1f77bcf86cd799439011\" } } ",
+      "expect": "{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}"
+    },
+    {
+      "name": "preserve: large integer in the raw value stays exact",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"$acme.big\":12345678901234567890}",
+      "note": "Hosts whose JSON numbers are IEEE 754 doubles cannot keep integers beyond 2^53 exactly (docs/spec-issues.md).",
+      "requires": [
+        "exact-json-numbers"
+      ]
+    },
+    {
+      "name": "preserve: number forms normalize by value",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"$acme.n\":[1.0,1E2,0.10]}",
+      "expect": "{\"$acme.n\":[1,100,0.1]}"
+    },
+    {
+      "name": "serialize an unknown value: oid",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "serialize",
+      "input": {
+        "type": "unknown",
+        "tag": "$oid",
+        "value": "507f1f77bcf86cd799439011"
+      },
+      "expect": "{\"$oid\":\"507f1f77bcf86cd799439011\"}"
+    },
+    {
+      "name": "serialize an unknown value with an object",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "serialize",
+      "input": {
+        "type": "unknown",
+        "tag": "$acme.t",
+        "value": {
+          "a": 1,
+          "b": [
+            2
+          ]
+        }
+      },
+      "expect": "{\"$acme.t\":{\"a\":1,\"b\":[2]}}"
+    },
+    {
+      "name": "serialize an unknown value: raw keys with dollars are not escaped again",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_RAW"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "unknown",
+        "tag": "$acme.t",
+        "value": {
+          "$$a": 1,
+          "$b": 2,
+          "c": {
+            "$date": "x"
+          }
+        }
+      },
+      "expect": "{\"$acme.t\":{\"$$a\":1,\"$b\":2,\"c\":{\"$date\":\"x\"}}}"
+    },
+    {
+      "name": "serialize unknown values in a plain object and an array",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "entries": [
+          [
+            "a",
+            {
+              "type": "unknown",
+              "tag": "$acme.x",
+              "value": 1
+            }
+          ],
+          [
+            "b",
+            [
+              {
+                "type": "unknown",
+                "tag": "$acme.y",
+                "value": null
+              }
+            ]
+          ]
+        ]
+      },
+      "expect": "{\"a\":{\"$acme.x\":1},\"b\":[{\"$acme.y\":null}]}"
+    },
+    {
+      "name": "serialize unknown values inside a set and a map",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "serialize",
+      "input": {
+        "type": "set",
+        "values": [
+          {
+            "type": "unknown",
+            "tag": "$acme.x",
+            "value": 1
+          },
+          {
+            "type": "map",
+            "entries": [
+              [
+                {
+                  "type": "unknown",
+                  "tag": "$acme.k",
+                  "value": 1
+                },
+                {
+                  "type": "unknown",
+                  "tag": "$acme.v",
+                  "value": 2
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "expect": "{\"$set\":[{\"$acme.x\":1},{\"$map\":[[{\"$acme.k\":1},{\"$acme.v\":2}]]}]}"
+    },
+    {
+      "name": "serialize an unknown value next to escaped keys",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "ESCAPE_SERIALIZE"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "entries": [
+          [
+            "$a",
+            {
+              "type": "unknown",
+              "tag": "$acme.x",
+              "value": 1
+            }
+          ]
+        ]
+      },
+      "expect": "{\"$$a\":{\"$acme.x\":1}}"
+    },
+    {
+      "name": "serialize an unknown value with a null raw value",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "serialize",
+      "input": {
+        "type": "unknown",
+        "tag": "$acme.n",
+        "value": null
+      },
+      "expect": "{\"$acme.n\":null}"
+    },
+    {
+      "name": "serialize an unknown value with a nested unknown-looking tag",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "serialize",
+      "input": {
+        "type": "unknown",
+        "tag": "$acme.outer",
+        "value": {
+          "$acme.inner": 1
+        }
+      },
+      "expect": "{\"$acme.outer\":{\"$acme.inner\":1}}"
+    },
+    {
+      "name": "error mode: top-level oid",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$oid\":\"507f1f77bcf86cd799439011\"}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown namespaced tag",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$acme.x\":1}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown unnamespaced tag",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$whatever\":1}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown tag inside an object",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"a\":{\"$oid\":\"x\"}}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown tag deep inside arrays",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "[[[{\"$acme.x\":1}]]]",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown tag inside a set",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$set\":[{\"$acme.x\":1}]}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown tag as a map key",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$map\":[[{\"$acme.x\":1},1]]}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown tag as a map value",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$map\":[[\"k\",{\"$acme.x\":1}]]}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: MongoDB numberLong",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$numberLong\":\"1\"}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: official extension tag without the set",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"users/1\"}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: unknown tag among valid values",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"a\":1,\"b\":{\"$date\":0},\"c\":[{\"$acme.x\":1}]}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: JSON5 input",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{ a: { $oid: \"x\" } }",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error",
+        "json5": true
+      }
+    },
+    {
+      "name": "error mode: roundtrip",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "roundtrip",
+      "input": "{\"$acme.x\":1}",
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: known tags still work",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "[{\"$date\":0},{\"$bigint\":\"1\"},{\"$set\":[1]},{\"$undefined\":true}]",
+      "expect": [
+        {
+          "type": "date",
+          "value": "1970-01-01T00:00:00.000Z"
+        },
+        {
+          "type": "bigint",
+          "value": "1"
+        },
+        {
+          "type": "set",
+          "values": [
+            1
+          ]
+        },
+        {
+          "type": "undefined"
+        }
+      ],
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: escaped dollar object is plain, not unknown",
+      "rule": [
+        "UNKNOWN_ERROR_MODE",
+        "ESCAPE_NOT_TYPED"
+      ],
+      "op": "deserialize",
+      "input": "{\"$$oid\":\"x\"}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "$oid": "x"
+        }
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: multi-key object with a dollar key is plain, not unknown",
+      "rule": [
+        "UNKNOWN_ERROR_MODE",
+        "TYPED_PLAIN_OTHERWISE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$oid\":\"x\",\"a\":1}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "$oid": "x",
+          "a": 1
+        }
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "error mode: plain data without tags",
+      "rule": "UNKNOWN_ERROR_MODE",
+      "op": "deserialize",
+      "input": "{\"a\":[1,\"b\",null,{\"c\":true}]}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "a": [
+            1,
+            "b",
+            null,
+            {
+              "type": "object",
+              "value": {
+                "c": true
+              }
+            }
+          ]
+        }
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "explicit preserve mode keeps unknown tags",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "UNKNOWN_IGNORE_DEFAULT"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.x\":1}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.x",
+        "value": 1
+      },
+      "options": {
+        "unknownTags": "preserve"
+      }
+    },
+    {
+      "name": "explicit preserve mode roundtrips unknown tags",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"a\":{\"$oid\":\"x\"}}",
+      "options": {
+        "unknownTags": "preserve"
+      }
+    },
+    {
+      "name": "error mode does not accept a malformed known tag either",
+      "rule": [
+        "TYPEDEF_VALIDATE",
+        "UNKNOWN_ERROR_MODE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$bigint\":\"x\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "options": {
+        "unknownTags": "error"
+      }
+    },
+    {
+      "name": "JSON5 non-finite numbers inside an unknown tag cannot be preserved",
+      "rule": [
+        "UNKNOWN_PRESERVE",
+        "JSON5_INPUT",
+        "UNKNOWN_NOT_JSON"
+      ],
+      "op": "deserialize",
+      "options": {
+        "json5": true
+      },
+      "input": "{x:{\"$acme.x\":[Infinity,NaN]}}",
+      "error": {
+        "rule": "UNKNOWN_PRESERVE",
+        "category": "unknown-tag"
+      },
+      "note": "JSON output cannot carry these numbers unchanged; failing beats altering them silently (docs/spec-issues.md)."
+    },
+    {
+      "name": "negative zero inside an unknown tag is written as zero",
+      "rule": "UNKNOWN_PRESERVE",
+      "op": "roundtrip",
+      "input": "{\"$acme.x\":[-0,1]}",
+      "expect": "{\"$acme.x\":[0,1]}",
+      "note": "-0 and 0 are the same JSON number value; zero is its only JSON spelling in the output."
+    },
+    {
+      "name": "unknown value carrying a known tag is validated before writing",
+      "rule": [
+        "TYPEDEF_VALIDATE",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "unknown",
+        "tag": "$bigint",
+        "value": "x"
+      },
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "unknown value carrying a known tag with a valid form is written",
+      "rule": [
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "serialize",
+      "input": {
+        "type": "unknown",
+        "tag": "$bigint",
+        "value": "12"
+      },
+      "expect": "{\"$bigint\":\"12\"}"
+    },
+    {
+      "name": "a tag made only of $ is an unknown tag",
+      "rule": [
+        "TAG_DOLLAR_ONLY",
+        "UNKNOWN_IGNORE_DEFAULT"
+      ],
+      "op": "deserialize",
+      "input": "{\"$\":1}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$",
+        "value": 1
+      }
+    },
+    {
+      "name": "a tag made only of $ roundtrips unchanged",
+      "rule": [
+        "TAG_DOLLAR_ONLY",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$\":{\"$$a\":{\"$date\":0}}}"
+    },
+    {
+      "name": "a tag made only of $ inside an object and an array",
+      "rule": [
+        "TAG_DOLLAR_ONLY",
+        "UNKNOWN_IGNORE_DEFAULT"
+      ],
+      "op": "deserialize",
+      "input": "{\"a\":[{\"$\":null}]}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "a": [
+            {
+              "type": "unknown",
+              "tag": "$",
+              "value": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a tag made only of $ fails in error mode",
+      "rule": [
+        "TAG_DOLLAR_ONLY",
+        "UNKNOWN_ERROR_MODE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$\":1}",
+      "options": {
+        "unknownTags": "error"
+      },
+      "error": {
+        "rule": "UNKNOWN_ERROR_MODE",
+        "category": "unknown-tag"
+      }
+    },
+    {
+      "name": "a tag made only of $ in the plain form is its raw value",
+      "rule": [
+        "TAG_DOLLAR_ONLY",
+        "PLAIN_FORM_UNKNOWN"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$\":{\"$$a\":1}}",
+      "expect": "{\"$$a\":1}"
+    },
+    {
+      "name": "raw value keeps a single-key dollar object uninterpreted",
+      "rule": [
+        "UNKNOWN_RAW",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.x\":{\"$bigint\":\"x\"}}",
+      "expect": {
+        "type": "unknown",
+        "tag": "$acme.x",
+        "value": {
+          "$bigint": "x"
+        }
+      },
+      "note": "A malformed known-looking tag inside an unknown tag is not interpreted, so it does not fail."
+    },
+    {
+      "name": "raw value in the plain form keeps escaped keys",
+      "rule": [
+        "PLAIN_FORM_UNKNOWN",
+        "UNKNOWN_RAW"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"a\":{\"$acme.x\":{\"$$k\":{\"$set\":[1]}}}}",
+      "expect": "{\"a\":{\"$$k\":{\"$set\":[1]}}}"
+    },
+    {
+      "name": "JSON5 NaN inside an unknown tag cannot be preserved",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "JSON5_INPUT"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.x\":NaN}",
+      "options": {
+        "json5": true
+      },
+      "error": {
+        "rule": "UNKNOWN_PRESERVE",
+        "category": "unknown-tag"
+      }
+    },
+    {
+      "name": "JSON5 Infinity inside an unknown tag cannot be preserved",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "JSON5_INPUT"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.x\":{\"a\":[1,Infinity]}}",
+      "options": {
+        "json5": true
+      },
+      "error": {
+        "rule": "UNKNOWN_PRESERVE",
+        "category": "unknown-tag"
+      }
+    },
+    {
+      "name": "JSON5 -Infinity inside an unknown tag nested in data cannot be preserved",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "JSON5_INPUT"
+      ],
+      "op": "deserialize",
+      "input": "[{k:{\"$oid\":-Infinity}}]",
+      "options": {
+        "json5": true
+      },
+      "error": {
+        "rule": "UNKNOWN_PRESERVE",
+        "category": "unknown-tag"
+      }
+    },
+    {
+      "name": "JSON5 NaN inside an unknown tag fails in the plain form too",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "JSON5_INPUT"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$acme.x\":[NaN]}",
+      "options": {
+        "json5": true
+      },
+      "error": {
+        "rule": "UNKNOWN_PRESERVE",
+        "category": "unknown-tag"
+      }
+    },
+    {
+      "name": "JSON5 NaN outside unknown tags is still a JSON5 number",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "JSON5_INPUT"
+      ],
+      "op": "deserialize",
+      "input": "{a:NaN,b:{\"$acme.x\":1}}",
+      "options": {
+        "json5": true
+      },
+      "expect": {
+        "type": "object",
+        "value": {
+          "a": {
+            "type": "number",
+            "value": "NaN"
+          },
+          "b": {
+            "type": "unknown",
+            "tag": "$acme.x",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "JSON5 numbers inside an unknown tag are written back in JSON syntax",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "UNKNOWN_PRESERVE",
+        "JSON5_INPUT"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$acme.x\":[+1, .5, 0x10, -0, 1.]}",
+      "expect": "{\"$acme.x\":[1,0.5,16,0,1]}",
+      "options": {
+        "json5": true
+      }
+    },
+    {
+      "name": "JSON5 -Infinity inside an unknown tag cannot be preserved",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "JSON5_INPUT"
+      ],
+      "op": "deserialize",
+      "input": "{\"$acme.x\":-Infinity}",
+      "error": {
+        "rule": "UNKNOWN_PRESERVE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "json5": true
+      }
+    },
+    {
+      "name": "JSON5 non-finite number inside an unknown tag fails even when unknown tags are not interpreted",
+      "rule": [
+        "UNKNOWN_NOT_JSON",
+        "UNKNOWN_IGNORE_DEFAULT",
+        "JSON5_INPUT"
+      ],
+      "op": "deserialize",
+      "input": "{ok:1,\"$acme.x\":1,x:{\"$acme.y\":{a:[+Infinity]}}}",
+      "error": {
+        "rule": "UNKNOWN_PRESERVE",
+        "category": "unknown-tag"
+      },
+      "options": {
+        "json5": true
+      }
+    }
+  ]
+}

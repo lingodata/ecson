@@ -1,0 +1,2242 @@
+{
+  "format": 1,
+  "spec": "ecson",
+  "specVersion": "0.2.0",
+  "title": "References type set (section 4.2)",
+  "typeSets": [
+    "references"
+  ],
+  "descriptions": {
+    "note": "Host value descriptions for References values, added to the common host value description language (conformance/README.md, section 4). Every case in this file loads the references type set.",
+    "rel": "{ \"type\": \"rel\", \"value\": <JSON> }: a Rel, the host value of $rel. value is the serialized form of the reference in plain JSON (null, a string, a link object, a collection object or an array of them), with no typed values and no escaped keys beyond those the form itself contains. A runner builds a Rel from value (the constructor validates it like deserialization) and compares by checking that the actual value is a Rel whose value equals the JSON structurally, object members in order.",
+    "malformed": "Failures are TYPEDEF_VALIDATE with category malformed; rule names the REF_* rule that is violated."
+  },
+  "cases": [
+    {
+      "name": "empty reference roundtrips",
+      "rule": "REF_TAG",
+      "op": "roundtrip",
+      "input": "{\"$rel\":null}"
+    },
+    {
+      "name": "empty reference deserializes to a Rel",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"$rel\":null}",
+      "expect": {
+        "type": "rel",
+        "value": null
+      }
+    },
+    {
+      "name": "empty reference serializes",
+      "rule": "REF_TAG",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": null
+      },
+      "expect": "{\"$rel\":null}"
+    },
+    {
+      "name": "empty reference plain form is null",
+      "rule": "REF_TAG",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":null}",
+      "expect": "null"
+    },
+    {
+      "name": "integer value is malformed",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"$rel\":42}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "fractional number value is malformed",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"$rel\":1.5}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "true value is malformed",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"$rel\":true}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "false value is malformed",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"$rel\":false}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "typed date as reference value is malformed",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"$date\":\"2024-01-15T00:00:00.000Z\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "typed undefined as reference value is malformed",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"$undefined\":true}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "rel nested in an object and array",
+      "rule": "REF_TAG",
+      "op": "roundtrip",
+      "input": "{\"author\":{\"$rel\":\"urn:isbn:9780262033848\"},\"related\":[{\"$rel\":null},{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\"}}]}"
+    },
+    {
+      "name": "rel deserialized inside an object",
+      "rule": "REF_TAG",
+      "op": "deserialize",
+      "input": "{\"author\":{\"$rel\":{\"href\":\"https://example.com/u/1\",\"rel\":\"author\"}}}",
+      "expect": {
+        "type": "object",
+        "value": {
+          "author": {
+            "type": "rel",
+            "value": {
+              "href": "https://example.com/u/1",
+              "rel": "author"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "rel serialized inside an object",
+      "rule": "REF_TAG",
+      "op": "serialize",
+      "input": {
+        "type": "object",
+        "value": {
+          "author": {
+            "type": "rel",
+            "value": {
+              "href": "https://example.com/u/1",
+              "rel": "author"
+            }
+          }
+        }
+      },
+      "expect": "{\"author\":{\"$rel\":{\"href\":\"https://example.com/u/1\",\"rel\":\"author\"}}}"
+    },
+    {
+      "name": "URN roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"urn:isbn:9780262033848\"}"
+    },
+    {
+      "name": "https URL roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"https://example.com/a/b?c=d&e=f\"}"
+    },
+    {
+      "name": "URL with userinfo and port roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"https://user:pw@example.com:8443/path;p=1?q\"}"
+    },
+    {
+      "name": "mailto URI roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"mailto:ana@example.com\"}"
+    },
+    {
+      "name": "IPv6 literal URL roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"http://[2001:db8::7]:8080/x\"}"
+    },
+    {
+      "name": "percent-encoded URL roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"https://example.com/a%20b/%7Euser\"}"
+    },
+    {
+      "name": "minimal absolute URI roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"a:b\"}"
+    },
+    {
+      "name": "URN deserializes to a Rel",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"urn:isbn:9780262033848\"}",
+      "expect": {
+        "type": "rel",
+        "value": "urn:isbn:9780262033848"
+      }
+    },
+    {
+      "name": "URI serializes",
+      "rule": "REF_STRING_FORMS",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": "https://example.com/a"
+      },
+      "expect": "{\"$rel\":\"https://example.com/a\"}"
+    },
+    {
+      "name": "URI plain form is the string",
+      "rule": "REF_STRING_FORMS",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":\"urn:isbn:9780262033848\"}",
+      "expect": "\"urn:isbn:9780262033848\""
+    },
+    {
+      "name": "empty string is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "absolute path is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"/users/42\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "relative path is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"users/42\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "network path reference is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"//example.com/a\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "host without scheme is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"example.com/a\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "URI with a space is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"https://example.com/a b\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "URI with a bad percent escape is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"https://example.com/%zz\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "URI with an invalid scheme is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"1http://example.com\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "URI with an unclosed IPv6 literal is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"http://[::1/\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "URI with non ASCII characters is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"https://example.com/café\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "URI with leading whitespace is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\" https://example.com/a\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "URI with a fragment roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"https://example.com/a#section\"}",
+      "note": "URI (RFC 3986, section 3) may include a fragment"
+    },
+    {
+      "name": "URI with a fragment deserializes",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"https://example.com/a#section\"}",
+      "expect": {
+        "type": "rel",
+        "value": "https://example.com/a#section"
+      }
+    },
+    {
+      "name": "URI with a query and a fragment roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"https://example.com/a?q=1#sec/1?x\"}"
+    },
+    {
+      "name": "URI with an empty fragment roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"https://example.com/a#\"}"
+    },
+    {
+      "name": "URI with two fragment delimiters is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"https://example.com/a#b#c\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "\"#\" is not allowed inside a fragment (RFC 3986, section 3.5)"
+    },
+    {
+      "name": "URI with a space in the fragment is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"https://example.com/a#b c\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "fragment-only reference is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"#section\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "a relative reference, not a URI"
+    },
+    {
+      "name": "URI with a fragment serializes",
+      "rule": "REF_STRING_FORMS",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": "https://example.com/a#section"
+      },
+      "expect": "{\"$rel\":\"https://example.com/a#section\"}"
+    },
+    {
+      "name": "URN with a fragment roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"urn:isbn:9780262033848#x\"}"
+    },
+    {
+      "name": "Link header with two links roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"<https://api.example.com/users/42>; rel=\\\"author\\\", <https://api.example.com/users/7>; rel=\\\"editor\\\"\"}"
+    },
+    {
+      "name": "Link header with one bare link roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"<https://example.com/a>\"}"
+    },
+    {
+      "name": "Link header with a relative reference roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"</users/42>; rel=author, <../other>; rel=\\\"related\\\"\"}"
+    },
+    {
+      "name": "Link header with a fragment roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"<https://example.com/a#section>; rel=\\\"x\\\"\"}"
+    },
+    {
+      "name": "Link header with parameters without value roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"<https://example.com/a>; sticky; rel=next\"}"
+    },
+    {
+      "name": "Link header quoted strings with commas and escapes roundtrip",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"<https://example.com/a>; title=\\\"one, two; <three>\\\"; x=\\\"say \\\\\\\"hi\\\\\\\"\\\", <https://example.com/b>\"}"
+    },
+    {
+      "name": "Link header with whitespace and empty list elements roundtrips",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"<https://example.com/a> ;\\trel = \\\"x\\\" ,, , <https://example.com/b>\"}"
+    },
+    {
+      "name": "Link header deserializes to a Rel holding the string",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://api.example.com/users/42>; rel=\\\"author\\\", <https://api.example.com/users/7>; rel=\\\"editor\\\"\"}",
+      "expect": {
+        "type": "rel",
+        "value": "<https://api.example.com/users/42>; rel=\"author\", <https://api.example.com/users/7>; rel=\"editor\""
+      }
+    },
+    {
+      "name": "Link header serializes",
+      "rule": "REF_STRING_FORMS",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": "<https://api.example.com/users/42>; rel=\"author\", <https://api.example.com/users/7>; rel=\"editor\""
+      },
+      "expect": "{\"$rel\":\"<https://api.example.com/users/42>; rel=\\\"author\\\", <https://api.example.com/users/7>; rel=\\\"editor\\\"\"}"
+    },
+    {
+      "name": "Link header plain form is the string",
+      "rule": "REF_STRING_FORMS",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":\"<https://api.example.com/users/42>; rel=\\\"author\\\", <https://api.example.com/users/7>; rel=\\\"editor\\\"\"}",
+      "expect": "\"<https://api.example.com/users/42>; rel=\\\"author\\\", <https://api.example.com/users/7>; rel=\\\"editor\\\"\""
+    },
+    {
+      "name": "Link header without closing bracket is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with a space in the URI is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a b>\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with no link is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with a trailing semicolon is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a>;\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with an unterminated quoted string is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a>; rel=\\\"author\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with two links and no comma is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a> <https://example.com/b>\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with a parameter without name is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a>; =x\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with an empty parameter value is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a>; rel=\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with trailing text is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a>; rel=author extra\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with an invalid percent escape is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/%zz>\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "Link header with a second link missing its bracket is malformed",
+      "rule": "REF_STRING_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":\"<https://example.com/a>, https://example.com/b\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with attributes roundtrips",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://api.example.com/users/42\",\"rel\":\"author\",\"type\":\"application/vnd.ecson+json\",\"title\":\"Ana\"}}"
+    },
+    {
+      "name": "link object with only href roundtrips",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\"}}"
+    },
+    {
+      "name": "link object href may have a fragment",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a#section\",\"rel\":\"related\"}}"
+    },
+    {
+      "name": "link object href may be a URN",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"urn:isbn:9780262033848\"}}"
+    },
+    {
+      "name": "link object rel may be a URI",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"rel\":\"https://example.com/rels/custom\"}}"
+    },
+    {
+      "name": "link object rel registered name with digits dots and hyphens",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"rel\":\"v2.next-page\"}}"
+    },
+    {
+      "name": "link object hreflang is an array",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"hreflang\":[\"en\",\"pt-BR\"],\"media\":\"screen\"}}"
+    },
+    {
+      "name": "link object internationalized title is an array of objects",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title*\":[{\"value\":\"Ana\",\"language\":\"pt\"}],\"x-tags\":[\"a\",\"b\"],\"x-none\":[]}}"
+    },
+    {
+      "name": "link object keeps member order",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"title\":\"t\",\"rel\":\"author\",\"href\":\"https://example.com/a\",\"type\":\"text/html\"}}"
+    },
+    {
+      "name": "link object escaped attribute name roundtrips",
+      "rule": [
+        "REF_OBJECT_FORMS",
+        "REF_LINK_ATTRIBUTES"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"$$meta\":[\"m\"]}}"
+    },
+    {
+      "name": "link object deserializes to a Rel",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://api.example.com/users/42\",\"rel\":\"author\",\"type\":\"application/vnd.ecson+json\",\"title\":\"Ana\"}}",
+      "expect": {
+        "type": "rel",
+        "value": {
+          "href": "https://api.example.com/users/42",
+          "rel": "author",
+          "type": "application/vnd.ecson+json",
+          "title": "Ana"
+        }
+      }
+    },
+    {
+      "name": "link object serializes",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": {
+          "href": "https://api.example.com/users/42",
+          "rel": "author",
+          "type": "application/vnd.ecson+json",
+          "title": "Ana"
+        }
+      },
+      "expect": "{\"$rel\":{\"href\":\"https://api.example.com/users/42\",\"rel\":\"author\",\"type\":\"application/vnd.ecson+json\",\"title\":\"Ana\"}}"
+    },
+    {
+      "name": "link object plain form is the object",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":{\"href\":\"https://api.example.com/users/42\",\"rel\":\"author\",\"type\":\"application/vnd.ecson+json\",\"title\":\"Ana\"}}",
+      "expect": "{\"href\":\"https://api.example.com/users/42\",\"rel\":\"author\",\"type\":\"application/vnd.ecson+json\",\"title\":\"Ana\"}"
+    },
+    {
+      "name": "link object with a relative href is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"/users/42\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with an empty href is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a numeric href is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":42}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a null href is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with an array href is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":[\"https://example.com/a\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a malformed href is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://exa mple.com/\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with an uppercase rel is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"rel\":\"Author\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a relative rel is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"rel\":\"rels/custom\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with an empty rel is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"rel\":\"\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a numeric rel is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"rel\":5}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with an array rel is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"rel\":[\"author\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a numeric attribute is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"priority\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a boolean attribute is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"sticky\":true}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a null attribute is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with an object attribute is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title\":{\"value\":\"x\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a number inside an attribute array is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"hreflang\":[\"en\",1]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a nested attribute array is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"hreflang\":[[\"en\"]]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "object with both href and collection is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"collection\":\"users\",\"id\":\"u1\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "empty object is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "object with neither href nor collection is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"rel\":\"author\",\"title\":\"Ana\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "object with only id is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"id\":\"u1\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "object with only an escaped key is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"$$only\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Unescaped, this is the plain object { $only: 1 }, which has neither href nor collection."
+    },
+    {
+      "name": "collection object with ids roundtrips",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"tags\",\"ids\":[\"promo\",\"delivery\"]}}"
+    },
+    {
+      "name": "collection object with a string id roundtrips",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"products\",\"id\":\"p1\"}}"
+    },
+    {
+      "name": "collection object with an integer id roundtrips",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":42}}"
+    },
+    {
+      "name": "collection object with a fractional id roundtrips",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":1.5}}"
+    },
+    {
+      "name": "collection object with an empty string id roundtrips",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"\"}}"
+    },
+    {
+      "name": "collection object with mixed ids roundtrips",
+      "rule": [
+        "REF_OBJECT_FORMS",
+        "REF_COLLECTION_ID"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\",1,\"b\"]}}"
+    },
+    {
+      "name": "collection object with empty ids roundtrips",
+      "rule": [
+        "REF_EMPTY",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[]}}"
+    },
+    {
+      "name": "collection id may be a typed value",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}}"
+    },
+    {
+      "name": "collection ids may be typed values",
+      "rule": [
+        "REF_OBJECT_FORMS",
+        "REF_COLLECTION_ID"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[{\"$oid\":\"507f1f77bcf86cd799439011\"},\"x\",{\"$bigint\":\"12345678901234567890\"}]}}"
+    },
+    {
+      "name": "collection id may be a date",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"logs\",\"id\":{\"$date\":\"2024-01-15T00:00:00.000Z\"}}}"
+    },
+    {
+      "name": "collection object deserializes to a Rel",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"tags\",\"ids\":[\"promo\",\"delivery\"]}}",
+      "expect": {
+        "type": "rel",
+        "value": {
+          "collection": "tags",
+          "ids": [
+            "promo",
+            "delivery"
+          ]
+        }
+      }
+    },
+    {
+      "name": "collection object serializes",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": {
+          "collection": "products",
+          "id": "p1"
+        }
+      },
+      "expect": "{\"$rel\":{\"collection\":\"products\",\"id\":\"p1\"}}"
+    },
+    {
+      "name": "collection object plain form is the object",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":{\"collection\":\"tags\",\"ids\":[\"promo\",\"delivery\"]}}",
+      "expect": "{\"collection\":\"tags\",\"ids\":[\"promo\",\"delivery\"]}"
+    },
+    {
+      "name": "collection with an empty name is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"\",\"id\":\"a\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with a numeric name is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":7,\"id\":\"a\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with a null name is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":null,\"id\":\"a\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection without id or ids is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with both id and ids is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"a\",\"ids\":[\"a\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with a null id is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with a boolean id is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":true}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with an array id is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":[\"a\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with an object id is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":{\"a\":1}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with an empty object id is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":{}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with an escaped key object id is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":{\"$$a\":1}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with ids that is not an array is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":\"a\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with null ids is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids with a null element are malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\",null]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids with a nested array are malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\",[\"b\"]]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids with an object element are malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[{\"a\":1}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids with a boolean element are malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "REF_OBJECT_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[true]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with an extra member is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"a\",\"title\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection with rel is malformed",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"a\",\"rel\":\"author\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data snapshot with id roundtrips",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":{\"name\":\"Ana\",\"age\":30,\"tags\":[\"a\",\"b\"],\"address\":{\"city\":null}}}}"
+    },
+    {
+      "name": "data null with id roundtrips",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":null}}"
+    },
+    {
+      "name": "data empty object with id roundtrips",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":{}}}"
+    },
+    {
+      "name": "data snapshots with ids roundtrip",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"u1\",\"u2\",\"u3\"],\"data\":[{\"name\":\"Ana\"},null,{}]}}"
+    },
+    {
+      "name": "empty data array with empty ids roundtrips",
+      "rule": [
+        "REF_EMPTY",
+        "REF_COLLECTION_DATA"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[],\"data\":[]}}"
+    },
+    {
+      "name": "data with escaped key roundtrips",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":{\"$$k\":1}}}"
+    },
+    {
+      "name": "data with typed values roundtrips",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"events\",\"id\":\"e1\",\"data\":{\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"},\"big\":{\"$bigint\":\"12345678901234567890\"}}}}"
+    },
+    {
+      "name": "typed id and escaped data roundtrip together",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"},\"data\":{\"$$k\":1}}}"
+    },
+    {
+      "name": "data plain form has unescaped keys and plain typed values",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":{\"$$k\":1,\"at\":{\"$date\":\"2024-01-15T00:00:00.000Z\"}}}}",
+      "expect": "{\"collection\":\"users\",\"id\":\"u1\",\"data\":{\"$k\":1,\"at\":\"2024-01-15T00:00:00.000Z\"}}"
+    },
+    {
+      "name": "data plain form of ids and typed id",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"u1\",{\"$bigint\":\"7\"}],\"data\":[null,{\"a\":1}]}}",
+      "expect": "{\"collection\":\"users\",\"ids\":[\"u1\",7],\"data\":[null,{\"a\":1}]}"
+    },
+    {
+      "name": "data snapshots deserialize to a Rel",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"u1\",\"u2\"],\"data\":[{\"name\":\"Ana\"},null]}}",
+      "expect": {
+        "type": "rel",
+        "value": {
+          "collection": "users",
+          "ids": [
+            "u1",
+            "u2"
+          ],
+          "data": [
+            {
+              "name": "Ana"
+            },
+            null
+          ]
+        }
+      }
+    },
+    {
+      "name": "data snapshots serialize",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": {
+          "collection": "users",
+          "id": "u1",
+          "data": {
+            "name": "Ana"
+          }
+        }
+      },
+      "expect": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":{\"name\":\"Ana\"}}}"
+    },
+    {
+      "name": "data number with id is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data string with id is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":\"x\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data boolean with id is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":true}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data array with id is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":[{}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "empty data array with id is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":[]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data object with ids is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\",\"b\"],\"data\":{\"a\":1}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data null with ids is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\"],\"data\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data shorter than ids is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\",\"b\"],\"data\":[{}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data longer than ids is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\"],\"data\":[{},{}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data array with a non object element is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\",\"b\"],\"data\":[{},1]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data array with a string element is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\"],\"data\":[\"x\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data array with a nested array element is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\"],\"data\":[[{}]]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data that is a typed date is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"id\":\"u1\",\"data\":{\"$date\":\"2024-01-15T00:00:00.000Z\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "data element that is a typed set is malformed",
+      "rule": "REF_COLLECTION_DATA",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[\"a\"],\"data\":[{\"$set\":[]}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array of mixed references roundtrips",
+      "rule": "REF_ARRAY",
+      "op": "roundtrip",
+      "input": "{\"$rel\":[\"https://example.com/a\",{\"href\":\"https://example.com/b\",\"rel\":\"related\"},{\"collection\":\"products\",\"id\":\"p1\"}]}"
+    },
+    {
+      "name": "array of link objects roundtrips",
+      "rule": "REF_ARRAY",
+      "op": "roundtrip",
+      "input": "{\"$rel\":[{\"href\":\"https://example.com/u/42\",\"rel\":\"author\"},{\"href\":\"https://example.com/u/7\",\"rel\":\"editor\"}]}"
+    },
+    {
+      "name": "array of collection objects from different collections roundtrips",
+      "rule": "REF_ARRAY",
+      "op": "roundtrip",
+      "input": "{\"$rel\":[{\"collection\":\"products\",\"id\":\"p1\"},{\"collection\":\"services\",\"id\":\"s9\"}]}"
+    },
+    {
+      "name": "array of URI strings roundtrips",
+      "rule": "REF_ARRAY",
+      "op": "roundtrip",
+      "input": "{\"$rel\":[\"urn:isbn:9780262033848\",\"https://example.com/a\"]}"
+    },
+    {
+      "name": "empty array roundtrips",
+      "rule": [
+        "REF_EMPTY",
+        "REF_ARRAY"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":[]}",
+      "note": "An empty array holds no invalid element, so it is valid."
+    },
+    {
+      "name": "array with data snapshots roundtrips",
+      "rule": "REF_ARRAY",
+      "op": "roundtrip",
+      "input": "{\"$rel\":[{\"collection\":\"users\",\"ids\":[\"u1\",\"u2\"],\"data\":[{\"n\":1},null]},\"urn:a:b\"]}"
+    },
+    {
+      "name": "array deserializes to a Rel",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[\"https://example.com/a\",{\"href\":\"https://example.com/b\",\"rel\":\"related\"},{\"collection\":\"products\",\"id\":\"p1\"}]}",
+      "expect": {
+        "type": "rel",
+        "value": [
+          "https://example.com/a",
+          {
+            "href": "https://example.com/b",
+            "rel": "related"
+          },
+          {
+            "collection": "products",
+            "id": "p1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "array serializes",
+      "rule": "REF_ARRAY",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": [
+          {
+            "collection": "products",
+            "id": "p1"
+          },
+          "urn:a:b"
+        ]
+      },
+      "expect": "{\"$rel\":[{\"collection\":\"products\",\"id\":\"p1\"},\"urn:a:b\"]}"
+    },
+    {
+      "name": "array plain form is the array",
+      "rule": "REF_ARRAY",
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":[\"https://example.com/a\",{\"href\":\"https://example.com/b\",\"rel\":\"related\"},{\"collection\":\"products\",\"id\":\"p1\"}]}",
+      "expect": "[\"https://example.com/a\",{\"href\":\"https://example.com/b\",\"rel\":\"related\"},{\"collection\":\"products\",\"id\":\"p1\"}]"
+    },
+    {
+      "name": "array with a Link header string is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[\"<https://api.example.com/users/42>; rel=\\\"author\\\", <https://api.example.com/users/7>; rel=\\\"editor\\\"\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a Link header after a URI is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[\"urn:a:b\",\"<https://example.com/a>\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a nested array is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[[\"urn:a:b\"]]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with an empty nested array is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[[]]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a null element is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[null]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a number element is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[1]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a boolean element is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[false]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a relative URI element is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[\"/users/42\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a URI fragment element roundtrips",
+      "rule": [
+        "REF_ARRAY",
+        "REF_STRING_FORMS"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":[\"https://example.com/a#b\",\"urn:a:b#c\"]}",
+      "note": "URI (RFC 3986, section 3) may include a fragment"
+    },
+    {
+      "name": "array with a malformed fragment element is malformed",
+      "rule": [
+        "REF_ARRAY",
+        "REF_STRING_FORMS"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":[\"https://example.com/a#b#c\"]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with an invalid link object is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[{\"href\":\"users/42\"}]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with an invalid collection object is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[{\"collection\":\"users\"}]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with an empty object element is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[{}]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with a typed value element is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[{\"$date\":\"2024-01-15T00:00:00.000Z\"}]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "array with an invalid data snapshot is malformed",
+      "rule": "REF_ARRAY",
+      "op": "deserialize",
+      "input": "{\"$rel\":[\"urn:a:b\",{\"collection\":\"c\",\"id\":1,\"data\":5}]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "roundtrip fails for a malformed array",
+      "rule": "REF_ARRAY",
+      "op": "roundtrip",
+      "input": "{\"$rel\":[[\"x\"]]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "roundtrip fails for a malformed link header",
+      "rule": "REF_STRING_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":\"<a\"}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "roundtrip fails for a malformed link object",
+      "rule": "REF_OBJECT_FORMS",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"a\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "roundtrip fails for a number",
+      "rule": "REF_TAG",
+      "op": "roundtrip",
+      "input": "{\"$rel\":1}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "empty array deserializes to a Rel with zero references",
+      "rule": [
+        "REF_EMPTY",
+        "REF_ARRAY"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":[]}",
+      "expect": {
+        "type": "rel",
+        "value": []
+      }
+    },
+    {
+      "name": "empty array is not the empty reference",
+      "rule": [
+        "REF_EMPTY",
+        "REF_TAG"
+      ],
+      "op": "roundtrip",
+      "input": "[{\"$rel\":[]},{\"$rel\":null}]"
+    },
+    {
+      "name": "empty ids deserializes to a Rel with zero references",
+      "rule": [
+        "REF_EMPTY",
+        "REF_COLLECTION_ID"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[]}}",
+      "expect": {
+        "type": "rel",
+        "value": {
+          "collection": "users",
+          "ids": []
+        }
+      }
+    },
+    {
+      "name": "empty ids with a data item is malformed",
+      "rule": [
+        "REF_EMPTY",
+        "REF_COLLECTION_DATA"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[],\"data\":[null]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "empty ids with null data is malformed",
+      "rule": [
+        "REF_EMPTY",
+        "REF_COLLECTION_DATA"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[],\"data\":null}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "empty ids with object data is malformed",
+      "rule": [
+        "REF_EMPTY",
+        "REF_COLLECTION_DATA"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"users\",\"ids\":[],\"data\":{}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "empty array serializes",
+      "rule": "REF_EMPTY",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": []
+      },
+      "expect": "{\"$rel\":[]}"
+    },
+    {
+      "name": "empty array plain form is an empty array",
+      "rule": [
+        "REF_EMPTY",
+        "PLAIN_FORM_DEFAULT"
+      ],
+      "op": "plainFromEcson",
+      "input": "{\"$rel\":[]}",
+      "expect": "[]"
+    },
+    {
+      "name": "collection id may be a negative number",
+      "rule": "REF_COLLECTION_ID",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":-7}}"
+    },
+    {
+      "name": "collection id may be a $number",
+      "rule": "REF_COLLECTION_ID",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":{\"$number\":\"NaN\"}}}"
+    },
+    {
+      "name": "collection id may be a $uuid unknown tag",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "UNKNOWN_PRESERVE"
+      ],
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":{\"$uuid\":\"123e4567-e89b-12d3-a456-426614174000\"}}}"
+    },
+    {
+      "name": "collection id may be a $symbol",
+      "rule": "REF_COLLECTION_ID",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":{\"$symbol\":\"s\"}}}"
+    },
+    {
+      "name": "collection id may be a $date",
+      "rule": "REF_COLLECTION_ID",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":{\"$date\":\"2024-01-15T00:00:00.000Z\"}}}"
+    },
+    {
+      "name": "collection id $undefined is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":{\"$undefined\":true}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "REF_COLLECTION_ID excludes $undefined (spec 1836479)."
+    },
+    {
+      "name": "collection ids may hold $set and $map values",
+      "rule": "REF_COLLECTION_ID",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"ids\":[{\"$set\":[1]},{\"$map\":[]}]}}"
+    },
+    {
+      "name": "collection ids with a plain object after valid ids is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"ids\":[\"a\",1,{}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids with false is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"ids\":[false]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids with a nested empty array is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"ids\":[[]]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection id false is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":false}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection id that is an escaped-key object is malformed",
+      "rule": [
+        "REF_COLLECTION_ID",
+        "ESCAPE_DESERIALIZE"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"id\":{\"$$oid\":\"x\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids that is a string is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"ids\":\"a\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "collection ids that is a typed value is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"ids\":{\"$set\":[\"a\"]}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link attributes of every RFC 9264 kind roundtrip",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "roundtrip",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title\":\"t\",\"type\":\"text/html\",\"media\":\"screen\",\"hreflang\":[\"en\"],\"title*\":[{\"value\":\"T\",\"language\":\"en\"},{\"value\":\"U\"}],\"x-ext\":[\"a\",\"b\"],\"x-ext*\":[{\"language\":\"pt\",\"value\":\"v\"}],\"x-empty\":[]}}"
+    },
+    {
+      "name": "link attributes deserialize to a Rel",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"hreflang\":[\"en\"],\"title*\":[{\"value\":\"T\"}]}}",
+      "expect": {
+        "type": "rel",
+        "value": {
+          "href": "https://example.com/a",
+          "hreflang": [
+            "en"
+          ],
+          "title*": [
+            {
+              "value": "T"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "title as an array is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title\":[\"t\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "type as a number is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"type\":1}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "media as an array is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"media\":[\"screen\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "title as a typed value is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title\":{\"$bigint\":\"1\"}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "hreflang as a string is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"hreflang\":\"en\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "hreflang with an object item is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"hreflang\":[{\"value\":\"en\"}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "extension attribute as a string is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"x-ext\":\"a\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "extension attribute with an object item is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"x-ext\":[\"a\",{\"value\":\"b\"}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "extension attribute as an empty object is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"x-ext\":{}}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "title* as a string is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title*\":\"T\"}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "title* with a string item is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title*\":[\"T\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "title* item without value is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title*\":[{\"language\":\"en\"}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "title* item with a non-string value is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title*\":[{\"value\":1}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "title* item with a non-string language is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title*\":[{\"value\":\"T\",\"language\":null}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "title* item with another member is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title*\":[{\"value\":\"T\",\"dir\":\"ltr\"}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      },
+      "note": "Objects have a value string, an optional language string and no other members (spec 1836479)."
+    },
+    {
+      "name": "extension attribute ending with * with a string item is malformed",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"href\":\"https://example.com/a\",\"x-ext*\":[\"a\"]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with a bad attribute inside an array reference is malformed",
+      "rule": [
+        "REF_LINK_ATTRIBUTES",
+        "REF_ARRAY"
+      ],
+      "op": "deserialize",
+      "input": "{\"$rel\":[\"https://example.com/b\",{\"href\":\"https://example.com/a\",\"title\":1}]}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    },
+    {
+      "name": "link object with string attributes serializes",
+      "rule": "REF_LINK_ATTRIBUTES",
+      "op": "serialize",
+      "input": {
+        "type": "rel",
+        "value": {
+          "href": "https://example.com/a",
+          "title": "t",
+          "hreflang": [
+            "en"
+          ]
+        }
+      },
+      "expect": "{\"$rel\":{\"href\":\"https://example.com/a\",\"title\":\"t\",\"hreflang\":[\"en\"]}}"
+    },
+    {
+      "name": "collection ids with $undefined is malformed",
+      "rule": "REF_COLLECTION_ID",
+      "op": "deserialize",
+      "input": "{\"$rel\":{\"collection\":\"c\",\"ids\":[\"a\",{\"$undefined\":true}]}}",
+      "error": {
+        "rule": "TYPEDEF_VALIDATE",
+        "category": "malformed"
+      }
+    }
+  ]
+}

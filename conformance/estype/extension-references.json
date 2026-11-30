@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "spec": "estype",
+  "specVersion": "0.1.0",
+  "title": "@ecson/schema: References type rel (ESType section 4)",
+  "typeSets": ["references"],
+  "cases": [
+    {"name":"rel: plain URI","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"r":{"estype":"rel"}}},"text":"{\"r\":\"https://example.com/users/1\"}"},"expect":{"type":"object","value":{"r":{"type":"rel","value":"https://example.com/users/1"}}}},
+    {"name":"rel: plain collection object","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"r":{"estype":"rel"}}},"text":"{\"r\":{\"collection\":\"users\",\"id\":1}}"},"expect":{"type":"object","value":{"r":{"type":"rel","value":{"collection":"users","id":1}}}}},
+    {"name":"rel: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"parse","input":{"schema":{"properties":{"r":{"estype":"rel"}}},"text":"{\"r\":{\"$rel\":\"urn:isbn:9780262033848\"}}"},"expect":{"type":"object","value":{"r":{"type":"rel","value":"urn:isbn:9780262033848"}}}},
+    {"name":"rel: plain string that is not a URI","rule":"CONVERT_FAIL","op":"parse","input":{"schema":{"properties":{"r":{"estype":"rel"}}},"text":"{\"r\":\"users/1\"}"},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["r"]}}
+  ]
+}

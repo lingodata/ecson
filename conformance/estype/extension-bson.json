@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "spec": "estype",
+  "specVersion": "0.1.0",
+  "title": "@ecson/schema: BSON types (ESType section 4)",
+  "typeSets": ["bson"],
+  "cases": [
+    {"name":"oid: plain form","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"id":{"estype":"oid"}}},"text":"{\"id\":\"507f1f77bcf86cd799439011\"}"},"expect":{"type":"object","value":{"id":{"type":"bson.objectId","hex":"507f1f77bcf86cd799439011"}}}},
+    {"name":"oid: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"parse","input":{"schema":{"properties":{"id":{"estype":"oid"}}},"text":"{\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}"},"expect":{"type":"object","value":{"id":{"type":"bson.objectId","hex":"507f1f77bcf86cd799439011"}}}},
+    {"name":"numberDecimal: plain form","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"v":{"estype":"numberDecimal"}}},"text":"{\"v\":\"1.5\"}"},"expect":{"type":"object","value":{"v":{"type":"bson.decimal128","value":"1.5"}}}},
+    {"name":"timestamp: plain form","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"v":{"estype":"timestamp"}}},"text":"{\"v\":{\"t\":1,\"i\":2}}"},"expect":{"type":"object","value":{"v":{"type":"bson.timestamp","t":1,"i":2}}}},
+    {"name":"binary: plain Base64, subtype 0","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"text":"{\"v\":\"AQID\"}"},"expect":{"type":"object","value":{"v":{"type":"bson.binary","base64":"AQID","subType":0}}}},
+    {"name":"binary: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"parse","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"text":"{\"v\":{\"$binary\":{\"base64\":\"AQID\",\"subType\":\"80\"}}}"},"expect":{"type":"object","value":{"v":{"type":"bson.binary","base64":"AQID","subType":128}}}},
+    {"name":"BSON tags outside estype fields are decoded by the codec","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"parse","input":{"schema":{"properties":{"v":{"estype":"bigint"}}},"text":"{\"v\":1,\"id\":{\"$oid\":\"507f1f77bcf86cd799439011\"}}"},"expect":{"type":"object","value":{"v":{"type":"bigint","value":"1"},"id":{"type":"bson.objectId","hex":"507f1f77bcf86cd799439011"}}}},
+    {"name":"oid: invalid plain form","rule":"CONVERT_FAIL","op":"parse","input":{"schema":{"properties":{"id":{"estype":"oid"}}},"text":"{\"id\":\"xyz\"}"},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["id"]}}
+  ]
+}
