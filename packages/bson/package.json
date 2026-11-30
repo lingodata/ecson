@@ -1,6 +1,6 @@
 {
   "name": "@ecson/bson",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ECSON reference implementation: BSON type set (MongoDB Extended JSON v2 canonical forms)",
   "keywords": [
     "ecson",

@@ -1,6 +1,6 @@
 {
   "name": "@ecson/references",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ECSON reference implementation: References type set ($rel)",
   "keywords": [
     "ecson",

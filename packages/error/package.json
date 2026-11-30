@@ -1,6 +1,6 @@
 {
   "name": "@ecson/error",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ECSON reference implementation: error type set ($error)",
   "keywords": [
     "ecson",
