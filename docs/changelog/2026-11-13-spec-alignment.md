@@ -1,51 +1,51 @@
-# 2026-11-13: implementação alinhada às mudanças da spec
+# 2026-11-13: implementation aligned with the spec changes
 
-Sessão do agente construtor, pedida pelo coordenador. Spec em `main` 5b10548 (commits 4460255 e 5b10548 do autor). Branch `feat/spec-2026-11-13`, não integrado, sem push. Plano: `docs/superpowers/plans/2026-11-13-spec-alignment.md`.
+Builder agent session, requested by the coordinator. Spec at `main` 5b10548 (commits 4460255 and 5b10548 by the author). Branch `feat/spec-2026-11-13`, not integrated, not pushed. Plan: `docs/superpowers/plans/2026-11-13-spec-alignment.md`.
 
-## O que mudou
+## What changed
 
-- **Seção 6 no Structural** (`08-conformance.md`, 8.1): a nota da declaração de conformidade e os READMEs deixam de dizer que a seção 6 é "tratada como parte do Core".
-- **Valores fora do modelo** (seção 5.5): a serialização não falha mais com `VALUE_OUT_OF_MODEL`. Segue `SERIALIZE_ORDER`: tipos; `$class`; `toJSON` (só para objetos fora do modelo); e o comportamento do `JSON.stringify` (objeto vira objeto comum com as propriedades próprias enumeráveis; primitivos embrulhados são desembrulhados; funções omitidas em objetos e `null` no resto; chaves `Symbol` ignoradas). Opção de codec `onOutOfModel` (`OUT_OF_MODEL_REPORT`) com caminho, motivo e valor. A forma em JSON puro segue a mesma ordem.
-- **Classes de aplicação** (seção 5.4): opção de codec `classes: { 'acme.Money': Money }`. Forma `$class` com `ctor` e `value`; identificador declarado com namespace, nunca o nome de runtime; só classes registradas são instanciadas; `$class` desconhecido é tag desconhecida. `defineType` continua e tem prioridade.
-- **Temporal ISO**: `$plainyearmonth` e `$plainmonthday` recusam anotação de calendário na leitura e falham na escrita de valor nativo em outro calendário.
-- **`$rel` com fragmento**: forma string e URIs de arrays pela produção `URI` da RFC 3986 seção 3.
-- **Novo pacote `@ecson/error`** (seção 4.3): `error` e `createErrorSet({ stack })`, conformidade "Core + Error". Feito por um subagente, no padrão do `@ecson/bson`.
+- **Section 6 in Structural** (`08-conformance.md`, 8.1): the conformance declaration note and the READMEs no longer say that section 6 is "treated as part of Core".
+- **Values outside the model** (section 5.5): serialization no longer fails with `VALUE_OUT_OF_MODEL`. It follows `SERIALIZE_ORDER`: types; `$class`; `toJSON` (only for objects outside the model); and the behavior of `JSON.stringify` (an object becomes a plain object with its own enumerable properties; boxed primitives are unwrapped; functions omitted in objects and `null` elsewhere; `Symbol` keys ignored). Codec option `onOutOfModel` (`OUT_OF_MODEL_REPORT`) with path, reason and value. The plain JSON form follows the same order.
+- **Application classes** (section 5.4): codec option `classes: { 'acme.Money': Money }`. `$class` form with `ctor` and `value`; declared identifier with a namespace, never the runtime name; only registered classes are instantiated; an unknown `$class` is an unknown tag. `defineType` remains and has priority.
+- **ISO Temporal**: `$plainyearmonth` and `$plainmonthday` refuse a calendar annotation on read and fail on writing a native value in another calendar.
+- **`$rel` with fragment**: string form and array URIs by the `URI` production of RFC 3986 section 3.
+- **New package `@ecson/error`** (section 4.3): `error` and `createErrorSet({ stack })`, conformance "Core + Error". Done by a subagent, following the pattern of `@ecson/bson`.
 
-## Mudanças de API (`@ecson/core`)
+## API changes (`@ecson/core`)
 
-- Novas opções de `createCodec`: `classes`, `onOutOfModel`. Novos tipos exportados: `SerializableClass`, `OutOfModelEntry`, `OutOfModelReason`.
-- Novos códigos de erro: `CLASS_FORM`, `CLASS_IDENTIFIER` (registro, categoria `registry`), `TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY` (escrita, categoria `unsupported`).
-- **Quebra de comportamento:** `stringify`, `encode`, `toPlain` e `stringifyPlain` não lançam mais `VALUE_OUT_OF_MODEL` para funções, instâncias de classe, `Error`, `WeakMap`, primitivos embrulhados ou chaves `Symbol`; escrevem como o `JSON.stringify`. Quem dependia da falha (por exemplo, a UnQuery) precisa usar `onOutOfModel` para detectar. `VALUE_OUT_OF_MODEL` só aparece no `decode` de árvores que não são JSON.
-- **Quebra de comportamento:** `OpaqueTemporal('PlainYearMonth' | 'PlainMonthDay', ...)` com anotação de calendário lança `TypeError`.
-- `codec.tags` inclui `$class`. `RESERVED_TAGS` inclui `$class` e `$error`.
+- New `createCodec` options: `classes`, `onOutOfModel`. New exported types: `SerializableClass`, `OutOfModelEntry`, `OutOfModelReason`.
+- New error codes: `CLASS_FORM`, `CLASS_IDENTIFIER` (registry, category `registry`), `TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY` (write, category `unsupported`).
+- **Behavior break:** `stringify`, `encode`, `toPlain` and `stringifyPlain` no longer throw `VALUE_OUT_OF_MODEL` for functions, class instances, `Error`, `WeakMap`, boxed primitives or `Symbol` keys; they write like `JSON.stringify`. Whoever depended on the failure (for example, UnQuery) must use `onOutOfModel` to detect it. `VALUE_OUT_OF_MODEL` only appears in `decode` of trees that are not JSON.
+- **Behavior break:** `OpaqueTemporal('PlainYearMonth' | 'PlainMonthDay', ...)` with a calendar annotation throws `TypeError`.
+- `codec.tags` includes `$class`. `RESERVED_TAGS` includes `$class` and `$error`.
 
-## Testes, vetores e cobertura
+## Tests, vectors and coverage
 
-- Testes unitários: 631 passando em Bun 1.2.19, Node 24 e Deno 2.7 (novos: `classes.test.ts`, `out-of-model.test.ts`, `error.test.ts`, mais casos em `codec.test.ts`, `temporal-*.test.ts`, `rel.test.ts`).
-- Vetores: 2585 casos (antes 2395). Novos arquivos `core/classes.json` (53), `core/out-of-model.json` (60) e `error.json` (84); 30 casos de falha em `core/model.json` substituídos pelo novo arquivo; 6 casos Temporal não ISO trocados por 21; 3 casos de fragmento em `references.json` trocados por 11.
-- Executor: descrições `class`, `toJSON` e `error`; nomes de host novos; opções `classes` e `errorStack`; operações `defineClass` e `serializeReport`.
-- Cobertura (Node 24): 62 de 62 regras testáveis cobertas, 8 não testáveis; 5 casos pulados no Node e no Bun (4 exigem Temporal nativo e rodam no Deno; 1 exige números JSON exatos).
+- Unit tests: 631 passing on Bun 1.2.19, Node 24 and Deno 2.7 (new: `classes.test.ts`, `out-of-model.test.ts`, `error.test.ts`, plus cases in `codec.test.ts`, `temporal-*.test.ts`, `rel.test.ts`).
+- Vectors: 2585 cases (before, 2395). New files `core/classes.json` (53), `core/out-of-model.json` (60) and `error.json` (84); 30 failure cases in `core/model.json` replaced by the new file; 6 non ISO Temporal cases replaced by 21; 3 fragment cases in `references.json` replaced by 11.
+- Runner: `class`, `toJSON` and `error` descriptions; new host names; `classes` and `errorStack` options; `defineClass` and `serializeReport` operations.
+- Coverage (Node 24): 62 of 62 testable rules covered, 8 not testable; 5 cases skipped on Node and Bun (4 require native Temporal and run on Deno; 1 requires exact JSON numbers).
 
-## Revisão independente
+## Independent review
 
-Um subagente revisou o diff e confirmou 7 problemas, todos corrigidos com testes de regressão: `toPlain` de tipos sem `plain` passava por `decode` (chamava `fromJSON` e falhava com `unknownTags: 'error'`); caminho do relatório com `$class`; `UnknownTag('$class')` escrito chamava `fromJSON` e falhava em modo `error`; `toJSON` do resultado do `toJSON` chamado no passo `$class`; `cause` função escrita como `null`; subclasse de `Array` aceita no registro; anotação crítica `[!u-ca=...]` com regra errada. Também: erro lido sem `stack` não carrega mais o stack local do leitor.
+A subagent reviewed the diff and confirmed 7 problems, all fixed with regression tests: `toPlain` of types without `plain` went through `decode` (called `fromJSON` and failed with `unknownTags: 'error'`); report path with `$class`; a written `UnknownTag('$class')` called `fromJSON` and failed in `error` mode; `toJSON` of the result of `toJSON` called in the `$class` step; a function `cause` written as `null`; a subclass of `Array` accepted in the registry; a critical annotation `[!u-ca=...]` with the wrong rule. Also: an error read without `stack` no longer carries the reader's local stack.
 
-## Decisões e lacunas
+## Decisions and gaps
 
-Registradas em `docs/decisions.md` e `docs/spec-issues.md`. Itens 1, 2, 16 e 17 marcados como resolvidos pela spec. Novos itens:
+Recorded in `docs/decisions.md` and `docs/spec-issues.md`. Items 1, 2, 16 and 17 marked as resolved by the spec. New items:
 
-- 23: funções na raiz e dentro de `$set`/`$map` viram `null` (um `Set` com duas funções gera forma que a leitura recusa).
-- 24: alcance dos passos 3 e 4 de `SERIALIZE_ORDER` (objetos comuns fora do `toJSON`, valores aninhados pelo ECSON, desembrulhar primitivos, chave do `toJSON`).
-- 25: forma em JSON puro de `$class` (hoje `{ ctor, value }`), `$error` antes de `$class`, identificador inválido na leitura é malformado.
-- 26: forma do `$error` fechada; `errors` só para `AggregateError`.
+- 23: functions at the root and inside `$set`/`$map` become `null` (a `Set` with two functions generates a form that the reader refuses).
+- 24: scope of steps 3 and 4 of `SERIALIZE_ORDER` (plain objects outside `toJSON`, values nested by ECSON, unwrapping primitives, the `toJSON` key).
+- 25: plain JSON form of `$class` (today `{ ctor, value }`), `$error` before `$class`, an invalid identifier on read is malformed.
+- 26: `$error` form closed; `errors` only for `AggregateError`.
 
-## Aprendizados
+## Lessons learned
 
-- O compressor de saída do shell (rtk) corta palavras de `cat` e `grep`; para ler arquivos com exatidão, usar a ferramenta de leitura ou `/usr/bin/grep`.
-- O transpilador do Bun renomeia classes de expressão (`{ o: class {} }.o.name` vira o nome da variável); o teste de nome minificado usa `Object.defineProperty(cls, 'name', ...)`.
-- Os vetores do núcleo usam um caso por linha; `temporal.json`, `references.json`, `bson.json` e `error.json` usam JSON indentado. Regravar com `json.dump` reformata e gera diff enorme: editar no formato de cada arquivo.
+- The shell output compressor (rtk) cuts words from `cat` and `grep`; to read files exactly, use the read tool or `/usr/bin/grep`.
+- Bun's transpiler renames expression classes (`{ o: class {} }.o.name` becomes the variable name); the minified name test uses `Object.defineProperty(cls, 'name', ...)`.
+- The core vectors use one case per line; `temporal.json`, `references.json`, `bson.json` and `error.json` use indented JSON. Rewriting with `json.dump` reformats and produces a huge diff: edit in each file's format.
 
-## Próximos passos
+## Next steps
 
-- Coordenador: revisar e integrar o branch; avisar a UnQuery da quebra de comportamento de `VALUE_OUT_OF_MODEL` (a worktree `ecson-core-32d7af2` não foi tocada).
-- Autor: decidir os itens 23 a 26 de `spec-issues.md`.
+- Coordinator: review and integrate the branch; warn UnQuery of the `VALUE_OUT_OF_MODEL` behavior break (the `ecson-core-32d7af2` worktree was not touched).
+- Author: decide items 23 to 26 of `spec-issues.md`.

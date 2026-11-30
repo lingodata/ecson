@@ -1,53 +1,53 @@
-# 2026-11-27: implementação alinhada às lacunas decididas pelo autor
+# 2026-11-27: implementation aligned with the gaps decided by the author
 
-Sessão do agente construtor, a pedido do coordenador ("Backlog das specs Lingo Data"), depois das regras novas da spec do ECSON (main `656e5d5`, a partir das lacunas de `docs/spec-issues.md`) e da `TAG_GRAMMAR` (main `1720161`), e das decisões sobre os itens 28 a 30 (main `dd98a99`). Branch `feat/spec-gaps-656e5d5` (rebaseado em `main` `dd98a99`), worktree `~/repos/lingodata/.worktrees/ecson-spec-gaps`, não integrado. Spec não alterada.
+Builder agent session, requested by the coordinator ("Backlog das specs Lingo Data"), after the new rules in the ECSON spec (main `656e5d5`, from the gaps in `docs/spec-issues.md`) and `TAG_GRAMMAR` (main `1720161`), and the decisions on items 28 to 30 (main `dd98a99`). Branch `feat/spec-gaps-656e5d5` (rebased onto `main` `dd98a99`), worktree `~/repos/lingodata/.worktrees/ecson-spec-gaps`, not integrated. Spec not changed.
 
-## Regras conferidas
+## Rules checked
 
-A maioria registra o que a implementação já fazia; os vetores existentes foram marcados com a regra nova e, quando faltava caso, ganharam vetores novos:
+Most record what the implementation already did; the existing vectors were marked with the new rule and, where a case was missing, got new vectors:
 
-- `DUPLICATE_KEYS` (a última chave vale; colisão depois do desescape falha; `__proto__` próprio);
+- `DUPLICATE_KEYS` (the last key wins; a collision after unescaping fails; own `__proto__`);
 - `TYPE_DATE_READ_STRICT`, `TYPE_REGEXP_VALID`, `TYPE_SET_MAP_DUPLICATES`, `TYPE_BYTES_VALID`, `TYPE_TEMPORAL_SYNTAX`;
-- `UNKNOWN_RAW` (inclusive a tag `$` sozinha, que ganhou vetores) e `UNKNOWN_NOT_JSON`;
-- `DEPTH_LIMIT`, `TAG_ALLOWLIST`, `OUT_OF_MODEL_JSON` e `CANONICAL_JCS` com texto ampliado: já cobertos;
-- `SERIALIZE_ORDER_SCOPE` e `CLASS_EXACT`: comportamento igual, vetores novos com as descrições `instance` e `subclass` e o valor `array-with-tojson`;
-- `BSON_DECIMAL_CANONICAL`: conferido; reescreve na string canônica (`1e3` vira `1E+3`) e falha quando exigiria arredondamento.
+- `UNKNOWN_RAW` (including the lone `$` tag, which got vectors) and `UNKNOWN_NOT_JSON`;
+- `DEPTH_LIMIT`, `TAG_ALLOWLIST`, `OUT_OF_MODEL_JSON` and `CANONICAL_JCS` with expanded text: already covered;
+- `SERIALIZE_ORDER_SCOPE` and `CLASS_EXACT`: same behavior, new vectors with the descriptions `instance` and `subclass` and the value `array-with-tojson`;
+- `BSON_DECIMAL_CANONICAL`: checked; rewrites to the canonical string (`1e3` becomes `1E+3`) and fails when it would require rounding.
 
-## Mudanças de comportamento
+## Behavior changes
 
-- **`$class` em JSON puro** (tabela da seção 5.3): a forma em JSON puro do `value`. Antes era `{ ctor, value }`. Um `$class` não registrado continua tag desconhecida, com o valor cru (item 29).
-- **`props` no `$error`** (`ERROR_FORM`, `ERROR_PROPS`, `@ecson/error`): as outras propriedades próprias enumeráveis do erro (por exemplo `code`) vão num membro `props`, serializado como ECSON, e voltam como propriedades próprias enumeráveis na leitura. Antes se perdiam. Outros membros continuam falhando. Chaves com nome de membro em `props` falham com a regra `ERROR_PROPS_KEYS` (item 30).
-- **`TAG_GRAMMAR`** (seção 6): definir uma tag com namespace fora da gramática (`$acme.`, `$.money`, `$a..b`) falha com o código `TAG_GRAMMAR` (categoria `registry`). Na leitura, uma tag malformada é tag desconhecida (item 28).
-- **Códigos de regra nos erros:** `rule` dos erros de leitura agora traz a regra mais específica (`TYPE_DATE_READ_STRICT`, `TYPE_REGEXP_VALID`, `TYPE_SET_MAP_DUPLICATES`, `TYPE_BYTES_VALID`, `TYPE_TEMPORAL_SYNTAX`, `BSON_DECIMAL_CANONICAL`, `ERROR_PROPS`); o `code` continua `TYPEDEF_VALIDATE`. `CANONICAL_JCS` passou de código de implementação a código de regra.
+- **`$class` in plain JSON** (section 5.3 table): the plain JSON form of `value`. Before it was `{ ctor, value }`. An unregistered `$class` remains an unknown tag, with the raw value (item 29).
+- **`props` in `$error`** (`ERROR_FORM`, `ERROR_PROPS`, `@ecson/error`): the other own enumerable properties of the error (for example `code`) go in a `props` member, serialized as ECSON, and come back as own enumerable properties on read. Before they were lost. Other members still fail. Keys named like a member inside `props` fail with the rule `ERROR_PROPS_KEYS` (item 30).
+- **`TAG_GRAMMAR`** (section 6): defining a namespaced tag outside the grammar (`$acme.`, `$.money`, `$a..b`) fails with the code `TAG_GRAMMAR` (category `registry`). On read, a malformed tag is an unknown tag (item 28).
+- **Rule codes in errors:** `rule` of the read errors now carries the most specific rule (`TYPE_DATE_READ_STRICT`, `TYPE_REGEXP_VALID`, `TYPE_SET_MAP_DUPLICATES`, `TYPE_BYTES_VALID`, `TYPE_TEMPORAL_SYNTAX`, `BSON_DECIMAL_CANONICAL`, `ERROR_PROPS`); the `code` is still `TYPEDEF_VALIDATE`. `CANONICAL_JCS` went from an implementation code to a rule code.
 
-## `@ecson/schema` com o ESType `55fa392`
+## `@ecson/schema` with ESType `55fa392`
 
-A pedido do coordenador, depois da integração do ESType (main `55fa392`, `CONVERT_NESTED` e `EstypeError.pointer`):
+Requested by the coordinator, after the ESType integration (main `55fa392`, `CONVERT_NESTED` and `EstypeError.pointer`):
 
-- **Dependência:** `@estype/convert` e `@estype/core` passam a vir dos tarballs da cópia congelada `~/repos/lingodata/.worktrees/estype-convert-55fa392/pack/` (as cópias congeladas não foram alteradas). O tarball do `@estype/convert` mantém `"@estype/core": "workspace:*"`; instala só por causa do `overrides` da raiz.
-- **`CONVERT_NESTED`:** `items` de um `set` (e `items: { prefixItems: [<chave>, <valor>] }` de um `map`) agora convertem os membros também na forma ECSON. O teste "nested schemas ... inside an ECSON form the schema does not apply" foi reescrito (recebe `Date`), e o vetor equivalente de `conformance/estype/core.json` também.
-- **Caminhos de erro de membros:** forma ECSON, entrada ECSON: `["tags", 0]` (o documento é decodificado antes, o conversor vê o `Set`); forma ECSON, entrada JSON: `["tags", "$set", 0]` (forma crua); forma em JSON puro: `["tags", 0]` nos dois modos. Registrado em `decisions.md`, no README do pacote, num teste e em vetores.
-- **Regras novas da seção 4 do ESType no executor:** `CONVERT_ACCEPTED_FORMS`, `CONVERT_NULL`, `CONVERT_NESTED`, com 11 vetores novos.
+- **Dependency:** `@estype/convert` and `@estype/core` now come from the tarballs of the frozen copy `~/repos/lingodata/.worktrees/estype-convert-55fa392/pack/` (the frozen copies were not changed). The `@estype/convert` tarball keeps `"@estype/core": "workspace:*"`; it installs only because of the root `overrides`.
+- **`CONVERT_NESTED`:** `items` of a `set` (and `items: { prefixItems: [<key>, <value>] }` of a `map`) now convert the members in the ECSON form as well. The test "nested schemas ... inside an ECSON form the schema does not apply" was rewritten (it receives a `Date`), and so was the equivalent vector in `conformance/estype/core.json`.
+- **Member error paths:** ECSON form, ECSON input: `["tags", 0]` (the document is decoded first, the converter sees the `Set`); ECSON form, JSON input: `["tags", "$set", 0]` (raw form); plain JSON form: `["tags", 0]` in both modes. Recorded in `decisions.md`, in the package README, in a test and in vectors.
+- **New rules from ESType section 4 in the runner:** `CONVERT_ACCEPTED_FORMS`, `CONVERT_NULL`, `CONVERT_NESTED`, with 11 new vectors.
 
-## Números
+## Numbers
 
-- Vetores do ECSON: 2663 casos (eram 2585), 2658 passam, 0 falham, 5 pulados em Bun 1.2.19 e Node 24.19.0; Deno 2.7.12: 2662 passam, 1 pulado. Regras: 85, testáveis 77, cobertas 77 (eram 62/62 antes das 15 regras novas).
-- Testes unitários: 655 (eram 648), Bun e Node; Deno: 72 passam (655 passos). Typecheck limpo.
-- Vetores do `@ecson/schema`: 85/85 em Bun e Node (eram 74); regras da seção 4 do ESType: 8/8 (eram 5).
+- ECSON vectors: 2663 cases (were 2585), 2658 pass, 0 fail, 5 skipped on Bun 1.2.19 and Node 24.19.0; Deno 2.7.12: 2662 pass, 1 skipped. Rules: 85, testable 77, covered 77 (were 62/62 before the 15 new rules).
+- Unit tests: 655 (were 648), Bun and Node; Deno: 72 pass (655 steps). Typecheck clean.
+- `@ecson/schema` vectors: 85/85 on Bun and Node (were 74); ESType section 4 rules: 8/8 (were 5).
 
-## Ferramentas da sessão
+## Session tooling
 
-- Os vetores têm quatro estilos de arquivo (uma linha por caso; cabeçalho em linhas e casos compactos; cabeçalho indentado e casos compactos, em `conformance/estype/`; JSON indentado). A sessão usou scripts temporários que carregam o arquivo, mudam os casos e regravam no mesmo estilo; a regravação sem mudança foi conferida byte a byte em todos os arquivos antes de usar.
+- The vectors have four file styles (one line per case; header in lines and compact cases; indented header and compact cases, in `conformance/estype/`; indented JSON). The session used temporary scripts that load the file, change the cases and rewrite in the same style; rewriting without changes was checked byte by byte on all files before use.
 
 ## `docs/spec-issues.md`
 
-- Resolvidos pela spec: 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 19, 20, 22, 23, 26.
-- Parcialmente: 21 (fica o número JSON `-0` na entrada), 24 (ficam a chave passada ao `toJSON`, o `toJSON` de funções e se o `toJSON` do resultado é chamado de novo), 25 (ficam a prioridade de `$error` sobre `$class` e o `toJSON` do resultado).
-- Abertos: 11 (só registro, sem decisão a tomar) e 18 (`$rel`; a seção 4.2 não mudou).
-- Novos: 28 (`TAG_GRAMMAR` na leitura), 29 (forma em JSON puro de `$class` não registrado), 30 (`props` com chaves de membros e `props` vazio).
-- 28 a 30 resolvidos pela spec em seguida (main `dd98a99`): `TAG_MALFORMED_READ`, tabela da seção 5.3 com o `$class` não registrado cru e `ERROR_PROPS_KEYS`, todos iguais à interpretação da implementação. O branch foi rebaseado nesse commit; a falha de `props` com chave de membro passou a citar `ERROR_PROPS_KEYS`.
+- Resolved by the spec: 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 19, 20, 22, 23, 26.
+- Partially: 21 (the JSON number `-0` on input remains), 24 (the key passed to `toJSON`, the `toJSON` of functions and whether the `toJSON` of the result is called again remain), 25 (the priority of `$error` over `$class` and the `toJSON` of the result remain).
+- Open: 11 (record only, no decision to make) and 18 (`$rel`; section 4.2 did not change).
+- New: 28 (`TAG_GRAMMAR` on read), 29 (plain JSON form of an unregistered `$class`), 30 (`props` with member keys and empty `props`).
+- 28 to 30 resolved by the spec soon after (main `dd98a99`): `TAG_MALFORMED_READ`, section 5.3 table with the unregistered `$class` raw and `ERROR_PROPS_KEYS`, all equal to the implementation's interpretation. The branch was rebased onto that commit; the failure of `props` with a member key now cites `ERROR_PROPS_KEYS`.
 
-## Pendências
+## Open items
 
-- Decisão do autor sobre as partes abertas de 21, 24 e 25.
-- Integrar no `main` depois da revisão.
+- Author's decision on the open parts of 21, 24 and 25.
+- Integrate into `main` after review.

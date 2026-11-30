@@ -1,26 +1,26 @@
-# 2026-11-27: pacote `@ecson/schema` (leitura com schema ESType)
+# 2026-11-27: `@ecson/schema` package (reading with an ESType schema)
 
-Sessão do agente construtor, a pedido do coordenador ("Backlog das specs Lingo Data"). Branch `ecson-schema` (a partir de `main` `c94d306`), worktree `~/repos/lingodata/.worktrees/ecson-schema`, não integrado. Spec não alterada.
+Builder agent session, requested by the coordinator ("Backlog das specs Lingo Data"). Branch `ecson-schema` (from `main` `c94d306`), worktree `~/repos/lingodata/.worktrees/ecson-schema`, not integrated. Spec not changed.
 
-## O que foi feito
+## What was done
 
-- **Pacote `@ecson/schema`** (`packages/schema/`, MIT): `parse(text, { schema })`, `decode(tree, { schema })` e `createReader(options)`. Campos com `estype` viram valores nativos venha o campo na forma ECSON ou na forma em JSON puro (ESType `CONVERT_ECSON_WITH_SCHEMA`), com a conversão do `@estype/convert`. Opções: `codec` (conjuntos, tipos de aplicação), `input` (`ecson`, padrão, ou `json`), `json5`, `schemas`, `load`, `validate`.
-- **Como funciona:** na entrada ECSON, o codec decodifica o documento inteiro e o `@estype/convert` percorre o valor do host com o schema. Assim chaves escapadas são desescapadas antes de `properties`, valores tipados fora dos campos com `estype` são decodificados e o percurso não desce em valores tipados. Um nativo de outro tipo num campo com `estype` falha com `CONVERT_FAIL` (checagem nova no `@estype/convert`). Na entrada JSON, só os campos com `estype` convertem.
-- **Vetores:** `conformance/estype/` (formato comum, `spec: "estype"`), 63 casos em 4 arquivos (núcleo, BSON, References, Error), executor `scripts/conformance-schema.ts` e relatório `conformance/estype/coverage.md`. As 3 regras da seção 4 do ESType cobertas.
-- **Executor principal:** carregamento dos conjuntos e descrições de extensão movidos para `scripts/conformance/sets.ts` (compartilhado), sem mudança de resultado.
-- **Docs:** README do pacote e dos vetores, `docs/decisions.md` (seção do `@ecson/schema`), `docs/spec-issues.md` item 27, README da raiz.
+- **`@ecson/schema` package** (`packages/schema/`, MIT): `parse(text, { schema })`, `decode(tree, { schema })` and `createReader(options)`. Fields with `estype` become native values whether the field comes in the ECSON form or in the plain JSON form (ESType `CONVERT_ECSON_WITH_SCHEMA`), using the conversion from `@estype/convert`. Options: `codec` (sets, application types), `input` (`ecson`, the default, or `json`), `json5`, `schemas`, `load`, `validate`.
+- **How it works:** on ECSON input, the codec decodes the whole document and `@estype/convert` walks the host value with the schema. This way escaped keys are unescaped before `properties`, typed values outside the fields with `estype` are decoded and the walk does not descend into typed values. A native of another type in a field with `estype` fails with `CONVERT_FAIL` (a new check in `@estype/convert`). On JSON input, only the fields with `estype` are converted.
+- **Vectors:** `conformance/estype/` (common format, `spec: "estype"`), 63 cases in 4 files (core, BSON, References, Error), runner `scripts/conformance-schema.ts` and report `conformance/estype/coverage.md`. The 3 rules of ESType section 4 are covered.
+- **Main runner:** loading of the sets and extension descriptions moved to `scripts/conformance/sets.ts` (shared), with no change in result.
+- **Docs:** README of the package and of the vectors, `docs/decisions.md` (`@ecson/schema` section), `docs/spec-issues.md` item 27, root README.
 
-## Números
+## Numbers
 
-- Testes unitários: 646 (15 novos), Bun 1.2.19 e Node 24.19.0; os do `@ecson/schema` também no Deno 2.7.12.
-- Vetores do `@ecson/schema`: 63/63 em Bun, Node e Deno.
-- Vetores do ECSON: 2580 passam, 0 falham, 5 pulados; 62/62 regras testáveis (inalterado).
+- Unit tests: 646 (15 new), Bun 1.2.19 and Node 24.19.0; those of `@ecson/schema` also on Deno 2.7.12.
+- `@ecson/schema` vectors: 63/63 on Bun, Node and Deno.
+- ECSON vectors: 2580 pass, 0 fail, 5 skipped; 62/62 testable rules (unchanged).
 
-## Dependência do ESType
+## ESType dependency
 
-`@estype/convert` e `@estype/core` vêm de tarballs (`bun pm pack`) da cópia congelada do ESType em `~/repos/lingodata/.worktrees/estype-convert-e06c106` (branch `ecson-c94d306-plain-allof` do ESType), com `overrides` na raiz para o `@estype/core`. Uma dependência `file:` de pasta não serve: o Bun instala links simbólicos e o `@estype/convert` resolveria o `@ecson/core` do repositório do ESType, uma segunda cópia (o `instanceof EcsonError` falhava e `TYPEDEF_VALIDATE` saía sem virar `CONVERT_FAIL`). Detalhes em `docs/decisions.md`.
+`@estype/convert` and `@estype/core` come from tarballs (`bun pm pack`) of the frozen copy of ESType in `~/repos/lingodata/.worktrees/estype-convert-e06c106` (ESType branch `ecson-c94d306-plain-allof`), with `overrides` at the root for `@estype/core`. A `file:` dependency on a folder does not work: Bun installs symbolic links and `@estype/convert` would resolve `@ecson/core` from the ESType repository, a second copy (`instanceof EcsonError` failed and `TYPEDEF_VALIDATE` came out without becoming `CONVERT_FAIL`). Details in `docs/decisions.md`.
 
-## Pendências
+## Open items
 
-- spec-issues 27: o ESType precisa dizer se a forma é por campo ou por documento e como relatar um valor tipado malformado num campo com `estype`.
-- Integrar no `main` depois do ESType: o `@ecson/schema` depende do branch `ecson-c94d306-plain-allof` do ESType (checagem de nativos, `@ecson/core` como peer).
+- spec-issues 27: ESType needs to say whether the form is per field or per document and how to report a malformed typed value in a field with `estype`.
+- Integrate into `main` after ESType: `@ecson/schema` depends on the ESType branch `ecson-c94d306-plain-allof` (check for natives, `@ecson/core` as a peer).
