@@ -1,6 +1,6 @@
 # 2026-11-27: implementation aligned with the gaps decided by the author
 
-Builder agent session, requested by the coordinator ("Backlog das specs Lingo Data"), after the new rules in the ECSON spec (main `656e5d5`, from the gaps in `docs/spec-issues.md`) and `TAG_GRAMMAR` (main `1720161`), and the decisions on items 28 to 30 (main `dd98a99`). Branch `feat/spec-gaps-656e5d5` (rebased onto `main` `dd98a99`), worktree `~/repos/lingodata/.worktrees/ecson-spec-gaps`, not integrated. Spec not changed.
+Builder agent session, requested by the coordinator ("Lingo Data specs backlog"), after the new rules in the ECSON spec (main `656e5d5`, from the gaps in `docs/spec-issues.md`) and `TAG_GRAMMAR` (main `1720161`), and the decisions on items 28 to 30 (main `dd98a99`). Branch `feat/spec-gaps-656e5d5` (rebased onto `main` `dd98a99`), worktree `~/repos/lingodata/.worktrees/ecson-spec-gaps`, not integrated. Spec not changed.
 
 ## Rules checked
 

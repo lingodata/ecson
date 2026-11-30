@@ -1,6 +1,6 @@
 # 2026-11-27: `@ecson/schema` package (reading with an ESType schema)
 
-Builder agent session, requested by the coordinator ("Backlog das specs Lingo Data"). Branch `ecson-schema` (from `main` `c94d306`), worktree `~/repos/lingodata/.worktrees/ecson-schema`, not integrated. Spec not changed.
+Builder agent session, requested by the coordinator ("Lingo Data specs backlog"). Branch `ecson-schema` (from `main` `c94d306`), worktree `~/repos/lingodata/.worktrees/ecson-schema`, not integrated. Spec not changed.
 
 ## What was done
 
