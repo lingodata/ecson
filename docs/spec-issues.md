@@ -1,307 +1,307 @@
-# Problemas encontrados na spec ECSON 0.2.0
-
-Ambiguidades, lacunas e contradições encontradas durante a implementação de referência. A spec não foi alterada pela implementação. Cada item: arquivo, regra, problema, interpretação seguida (a mais conservadora, marcada no código pelo código da regra) e proposta. Itens resolvidos pelo autor na spec têm a linha **Status**.
-
-## 1. Seção 6 fora dos níveis de conformidade
-
-- **Arquivo:** `08-conformance.md`, `06-tag-ownership.md`
-- **Regras:** `CONFORMANCE_DECLARE`, `TAG_RESERVED`, `TAG_UNNAMESPACED_RESERVED`, `TAG_NAMESPACE`
-- **Problema:** o nível Structural cita as seções 1, 2, 5 e 7; Core acrescenta a 3. A seção 6 não entra em nenhum nível.
-- **Interpretação:** seção 6 faz parte do Core (orientação do coordenador).
-- **Proposta:** incluir a seção 6 no nível Structural ("All rules in sections 1, 2, 5, 6 and 7").
-- **Status:** resolvido pela spec em 2026-11-13 (`08-conformance.md`, 8.1: Structural cita as seções 1, 2, 5, 6 e 7). A declaração de conformidade e os READMEs foram ajustados.
-
-## 2. Valores fora do modelo
-
-- **Arquivo:** `03-built-in-types.md`, `05-type-definitions.md`
-- **Regras:** nenhuma (lacuna)
-- **Problema:** a spec não diz o que fazer com valores que não são JSON, nem tipos conhecidos, nem objetos comuns: funções, instâncias de classes, `Error`, `WeakMap`, `DataView`, objetos com chave `Symbol`, primitivos embrulhados (`new String`). Também não diz se `toJSON` vale.
-- **Interpretação:** a serialização falha (código de implementação `VALUE_OUT_OF_MODEL`). Objeto comum é o de protótipo `Object.prototype` ou `null`. `toJSON` é ignorado.
-- **Proposta:** regra `VALUE_OUT_OF_MODEL` (MUST fail) e definição de "plain object" do lado do host na seção 0.3.
-- **Status:** resolvido pela spec em 2026-11-13, com outra decisão: seções 5.4 (`CLASS_FORM`, `CLASS_IDENTIFIER`, `CLASS_REGISTERED_ONLY`) e 5.5 (`SERIALIZE_ORDER`, `OUT_OF_MODEL_JSON`, `OUT_OF_MODEL_REPORT`, `FUNCTION_NOT_SERIALIZED`) e o conjunto `$error` (4.3). A serialização não falha mais: segue a ordem e, no fim, o comportamento do `JSON.stringify`. `VALUE_OUT_OF_MODEL` ficou só para o `decode` de árvores que não são JSON. Pontos abertos da nova redação nos itens 23 a 26.
-
-## 3. Tags desconhecidas: o valor interno é cru
-
-- **Arquivo:** `07-unknown-tags.md`, `05-type-definitions.md`
-- **Regras:** `UNKNOWN_PRESERVE`, `PLAIN_FORM_CUSTOM`, `RECURSION`
-- **Problema:** `RECURSION` manda aplicar o escape em todo objeto comum "inside typed values"; para uma tag desconhecida, o leitor não sabe o que é objeto comum dentro dela. Desescapar `$$` dentro dela e reescapar depois funcionaria para objetos, mas não para formas que usem `$$` com outro sentido, e interpretaria tags internas que podem não ser ECSON.
-- **Interpretação:** o valor interno é preservado cru e opaco: sem desescapar `$$`, sem interpretar tags internas. A forma em JSON puro de uma tag desconhecida é esse valor cru.
-- **Proposta:** dizer em `UNKNOWN_PRESERVE` que o valor serializado é preservado "as is, without unescaping or interpreting nested values", e em `PLAIN_FORM_CUSTOM` que a forma em JSON puro de uma tag desconhecida é o valor cru.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `07-unknown-tags.md`: `UNKNOWN_RAW`; `PLAIN_FORM_CUSTOM` já mandava tags desconhecidas usarem a forma padrão). A implementação já seguia a regra; vetores marcados com `UNKNOWN_RAW`.
-
-## 4. `$date`: leitura estrita de RFC 3339
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regras:** `TYPE_DATE_READ`, `TYPE_DATE_STRING`
-- **Problema:** "accept the RFC 3339 string form" não diz se offsets diferentes de `Z`, frações com mais de 3 dígitos, minúsculas (`t`, `z`) ou segundo bissexto (`:60`) são aceitos.
-- **Interpretação:** RFC 3339 seção 5.6 estrita: qualquer offset, fração de qualquer tamanho truncada (não arredondada) em milissegundos, `t`/`z` minúsculos aceitos (nota da RFC), espaço no lugar de `T` rejeitado, segundo `60` rejeitado (o `Date` não representa). O instante resultante precisa caber em ±8,64e15 ms.
-- **Proposta:** explicitar essas escolhas em `TYPE_DATE_READ`.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `03-built-in-types.md`: `TYPE_DATE_READ_STRICT`), com a mesma escolha: `date-time` da RFC 3339 seção 5.6, qualquer offset, `t`/`z` minúsculos, fração truncada, sem `:60` e sem espaço. Nada mudou no código além do código da regra nos erros.
-
-## 5. `$date`: epoch fora da faixa ou não inteiro
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regras:** `TYPE_DATE_READ`, `TYPE_DATE_EPOCH`
-- **Problema:** não diz o que fazer com epoch não inteiro (`1.5`) ou fora da faixa de tempo do ECMAScript (±8,64e15).
-- **Interpretação:** falha (`TYPEDEF_VALIDATE`).
-- **Proposta:** "an integer within the ECMAScript time value range".
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `TYPE_DATE_READ_STRICT`: epoch não inteiro ou fora de ±8,64e15 ms falha). Nada mudou no código além do código da regra nos erros.
-
-## 6. Chaves duplicadas e `__proto__`
-
-- **Arquivo:** `01-typed-values.md`, `02-escape.md`
-- **Regras:** `TYPED_VALUE`, `ESCAPE_DESERIALIZE`
-- **Problema:** RFC 8259 permite chaves duplicadas com comportamento indefinido. `{"$date":0,"$date":1}` tem uma ou duas chaves? E `{"$$a":1,"$a":2}` vira um objeto com duas chaves `$a`.
-- **Interpretação:** a última chave duplicada vale (como `JSON.parse`), então `{"$date":0,"$date":1}` é um valor tipado com `1`. Chaves que colidem depois de desescapar falham, com o código `ESCAPE_DESERIALIZE` (escolha: falhar a perder dados em silêncio). `__proto__` sempre vira propriedade própria, nunca protótipo.
-- **Proposta:** regra sobre chaves duplicadas (seguir I-JSON, RFC 7493: MUST NOT emitir; leitor pode falhar) e sobre colisão após desescape.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `02-escape.md`: `DUPLICATE_KEYS`): a última chave vale, chaves que colidem depois do desescape falham com `ESCAPE_DESERIALIZE` e `__proto__` vira propriedade própria, como a implementação já fazia.
-
-## 7. `$set` e `$map` com duplicatas
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regras:** `TYPE_SET`, `TYPE_MAP`
-- **Problema:** `{"$set":[1,1]}` e `{"$map":[["a",1],["a",2]]}` não são formas que um escritor produz; a spec não diz se são malformadas.
-- **Interpretação:** malformadas (`TYPEDEF_VALIDATE`), porque aceitar perderia dados. Igualdade segue a do host (SameValueZero): objetos distintos nunca são duplicatas.
-- **Proposta:** "values MUST be distinct (SameValueZero after deserialization), otherwise the form is malformed".
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `TYPE_SET_MAP_DUPLICATES`, igualdade por `SameValueZero`). Nada mudou no código além do código da regra nos erros.
-
-## 8. Lista de tags permitidas na escrita
-
-- **Arquivo:** `05-type-definitions.md`
-- **Regra:** `TAG_ALLOWLIST`
-- **Problema:** a regra fala só da leitura ("handled as unknown tags").
-- **Interpretação:** na escrita, um valor cujo tipo está fora da lista falha com `TAG_ALLOWLIST`.
-- **Proposta:** dizer o comportamento na escrita.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `05-type-definitions.md`: `TAG_ALLOWLIST` diz que a escrita falha). A implementação já falhava com `TAG_ALLOWLIST`.
-
-## 9. `$regexp`: flags repetidas e combinações inválidas
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regra:** `TYPE_REGEXP`
-- **Problema:** "flags containing only the characters d, g, i, m, s, u, v and y" aceita `gg` e `uv`, que o ECMAScript rejeita.
-- **Interpretação:** malformado se a flag repete ou se o ECMAScript rejeita a combinação ou o `source` (`TYPEDEF_VALIDATE`).
-- **Proposta:** "each at most once, forming valid ECMAScript flags".
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `TYPE_REGEXP_VALID`). Nada mudou no código além do código da regra nos erros.
-
-## 10. `$bytes`: tamanho incompatível com o tipo
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regras:** `TYPE_BYTES`, `TYPE_BYTES_TYPES`
-- **Problema:** `{"type":"Uint16Array","data":"AQID"}` tem 3 bytes, que não formam elementos de 2 bytes.
-- **Interpretação:** malformado (`TYPEDEF_VALIDATE`). Base64 com espaços, sem padding ou com bits de padding diferentes de zero também é malformado.
-- **Proposta:** "the number of bytes MUST be a multiple of the element size".
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `TYPE_BYTES_VALID`: Base64 com padding, sem espaços e com bits de padding zerados; tamanho múltiplo do elemento). Nada mudou no código além do código da regra nos erros.
-
-## 11. `$symbol` bem conhecido registrado
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regras:** `TYPE_SYMBOL_REGISTERED`, `TYPE_SYMBOL_WELL_KNOWN`
-- **Problema:** nenhum; registro para confirmar: símbolos bem conhecidos nunca estão no registro global, então as regras não colidem.
-- **Status:** aberto: a spec não mudou. O item só registra que as regras não colidem; não há o que decidir.
-
-## 12. Temporal: o que conta como forma válida
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regras:** `TYPE_TEMPORAL`, `TYPE_TEMPORAL_OPAQUE`, `TYPEDEF_VALIDATE`
-- **Problema:** a forma é "o que `toString()` produz com opções padrão", mas a validação na leitura não é definida. `Temporal.PlainDate.from` aceita muito mais (por exemplo `20240115`, datas com hora, anotações críticas `!`).
-- **Interpretação:** só strings com a sintaxe que `toString()` padrão produz são válidas, nos dois modos (nativo e opaco), para que leitores com e sem Temporal concordem. No modo nativo, depois da checagem de sintaxe, o `from()` também precisa aceitar.
-- **Proposta:** uma gramática ABNF por tipo, subconjunto da RFC 9557.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `TYPE_TEMPORAL_SYNTAX`: exatamente a sintaxe do `toString()` padrão, com e sem Temporal nativo), sem gramática ABNF. A implementação já fazia isso; vetores marcados com `TYPE_TEMPORAL_SYNTAX`.
-
-## 13. Profundidade: o que conta como nível
-
-- **Arquivo:** `05-type-definitions.md`
-- **Regra:** `DEPTH_LIMIT`
-- **Problema:** "nesting depth" não diz se conta níveis do valor do host ou da árvore JSON (um `Set` dentro de um `Set` tem 2 níveis no host e 4 na árvore).
-- **Interpretação:** conta na árvore ECSON (arrays e objetos JSON), igual na leitura e na escrita.
-- **Proposta:** definir a unidade.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `DEPTH_LIMIT`: conta arrays e objetos da árvore JSON), como a implementação já contava.
-
-## 14. Forma em JSON puro de `undefined` na raiz e em `$set`/`$map`
-
-- **Arquivo:** `05-type-definitions.md`
-- **Regra:** `PLAIN_FORM_DEFAULT`
-- **Problema:** "omitted as a member of an object; null elsewhere": dentro de um `$set` ou de um par de `$map` (que viram arrays) vale `null`; isso só fica implícito.
-- **Interpretação:** `null` em qualquer posição que não seja membro de objeto comum, inclusive na raiz.
-- **Proposta:** nenhuma mudança necessária; talvez um exemplo.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, tabela da seção 5.3: `null` fora de membro de objeto, inclusive na raiz e em `$set` e `$map`).
-
-## 15. Modo canônico e strings sem representação JCS
-
-- **Arquivo:** `01-typed-values.md`
-- **Regra:** `CANONICAL_JCS`
-- **Problema:** a RFC 8785 exige I-JSON (sem surrogates isolados); ECSON aceita qualquer string do host.
-- **Interpretação:** o modo canônico falha com surrogates isolados (código de implementação `CANONICAL_JCS`); o modo normal escapa como `JSON.stringify` (`\udXXX`), o que é JSON válido.
-- **Proposta:** mencionar que o modo canônico pode falhar para strings fora do I-JSON.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `01-typed-values.md`: `CANONICAL_JCS` falha com surrogates isolados). O erro, que era código de implementação, agora é o código da regra.
-
-## 16. Temporal com calendário não ISO: modo opaco e nativo divergem
-
-- **Arquivo:** `03-built-in-types.md`
-- **Regras:** `TYPE_TEMPORAL`, `TYPE_TEMPORAL_OPAQUE`
-- **Problema:** para `PlainYearMonth` e `PlainMonthDay` com calendário não ISO, o `toString()` escreve um dia ISO de referência calculado pelo calendário (`Temporal.PlainYearMonth.from("2024-01-15[u-ca=hebrew]").toString()` é `2024-01-11[u-ca=hebrew]`). Um leitor opaco não tem como calcular esse dia: aceita `2024-01-15[u-ca=hebrew]` e o reescreve igual, enquanto um leitor nativo o reescreve como `2024-01-11[u-ca=hebrew]`. A ida e volta depende do runtime.
-- **Interpretação:** os dois modos aceitam a sintaxe; o modo nativo normaliza pelo `Temporal`. Os vetores só usam strings que o `toString()` realmente produz (conferido no Deno, que tem `Temporal` nativo).
-- **Proposta:** dizer que, para esses tipos com calendário não ISO, a forma serializada é a do `toString()` e que leitores opacos preservam a string recebida; ou restringir esses dois tipos ao calendário ISO.
-- **Status:** resolvido pela spec em 2026-11-13 (`TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY`: só calendário ISO). A leitura recusa qualquer anotação de calendário nesses dois tipos; `[u-ca=iso8601]` também, porque o `toString()` padrão nunca a escreve (item 12). A escrita de valor nativo em outro calendário falha.
-
-## 17. `$rel`: URI absoluta sem fragmento, mas `href` e Link header com fragmento
-
-- **Arquivo:** `04-extension-types.md`
-- **Regras:** `REF_STRING_FORMS`, `REF_OBJECT_FORMS`, `REF_ARRAY`
-- **Problema:** a forma URI cita "absolute URI (RFC 3986, section 4.3)", produção `absolute-URI`, que proíbe fragmento (`https://x/doc#sec` é inválido). O link object diz só "an `href` URI" e o Link header usa `URI-Reference` (RFC 8288), que aceita fragmento e referências relativas. Links para fragmentos são comuns.
-- **Interpretação:** leitura literal e estrita: forma string e URIs de arrays sem fragmento; `href` pela produção `URI` (absoluta, fragmento permitido); Link header pela gramática da RFC 8288 (`URI-Reference`).
-- **Proposta:** decidir se fragmentos são permitidos na forma string; se sim, citar a produção `URI` (RFC 3986 seção 3) em vez da 4.3.
-- **Status:** resolvido pela spec em 2026-11-13 (forma URI pela produção `URI` da RFC 3986 seção 3, fragmento permitido). Forma string e URIs de arrays aceitam fragmento.
-
-## 18. `$rel`: tipos de `id`, array vazio e atributos de link object
-
-- **Arquivo:** `04-extension-types.md`
-- **Regras:** `REF_OBJECT_FORMS`, `REF_ARRAY`, `REF_COLLECTION_DATA`
-- **Problema:** a spec não diz o tipo de `id`/`ids` (string? número? `ObjectId`?), se `[]` e `ids: []` são válidos, nem o tipo dos atributos do link object (a RFC 9264 usa arrays; o exemplo da spec usa strings).
-- **Interpretação:** ver `decisions.md` (`@ecson/references`).
-- **Proposta:** definir `id` como "any ECSON value other than null, boolean, array or plain object"; dizer se arrays vazios são válidos; aceitar atributos como string ou na forma da RFC 9264.
-- **Status:** resolvido pela spec em 2026-11-27 (main `cfa6508`, `04-extension-types.md`): `REF_COLLECTION_ID` (`id` e `ids`: qualquer valor ECSON menos `null`, booleano, array e objeto comum), `REF_EMPTY` (`[]` e `ids: []` são zero referências, diferentes de `null`; com `ids` vazio, `data` é `[]`) e `REF_LINK_ATTRIBUTES` (tipos da RFC 9264 seção 4.2). **Mudança de comportamento** nos atributos: antes qualquer atributo aceitava string ou array de strings e objetos; agora `title`, `type` e `media` são strings, os terminados em `*` são arrays de objetos `value`/`language` e `hreflang` e os de extensão são arrays de strings (`{"x-ext":"a"}` passou a ser malformado). Os erros citam os códigos novos. Lacunas da nova redação no item 31.
-
-## 19. Decimal128: arredondamento e normalização
-
-- **Arquivo:** `04-extension-types.md`
-- **Regra:** `BSON_FORMS`
-- **Problema:** o MongoDB Extended JSON aceita strings Decimal128 que exigem arredondamento ou ajuste de expoente, e o driver as normaliza ao reescrever (`1e3` vira `1E+3`). A spec diz "identical to the canonical format", mas não diz se o leitor normaliza nem se aceita arredondamento.
-- **Interpretação:** sem arredondamento (falha); ajustes exatos permitidos; reescrita na string canônica do algoritmo "To String" (então `{"$numberDecimal":"1e3"}` volta como `"1E+3"`).
-- **Proposta:** citar a spec decimal128 do MongoDB para a validação e dizer que a reescrita é canônica.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `04-extension-types.md`: `BSON_DECIMAL_CANONICAL`): sem arredondamento, reescrita na string canônica (`1e3` vira `1E+3`). A implementação já fazia isso; os erros de Decimal128 inválido ou inexato trazem agora a regra `BSON_DECIMAL_CANONICAL`.
-
-## 20. Números além da precisão dupla em tags desconhecidas
-
-- **Arquivo:** `07-unknown-tags.md`, `01-typed-values.md`
-- **Regras:** `UNKNOWN_PRESERVE`
-- **Problema:** `UNKNOWN_PRESERVE` exige reescrever o mesmo valor tipado, mas hosts cujo parser JSON converte números em IEEE 754 double (o `JSON.parse` do JavaScript) alteram `{"$acme.big":12345678901234567890}` para `...567000`. O mesmo vale para qualquer número fora da faixa interoperável da RFC 8259 seção 6, em qualquer lugar do documento.
-- **Interpretação:** limitação do host, não da implementação; o vetor correspondente exige a capacidade `exact-json-numbers` e é pulado em JavaScript.
-- **Proposta:** uma nota em `UNKNOWN_PRESERVE` dizendo que a preservação vale dentro do modelo numérico do host e que números fora da faixa interoperável devem usar `$bigint`.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, nota no fim de `07-unknown-tags.md`: limite do host). O vetor continua pedindo `exact-json-numbers`.
-
-## 21. Tag `$` sozinha e `-0` como número JSON
-
-- **Arquivo:** `01-typed-values.md`, `03-built-in-types.md`
-- **Regras:** `TYPED_VALUE`, `TYPE_NUMBER_PLAIN`
-- **Problema:** `{"$":1}` tem uma chave que começa com um único `$`, logo é valor tipado com tag `$`, que nenhuma regra proíbe nem define. E um número JSON `-0` na entrada não é dito: vira zero negativo (e é reescrito como `{"$number":"-0"}`) ou zero?
-- **Interpretação:** `$` é uma tag desconhecida, preservada; `-0` lido como número JSON segue o parser do host (no JavaScript, zero negativo, reescrito como `$number`).
-- **Proposta:** exigir pelo menos um caractere depois do `$` na tag; dizer que o número JSON `-0` é lido como zero.
-- **Status:** resolvido pela spec em 2026-11-27: a tag `$` sozinha é tag desconhecida (main `656e5d5`, `UNKNOWN_RAW`), como a implementação já fazia; o número JSON `-0` é lido como zero (main `cfa6508`, `03-built-in-types.md`: `TYPE_NUMBER_ZERO_READ`; zero negativo só de `{"$number":"-0"}`). **Mudança de comportamento**: antes `-0` virava zero negativo e era reescrito como `$number`; agora `[-0]` volta como `[0]`. JSON5 e a leitura em JSON puro estão no item 31.
-
-## 22. Tags desconhecidas com valores que o JSON de saída não carrega
-
-- **Arquivo:** `07-unknown-tags.md`, `08-conformance.md`
-- **Regras:** `UNKNOWN_PRESERVE`, `JSON5_INPUT`, `OUTPUT_JSON`
-- **Problema:** com entrada JSON5, uma tag desconhecida pode conter `NaN`, `Infinity` ou `-0` (`{x:{"$acme.x":[Infinity]}}`). Fora de tags desconhecidas esses números viram `$number`; dentro, o valor é cru e a saída precisa ser JSON (`OUTPUT_JSON`), então não há como reescrever o mesmo valor tipado.
-- **Interpretação:** `NaN` e `Infinity` dentro de uma tag desconhecida fazem a leitura falhar com o código `UNKNOWN_PRESERVE` (falhar é melhor que alterar em silêncio); `-0` vira `0`, a única grafia JSON desse valor. Um `UnknownTag` montado à mão com uma tag que o codec conhece é validado pela definição antes de ser escrito (`TYPEDEF_VALIDATE`).
-- **Proposta:** dizer que, em entrada JSON5, valores sem representação JSON dentro de tags desconhecidas tornam o documento não preservável.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `UNKNOWN_NOT_JSON`: falha com `UNKNOWN_PRESERVE`), como a implementação já fazia. O `UnknownTag` montado à mão com tag conhecida continua validado (`TYPEDEF_VALIDATE`), escolha da implementação.
-
-## 23. Funções fora de membros de objeto: raiz e formas de `$set` e `$map`
-
-- **Arquivo:** `05-type-definitions.md`
-- **Regras:** `OUT_OF_MODEL_JSON`, `FUNCTION_NOT_SERIALIZED`, `TYPE_SET`, `TYPE_MAP`
-- **Problema:** "functions ... are omitted from objects and become `null` in arrays". Na raiz, o `JSON.stringify` não produz texto (devolve `undefined`), e a saída ECSON precisa ser JSON (`OUTPUT_JSON`). Dentro de `$set` e `$map`, a forma serializada é um array, então uma função vira `null`; um `Set` com duas funções vira `{"$set":[null,null]}`, que a leitura recusa por duplicata (item 7), e um `Map` com duas funções como chave, idem.
-- **Interpretação:** `null` em qualquer posição que não seja membro de objeto, inclusive a raiz e os arrays de `$set` e `$map` (mesma escolha do item 14 para `$undefined`). A escrita não confere duplicatas criadas por essa troca; a leitura continua falhando.
-- **Proposta:** dizer o que acontece na raiz (`null`) e se funções em `Set`/`Map` são omitidas (o que evitaria formas malformadas) ou viram `null`.
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `OUT_OF_MODEL_JSON`: `null` fora de membro de objeto, inclusive na raiz e em `$set` e `$map`). A escrita continua sem conferir duplicatas criadas pela troca (`{"$set":[null,null]}`), que a leitura recusa (`TYPE_SET_MAP_DUPLICATES`); a spec não fala disso.
-
-## 24. Passos 3 e 4 de `SERIALIZE_ORDER`: alcance
-
-- **Arquivo:** `05-type-definitions.md`
-- **Regras:** `SERIALIZE_ORDER`, `OUT_OF_MODEL_JSON`
-- **Problema:** a regra não diz (a) se o `toJSON` vale para objetos comuns e arrays, que estão no modelo; (b) se o resultado do `toJSON` e os membros de um objeto convertido passam pelo ECSON (um `Date` vira `$date`) ou pelo `JSON.stringify` (vira string); (c) se primitivos embrulhados são desembrulhados, como o `JSON.stringify` faz, e se o primitivo segue para o ECSON (`new Number(NaN)` vira `$number` ou `null`); (d) se o `toJSON` recebe a chave; (e) se `toJSON` de uma função conta.
-- **Interpretação:** (a) não: objetos comuns e arrays estão no modelo, e um membro `toJSON` que é função é só uma função omitida; (b) passam pelo ECSON, porque a regra fala de serializar "as ECSON" e perder tipos sem necessidade contraria a seção 5; (c) sim, desembrulha e serializa o primitivo como ECSON; (d) sim, como o `JSON.stringify` (`''` na raiz); (e) não, por `FUNCTION_NOT_SERIALIZED`. O resultado de um `toJSON` não tem o seu `toJSON` chamado de novo, como no `JSON.stringify`.
-- **Proposta:** dizer que os passos 2 a 4 valem só para valores fora do modelo e que os valores aninhados e o resultado do `toJSON` voltam ao passo 1.
-- **Status:** parcialmente resolvido pela spec em 2026-11-27 (main `656e5d5`, `SERIALIZE_ORDER_SCOPE` e `OUT_OF_MODEL_JSON`): (a) o `toJSON` não vale para objetos comuns e arrays; (b) o resultado do `toJSON` e os membros de objetos convertidos passam pelo ECSON; (c) primitivos embrulhados são desembrulhados. (d) e (e) resolvidos pela spec em 2026-11-27 (main `cfa6508`, `05-type-definitions.md`): `TOJSON_CALL` (a chave como no `JSON.stringify`, `''` na raiz e dentro de `$set` e `$map`; o resultado do `toJSON` não tem o seu `toJSON` chamado) e `FUNCTION_NOT_SERIALIZED` (funções não são serializadas mesmo com `toJSON`). **Mudança de comportamento** só nos itens de `$set` e `$map`, que recebiam o índice (`"0"`, `"1"`) e agora recebem `''`; o `toJSON` do `$class` passou a receber a chave (antes, nenhuma). Vetores com as descrições `instance`, `toJSONKey` e o valor `array-with-tojson`.
-
-## 25. `$class`: forma em JSON puro, prioridade sobre conjuntos e identificadores inválidos
-
-- **Arquivo:** `05-type-definitions.md`
-- **Regras:** `CLASS_FORM`, `CLASS_IDENTIFIER`, `CLASS_REGISTERED_ONLY`, `PLAIN_FORM_DEFAULT`, `SERIALIZE_ORDER`
-- **Problema:** (a) `$class` não está na tabela da seção 5.3, então a forma em JSON puro é `{ "ctor": ..., "value": ... }`, quando um receptor de JSON puro esperaria o resultado do `toJSON` (o que o `JSON.stringify` escreveria); (b) uma subclasse de `Error` registrada como classe vira `$error` com o conjunto Error carregado, porque conjuntos vêm antes de `$class`; (c) a regra não diz se um `ctor` sem namespace na leitura é malformado ou tag desconhecida, nem se membros extras são permitidos; (d) não diz se subclasses de uma classe registrada usam o identificador dela; (e) não diz se o resultado do `toJSON` no `$class` tem o seu próprio `toJSON` chamado.
-- **Interpretação:** (a) leitura literal: `{ ctor, value }`; (b) literal: `$error` vence; (c) `ctor` sem namespace e membros extras são malformados (`TYPEDEF_VALIDATE`); `ctor` válido e não registrado é tag desconhecida; (d) não: só a classe exata, porque o `fromJSON` da classe registrada perderia a subclasse; (e) não, como no passo 3 (item 24).
-- **Proposta:** acrescentar `$class` à tabela da seção 5.3 com "the plain JSON form of `value`"; dizer que `ctor` segue a gramática de `CLASS_IDENTIFIER` e que outros membros tornam a forma malformada.
-- **Status:** parcialmente resolvido pela spec em 2026-11-27 (main `656e5d5`): (a) a forma em JSON puro de `$class` é a do `value` (tabela da seção 5.3), **mudança de comportamento** (antes `{ ctor, value }`); (c) e (d) `CLASS_EXACT`: só a classe exata, e `ctor` sem namespace ou membros extras falham, como a implementação já fazia. (b) e (e) resolvidos pela spec em 2026-11-27 (main `cfa6508`): `CLASS_OVER_ERROR` (subclasse de `Error` registrada sai como `$class`, não `$error`; **mudança de comportamento**) e `TOJSON_CALL` (o resultado do `toJSON` não tem o seu `toJSON` chamado, como a implementação já fazia). Um tipo de aplicação que reconhece a classe continua antes do `$class` (a regra só tira o `$error` da frente; ver `decisions.md`). A forma em JSON puro de um `$class` não registrado está no item 29 (resolvido). Revisto pela spec `27bf066` (2026-11-30): `CLASS_OVER_ERROR` generalizado (toda classe registrada vence os conjuntos de tipos, não só `Error`), `CLASS_READ_FORM` para a leitura e `TOJSON_RESULT`; ver item 32.
-
-## 26. `$error`: membros e propriedades fora da forma
-
-- **Arquivo:** `04-extension-types.md`
-- **Regras:** `ERROR_FORM`, `ERROR_NATIVE`
-- **Problema:** a regra não diz o que fazer com membros extras na leitura, com `errors` num erro que não é `AggregateError`, nem com propriedades próprias do erro fora da forma (`code`, `status`).
-- **Interpretação:** membros extras são malformados; `errors` é escrito só para `AggregateError` e, quando lido com outro `name`, vira propriedade própria não enumerável; outras propriedades se perdem (quem precisa delas define um tipo de aplicação); `cause` que é função é omitida, porque `cause` é membro de objeto da forma (`OUT_OF_MODEL_JSON`). Ver `decisions.md`, `@ecson/error`.
-- **Proposta:** dizer se a forma é fechada, se `errors` vale para qualquer erro e o que acontece com `cause` sem forma ECSON (função).
-- **Status:** resolvido pela spec em 2026-11-27 (main `656e5d5`, `ERROR_FORM` e `ERROR_PROPS`): a forma é fechada (outros membros falham) e ganhou `props`, com as outras propriedades próprias enumeráveis, restauradas na leitura; **mudança de comportamento** (antes elas se perdiam). Continuam sem texto na spec, com as escolhas acima: `errors` lido com outro `name` e `cause` que é função. Detalhes de `props` no item 30 (resolvido, `ERROR_PROPS_KEYS`). `errors` lido com outro `name` resolvido pela spec `27bf066` (2026-11-30, `ERROR_ERRORS_READ`: restaurado como propriedade própria, como a implementação fazia); a escrita desse `errors` ficou sem texto, ver item 33. `cause` que é função continua sem texto.
-
-## 27. Leitura com schema (ESType `CONVERT_ECSON_WITH_SCHEMA`): forma de entrada e erros
-
-- **Arquivo:** spec do ESType, `spec/sections/04-conversion.md` (a spec do ECSON não fala de schemas)
-- **Regras:** `CONVERT_ECSON_WITH_SCHEMA`, `CONVERT_FAIL` (ESType); `PLAIN_FORM_READ`, `TYPEDEF_VALIDATE` (ECSON)
-- **Problema:** (a) "whether the input is in the ECSON form or in the plain JSON form" pode ser lido por campo (cada campo com `estype` aceita as duas formas) ou por documento (texto ECSON ou texto em JSON puro). Num documento em JSON puro, uma chave com `$` fora dos campos com `estype` é chave comum; num documento ECSON, é valor tipado ou chave escapada. Um mesmo texto pode ser lido dos dois jeitos. (b) Não diz se um valor tipado malformado dentro de um campo com `estype` (`{ "total": { "$bigint": "x" } }`) é `CONVERT_FAIL` (com caminho) ou erro de leitura do ECSON.
-- **Interpretação:** (a) as duas leituras: cada campo com `estype` aceita as duas formas, e o documento é ECSON por padrão, com a opção `input: 'json'` para documentos em JSON puro (`@ecson/schema`); sem detecção automática. (b) Na entrada ECSON, o documento é decodificado antes de o schema se aplicar, então o erro é do ECSON (`TYPEDEF_VALIDATE`, sem o caminho no formato do ESType); na entrada JSON, é `CONVERT_FAIL` com caminho.
-- **Proposta:** o ESType dizer que a forma é por campo e que o documento é lido pelas regras do formato de entrada; e que um valor malformado na forma ECSON pode ser relatado pelo leitor do ECSON.
-- **Status:** resolvido pela spec do ESType em 2026-11-27 (main `24d08e5`, seção 4): `CONVERT_FORM_PER_FIELD` (a forma é decidida por campo; um documento pode misturar as duas) e `CONVERT_MALFORMED_ECSON` (valor na forma ECSON malformado é o erro `TYPEDEF_VALIDATE` do ECSON, com o caminho do valor). (a) Os dois modos de entrada continuam (`input: 'ecson'` e `'json'`); nos dois a forma é por campo. (b) Um valor tipado malformado num campo com `estype` é `EcsonError` `TYPEDEF_VALIDATE` com o caminho do campo nos dois modos (antes: caminho do ECSON na entrada ECSON e `CONVERT_FAIL` na entrada JSON), com o `@estype/convert` da cópia congelada `a89cb93` e uma segunda passada na entrada ECSON (`docs/decisions.md`). Fora de campos com `estype`, fica o erro do leitor do ECSON com o caminho dele. Vetores em `conformance/estype/core.json`. O que a spec não diz (caminho de dentro da forma; outras falhas do ECSON) está no item 15 do `docs/spec-issues.md` do ESType.
-
-## 28. `TAG_GRAMMAR`: tag malformada na leitura
-
-- **Arquivo:** `06-tag-ownership.md`
-- **Regras:** `TAG_GRAMMAR`, `UNKNOWN_IGNORE_DEFAULT`, `UNKNOWN_PRESERVE`
-- **Problema:** a regra diz que `$acme.`, `$.money` e `$a..b` são malformadas, mas não diz o que um leitor faz com `{"$acme.": 1}`: falhar (`TYPEDEF_VALIDATE`) ou tratar como tag desconhecida.
-- **Interpretação:** a regra vale para definir tags: definir uma tag com namespace fora da gramática falha com o código `TAG_GRAMMAR` (categoria `registry`). Na leitura, nenhum leitor conhece uma tag malformada, então ela é tag desconhecida e é preservada (`UNKNOWN_IGNORE_DEFAULT` proíbe falhar). Vetores em `conformance/vectors/core/tags.json`.
-- **Proposta:** dizer se a leitura de um valor tipado com tag malformada falha ou segue a seção 7.
-- **Status:** resolvido pela spec em 2026-11-27 (main `dd98a99`, `06-tag-ownership.md`: `TAG_MALFORMED_READ`, uma tag malformada lida é tag desconhecida), igual à interpretação acima. Vetores marcados com `TAG_MALFORMED_READ`.
-
-## 29. Forma em JSON puro de `$class` não registrado
-
-- **Arquivo:** `05-type-definitions.md`, `07-unknown-tags.md`
-- **Regras:** `PLAIN_FORM_DEFAULT` (tabela da seção 5.3), `CLASS_REGISTERED_ONLY`, `UNKNOWN_RAW`
-- **Problema:** a tabela diz que a forma em JSON puro de `$class` é a do `value`; `CLASS_REGISTERED_ONLY` manda tratar um identificador não registrado como tag desconhecida, cuja forma em JSON puro é o valor cru (`UNKNOWN_RAW`), isto é, `{ "ctor": ..., "value": ... }`. As duas leituras dão resultados diferentes.
-- **Interpretação:** a classe registrada usa a tabela (forma em JSON puro do `value`); a não registrada é tag desconhecida e usa o valor cru, com `ctor` (leitura literal da seção 7). Vetor `unregistered identifier in the plain form uses the raw value` em `classes.json`.
-- **Proposta:** dizer qual regra vale para `$class` não registrado.
-- **Status:** resolvido pela spec em 2026-11-27 (main `dd98a99`, tabela da seção 5.3: identificador não registrado sai cru, com `ctor` e `value`), igual à interpretação acima. Código sem mudança.
-
-## 30. `props` do `$error`: chaves que são membros da forma
-
-- **Arquivo:** `04-extension-types.md`
-- **Regras:** `ERROR_FORM`, `ERROR_PROPS`
-- **Problema:** `props` tem "as outras propriedades próprias enumeráveis", mas a regra não diz o que fazer com uma propriedade própria enumerável chamada `name`, `message`, `cause`, `errors` ou `stack` (atribuições como `error.cause = x` criam propriedades enumeráveis), nem com um `props` recebido que tenha essas chaves, que sobrescreveriam os membros.
-- **Interpretação:** na escrita, essas cinco chaves nunca vão para `props` (cada uma tem seu membro; `errors` continua só para `AggregateError`); na leitura, um `props` com uma delas é malformado (`TYPEDEF_VALIDATE`, regra `ERROR_PROPS`). `props` precisa ser um objeto JSON que não seja valor tipado; funções são omitidas e `props` vazio não é escrito; `props: {}` recebido é aceito. Os membros restaurados são propriedades próprias enumeráveis (inclusive `__proto__`, nunca o protótipo).
-- **Proposta:** dizer que `props` não contém as chaves dos outros membros e se `props` vazio é permitido.
-- **Status:** resolvido pela spec em 2026-11-27 (main `dd98a99`, `04-extension-types.md`: `ERROR_PROPS_KEYS`; `props` vazio é válido), igual à interpretação acima. A falha agora cita a regra `ERROR_PROPS_KEYS` em vez de `ERROR_PROPS`.
-
-## 31. Regras da spec `cfa6508`: `-0` em JSON5 e em JSON puro, `$undefined` como `id`, objetos dos atributos com `*`
-
-- **Arquivo:** `03-built-in-types.md`, `04-extension-types.md`, `05-type-definitions.md`
-- **Regras:** `TYPE_NUMBER_ZERO_READ`, `JSON5_INPUT`, `PLAIN_FORM_READ`, `REF_COLLECTION_ID`, `REF_LINK_ATTRIBUTES`
-- **Problema:** (a) `TYPE_NUMBER_ZERO_READ` fala de "a JSON number"; não diz se vale para o número `-0` de uma entrada JSON5 (`JSON5_INPUT`), que também é número literal. (b) A regra vale "when deserializing"; a leitura em JSON puro (`PLAIN_FORM_READ`) não é desserialização do ECSON, e não fica dito se `-0` ali vira zero. (c) `REF_COLLECTION_ID` exclui `null`, booleano, array e objeto comum; `$undefined` é valor ECSON e não está na lista, então `{"collection":"c","id":{"$undefined":true}}` é válido pela leitura literal, embora `undefined` seja ausência de valor. (d) `REF_LINK_ATTRIBUTES` diz "arrays of objects with `value` and an optional `language`", sem dizer o tipo de `value` e `language` nem se outros membros são permitidos; a RFC 9264 (seção 4.2.4.2) descreve os dois como strings.
-- **Interpretação:** (a) vale para JSON5: `-0` lido como zero, inclusive em `[NaN, -0]`; zero negativo só de `$number`. (b) A leitura em JSON puro (`parsePlain`) devolve a árvore do parser do host sem mudança (no JavaScript, `-0` fica zero negativo), porque a regra cita a desserialização. (c) Leitura literal: `$undefined` é aceito como `id` e em `ids` (e `new Rel({ collection, id: undefined })` também). (d) `value` string obrigatória, `language` string opcional e nenhum outro membro; `language` não é conferida contra a RFC 5646.
-- **Proposta:** (a) dizer "a JSON or JSON5 number"; (b) dizer se a leitura em JSON puro também lê `-0` como zero; (c) incluir `$undefined` na lista de exclusões de `REF_COLLECTION_ID` ou confirmar que vale; (d) dizer "objects with a string `value` and an optional string `language`, and no other members".
-- **Status:** resolvido pela spec em 2026-11-27 (main `1836479`), com as propostas acima: `TYPE_NUMBER_ZERO_READ` vale para número JSON ou JSON5 e também na leitura da forma em JSON puro; `REF_COLLECTION_ID` exclui `$undefined`; `REF_LINK_ATTRIBUTES` pede `value` string, `language` string opcional e nenhum outro membro. (a) e (d) já eram assim. **Mudanças de comportamento**: (b) `parsePlain` passou a ler `-0` como zero (antes zero negativo); (c) `$undefined` como `id` ou em `ids` passou a ser malformado (`REF_COLLECTION_ID`), assim como `undefined` dado ao `new Rel`. Vetores: `core/json5.json` (`negative zero as a number is read as zero`), `core/plain-form.json` (`plain form read: -0 is zero` e outros três), `references.json` (`collection id $undefined is malformed`, `collection ids with $undefined is malformed`, `title* item with another member is malformed`).
-
-## 32. Spec `27bf066`: `$class` antes dos conjuntos, resultado do `toJSON` e leitura de `$class`
-
-- **Arquivo:** `05-type-definitions.md`
-- **Regras:** `SERIALIZE_ORDER`, `CLASS_OVER_ERROR`, `CLASS_EXACT`, `CLASS_FORM`, `CLASS_READ_FORM`, `TOJSON_RESULT`
-- **Problema:** (a) `CLASS_OVER_ERROR` passou a valer para "a type of the core type set or of an extension type set"; arrays são JSON (estão no modelo, `SERIALIZE_ORDER_SCOPE`), não tipo de conjunto, e a regra não diz se uma subclasse de `Array` registrada sai como `$class` ou como array. (b) `TOJSON_RESULT` tira o resultado do `toJSON` dos passos `$class` e `toJSON`; não diz que o resultado ainda passa pelos conjuntos, embora decorra de `SERIALIZE_ORDER` (passo 3). (c) `CLASS_READ_FORM` cobre `ctor` fora da gramática e membros extras; não diz qual regra vale para um `$class` que não é objeto ou não tem `value`.
-- **Interpretação:** (a) registrar uma subclasse de `Array` continua falhando com `CLASS_FORM`, como antes: o array fica na forma de array e a falha aparece no registro, não em silêncio. (b) Sim: uma subclasse registrada de `Map` devolvida por `toJSON` sai `$map`, e um `Error` registrado devolvido por `toJSON` sai `$error`; o `value` do `$class` também é resultado do `toJSON`, então uma instância de classe registrada logo no `value` sai pelas propriedades próprias, enquanto os membros dele passam pela ordem inteira. (c) `TYPEDEF_VALIDATE` com regra `CLASS_FORM`, que define a forma (objeto com `ctor` e `value`).
-- **Proposta:** (a) dizer em `CLASS_FORM` se classes cujas instâncias são arrays podem ser registradas; (b) acrescentar em `TOJSON_RESULT` "it still goes through the type sets"; (c) citar em `CLASS_READ_FORM` também o caso sem `value`.
-- **Status:** resolvido pela spec em 2026-11-30 (main `bc5feea`): (a) `CLASS_OVER_ERROR` cobre arrays e subclasses de `Array`, ao contrário da interpretação: uma subclasse registrada de `Array` sai como `$class` (**mudança de comportamento**: o registro não falha mais com `CLASS_FORM`); (c) `CLASS_READ_FORM` cobre o `$class` sem `value` (a falha cita `CLASS_READ_FORM` em vez de `CLASS_FORM`; o `$class` que não é objeto continua com `CLASS_FORM`, que define a forma). (b) não mudou o texto de `TOJSON_RESULT`; o comportamento segue de `SERIALIZE_ORDER` (passo 3), como na interpretação. Vetores novos: `core/classes.json` (`registered Array subclass is written as $class` e mais 7 com a descrição `arrayClass`, `$class without value is malformed even when the class is not registered`, `$class with an empty object is malformed`, `$class with a null value is not missing its value`). Vetores anteriores: Vetores: `core/classes.json` (`result of toJSON that is a registered Map subclass goes through the type sets`, `value of $class that is a registered class is not written as $class`), `error.json` (`result of toJSON that is a registered Error subclass is written as $error`).
-
-## 33. Spec `27bf066`: escrita de `errors` em erro que não é `AggregateError`
-
-- **Arquivo:** `04-extension-types.md`
-- **Regras:** `ERROR_FORM`, `ERROR_ERRORS_READ`
-- **Problema:** `ERROR_ERRORS_READ` manda restaurar `errors` lido com outro `name` como propriedade própria, mas `ERROR_FORM` descreve `errors` como "an array of ECSON values, for `AggregateError`" e tira `errors` de `props` em qualquer erro. Sem texto para a escrita, um erro lido com `errors` e reenviado perderia o `errors` na segunda passagem, contra o princípio de serializar o modelo sem perda.
-- **Interpretação:** o escritor escreve `errors` para `AggregateError` e para qualquer outro erro com `errors` próprio que seja array (enumerável ou não, como o que a leitura cria); um `errors` próprio que não é array continua fora da forma. **Mudança de comportamento** (antes só `AggregateError`). Vetores: `error.json` (`roundtrip keeps errors on a name other than AggregateError`, `serialize an own errors array on another error`).
-- **Proposta:** dizer em `ERROR_FORM` que `errors` é escrito para todo erro com `errors` próprio que seja array, ou, ao contrário, que só `AggregateError` o escreve (e então `ERROR_ERRORS_READ` aceita perder o membro no reenvio).
-- **Status:** resolvido pela spec em 2026-11-30 (main `bc5feea`, `04-extension-types.md`: `ERROR_FORM` escreve `errors` para `AggregateError` e para qualquer outro erro cujo `errors` próprio seja array), igual à interpretação acima; a lib já escrevia. Vetores novos em `error.json` citam `ERROR_FORM` (`serialize an own enumerable errors array on another error, not in props`, `serialize an own errors array on a custom name`, `an own errors that is not an array is not written`, `roundtrip keeps errors on a custom name`).
-
-## 34. Spec `27bf066`: caracteres invisíveis em tags e class identifiers
-
-- **Arquivo:** `06-tag-ownership.md`, `05-type-definitions.md`
-- **Regras:** `TAG_GRAMMAR`, `CLASS_IDENTIFIER`, `CLASS_READ_FORM`
-- **Problema:** `TAG_GRAMMAR` proíbe caracteres com a propriedade `White_Space` e da categoria `Cc` (na revisão de 2026-11-30, a opção escolhida tinha como motivo evitar tags com diferenças invisíveis), mas caracteres de formatação (categoria `Cf`), como U+200B (espaço de largura zero), U+200D, U+FEFF e U+202E (controle bidirecional), não são `White_Space` nem `Cc` e continuam permitidos; o mesmo vale para surrogates isolados (`Cs`), que o texto JSON aceita em escapes. `$acme.money` e `$acme.mo\u200bney` são tags diferentes que se veem iguais.
-- **Interpretação:** leitura literal: `Cf` e `Cs` são permitidos (`\p{White_Space}` e `\p{Cc}` das expressões regulares do host, com a flag `u`). Vetores: `core/tags.json` (`tag with a zero width space (U+200B, not White_Space) is allowed`, `tag with a byte order mark (U+FEFF, not White_Space) is allowed`), `core/classes.json` (`class identifier with a zero width space (U+200B, not White_Space) is allowed`).
-- **Proposta:** se o objetivo é evitar diferenças invisíveis, proibir também `Default_Ignorable_Code_Point` (que inclui os `Cf` acima) e surrogates isolados; senão, dizer na nota que só espaço e controle são proibidos.
-- **Status:** resolvido pela spec em 2026-11-30 (main `bc5feea`, `06-tag-ownership.md`: segmentos sem `White_Space`, sem caracteres das categorias `Cc` e `Cf` e sem surrogates isolados; vale para tags e, pela gramática, para class identifiers), ao contrário da leitura literal acima: **mudança de comportamento**, definir tipo ou registrar classe com U+200B, U+FEFF, U+202E, U+00AD ou surrogate isolado falha (`TAG_GRAMMAR`, `CLASS_IDENTIFIER`), e na leitura uma tag assim é tag desconhecida (`TAG_MALFORMED_READ`) e um `ctor` assim é malformado (`CLASS_READ_FORM`). A spec não adotou `Default_Ignorable_Code_Point` inteiro; caracteres que não são `Cf` (como U+115F, `Lo`) continuam permitidos. Os três vetores acima foram trocados para falha; vetores novos em `core/tags.json` (U+202E, U+200D, U+00AD, surrogates isolados, par de surrogates e marca combinante permitidos, leitura como tag desconhecida) e `core/classes.json` (U+202E, surrogate isolado, par de surrogates, `ctor` com U+200B ou surrogate isolado).
+# Problems found in the ECSON 0.2.0 spec
+
+Ambiguities, gaps and contradictions found during the reference implementation. The spec was not changed by the implementation. Each item: file, rule, problem, interpretation followed (the most conservative, marked in the code by the rule code) and proposal. Items resolved by the author in the spec have the **Status** line.
+
+## 1. Section 6 outside the conformance levels
+
+- **File:** `08-conformance.md`, `06-tag-ownership.md`
+- **Rules:** `CONFORMANCE_DECLARE`, `TAG_RESERVED`, `TAG_UNNAMESPACED_RESERVED`, `TAG_NAMESPACE`
+- **Problem:** the Structural level cites sections 1, 2, 5 and 7; Core adds 3. Section 6 is in no level.
+- **Interpretation:** section 6 is part of Core (guidance from the coordinator).
+- **Proposal:** include section 6 in the Structural level ("All rules in sections 1, 2, 5, 6 and 7").
+- **Status:** resolved by the spec on 2026-11-13 (`08-conformance.md`, 8.1: Structural cites sections 1, 2, 5, 6 and 7). The conformance declaration and the READMEs were adjusted.
+
+## 2. Values outside the model
+
+- **File:** `03-built-in-types.md`, `05-type-definitions.md`
+- **Rules:** none (gap)
+- **Problem:** the spec does not say what to do with values that are not JSON, not known types and not plain objects: functions, class instances, `Error`, `WeakMap`, `DataView`, objects with a `Symbol` key, wrapped primitives (`new String`). It also does not say whether `toJSON` applies.
+- **Interpretation:** serialization fails (implementation code `VALUE_OUT_OF_MODEL`). A plain object is one with prototype `Object.prototype` or `null`. `toJSON` is ignored.
+- **Proposal:** rule `VALUE_OUT_OF_MODEL` (MUST fail) and a host-side definition of "plain object" in section 0.3.
+- **Status:** resolved by the spec on 2026-11-13, with a different decision: sections 5.4 (`CLASS_FORM`, `CLASS_IDENTIFIER`, `CLASS_REGISTERED_ONLY`) and 5.5 (`SERIALIZE_ORDER`, `OUT_OF_MODEL_JSON`, `OUT_OF_MODEL_REPORT`, `FUNCTION_NOT_SERIALIZED`) and the `$error` set (4.3). Serialization no longer fails: it follows the order and, at the end, the behavior of `JSON.stringify`. `VALUE_OUT_OF_MODEL` remained only for the `decode` of trees that are not JSON. Open points of the new wording in items 23 to 26.
+
+## 3. Unknown tags: the inner value is raw
+
+- **File:** `07-unknown-tags.md`, `05-type-definitions.md`
+- **Rules:** `UNKNOWN_PRESERVE`, `PLAIN_FORM_CUSTOM`, `RECURSION`
+- **Problem:** `RECURSION` says to apply the escape to every plain object "inside typed values"; for an unknown tag, the reader does not know what a plain object inside it is. Unescaping `$$` inside it and re-escaping afterwards would work for objects, but not for forms that use `$$` with another meaning, and it would interpret inner tags that may not be ECSON.
+- **Interpretation:** the inner value is preserved raw and opaque: no unescaping of `$$`, no interpretation of inner tags. The plain JSON form of an unknown tag is that raw value.
+- **Proposal:** say in `UNKNOWN_PRESERVE` that the serialized value is preserved "as is, without unescaping or interpreting nested values", and in `PLAIN_FORM_CUSTOM` that the plain JSON form of an unknown tag is the raw value.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `07-unknown-tags.md`: `UNKNOWN_RAW`; `PLAIN_FORM_CUSTOM` already said unknown tags use the default form). The implementation already followed the rule; vectors marked with `UNKNOWN_RAW`.
+
+## 4. `$date`: strict RFC 3339 reading
+
+- **File:** `03-built-in-types.md`
+- **Rules:** `TYPE_DATE_READ`, `TYPE_DATE_STRING`
+- **Problem:** "accept the RFC 3339 string form" does not say whether offsets other than `Z`, fractions with more than 3 digits, lowercase letters (`t`, `z`) or a leap second (`:60`) are accepted.
+- **Interpretation:** strict RFC 3339 section 5.6: any offset, a fraction of any length truncated (not rounded) to milliseconds, lowercase `t`/`z` accepted (RFC note), a space in place of `T` rejected, second `60` rejected (`Date` cannot represent it). The resulting instant must fit in ±8.64e15 ms.
+- **Proposal:** make these choices explicit in `TYPE_DATE_READ`.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `03-built-in-types.md`: `TYPE_DATE_READ_STRICT`), with the same choice: `date-time` from RFC 3339 section 5.6, any offset, lowercase `t`/`z`, truncated fraction, no `:60` and no space. Nothing changed in the code besides the rule code in the errors.
+
+## 5. `$date`: epoch out of range or not an integer
+
+- **File:** `03-built-in-types.md`
+- **Rules:** `TYPE_DATE_READ`, `TYPE_DATE_EPOCH`
+- **Problem:** it does not say what to do with a non-integer epoch (`1.5`) or one outside the ECMAScript time range (±8.64e15).
+- **Interpretation:** fails (`TYPEDEF_VALIDATE`).
+- **Proposal:** "an integer within the ECMAScript time value range".
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `TYPE_DATE_READ_STRICT`: a non-integer epoch or one outside ±8.64e15 ms fails). Nothing changed in the code besides the rule code in the errors.
+
+## 6. Duplicate keys and `__proto__`
+
+- **File:** `01-typed-values.md`, `02-escape.md`
+- **Rules:** `TYPED_VALUE`, `ESCAPE_DESERIALIZE`
+- **Problem:** RFC 8259 allows duplicate keys with undefined behavior. Does `{"$date":0,"$date":1}` have one or two keys? And `{"$$a":1,"$a":2}` becomes an object with two `$a` keys.
+- **Interpretation:** the last duplicate key wins (like `JSON.parse`), so `{"$date":0,"$date":1}` is a typed value with `1`. Keys that collide after unescaping fail, with the code `ESCAPE_DESERIALIZE` (choice: fail rather than silently lose data). `__proto__` always becomes an own property, never the prototype.
+- **Proposal:** a rule on duplicate keys (follow I-JSON, RFC 7493: MUST NOT emit; reader may fail) and on collision after unescaping.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `02-escape.md`: `DUPLICATE_KEYS`): the last key wins, keys that collide after unescaping fail with `ESCAPE_DESERIALIZE` and `__proto__` becomes an own property, as the implementation already did.
+
+## 7. `$set` and `$map` with duplicates
+
+- **File:** `03-built-in-types.md`
+- **Rules:** `TYPE_SET`, `TYPE_MAP`
+- **Problem:** `{"$set":[1,1]}` and `{"$map":[["a",1],["a",2]]}` are not forms a writer produces; the spec does not say whether they are malformed.
+- **Interpretation:** malformed (`TYPEDEF_VALIDATE`), because accepting would lose data. Equality follows the host's (SameValueZero): distinct objects are never duplicates.
+- **Proposal:** "values MUST be distinct (SameValueZero after deserialization), otherwise the form is malformed".
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `TYPE_SET_MAP_DUPLICATES`, equality by `SameValueZero`). Nothing changed in the code besides the rule code in the errors.
+
+## 8. Allowed tag list on write
+
+- **File:** `05-type-definitions.md`
+- **Rule:** `TAG_ALLOWLIST`
+- **Problem:** the rule speaks only of reading ("handled as unknown tags").
+- **Interpretation:** on write, a value whose type is outside the list fails with `TAG_ALLOWLIST`.
+- **Proposal:** state the behavior on write.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `05-type-definitions.md`: `TAG_ALLOWLIST` says that write fails). The implementation already failed with `TAG_ALLOWLIST`.
+
+## 9. `$regexp`: repeated flags and invalid combinations
+
+- **File:** `03-built-in-types.md`
+- **Rule:** `TYPE_REGEXP`
+- **Problem:** "flags containing only the characters d, g, i, m, s, u, v and y" accepts `gg` and `uv`, which ECMAScript rejects.
+- **Interpretation:** malformed if a flag repeats or if ECMAScript rejects the combination or the `source` (`TYPEDEF_VALIDATE`).
+- **Proposal:** "each at most once, forming valid ECMAScript flags".
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `TYPE_REGEXP_VALID`). Nothing changed in the code besides the rule code in the errors.
+
+## 10. `$bytes`: size incompatible with the type
+
+- **File:** `03-built-in-types.md`
+- **Rules:** `TYPE_BYTES`, `TYPE_BYTES_TYPES`
+- **Problem:** `{"type":"Uint16Array","data":"AQID"}` has 3 bytes, which do not form 2-byte elements.
+- **Interpretation:** malformed (`TYPEDEF_VALIDATE`). Base64 with spaces, without padding or with non-zero padding bits is also malformed.
+- **Proposal:** "the number of bytes MUST be a multiple of the element size".
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `TYPE_BYTES_VALID`: Base64 with padding, without spaces and with zeroed padding bits; size a multiple of the element). Nothing changed in the code besides the rule code in the errors.
+
+## 11. Registered well-known `$symbol`
+
+- **File:** `03-built-in-types.md`
+- **Rules:** `TYPE_SYMBOL_REGISTERED`, `TYPE_SYMBOL_WELL_KNOWN`
+- **Problem:** none; a record for confirmation: well-known symbols are never in the global registry, so the rules do not collide.
+- **Status:** open: the spec did not change. The item only records that the rules do not collide; there is nothing to decide.
+
+## 12. Temporal: what counts as a valid form
+
+- **File:** `03-built-in-types.md`
+- **Rules:** `TYPE_TEMPORAL`, `TYPE_TEMPORAL_OPAQUE`, `TYPEDEF_VALIDATE`
+- **Problem:** the form is "what `toString()` produces with default options", but validation on read is not defined. `Temporal.PlainDate.from` accepts much more (for example `20240115`, dates with time, critical annotations `!`).
+- **Interpretation:** only strings with the syntax that the default `toString()` produces are valid, in both modes (native and opaque), so that readers with and without Temporal agree. In native mode, after the syntax check, `from()` must also accept.
+- **Proposal:** one ABNF grammar per type, a subset of RFC 9557.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `TYPE_TEMPORAL_SYNTAX`: exactly the syntax of the default `toString()`, with and without native Temporal), without an ABNF grammar. The implementation already did this; vectors marked with `TYPE_TEMPORAL_SYNTAX`.
+
+## 13. Depth: what counts as a level
+
+- **File:** `05-type-definitions.md`
+- **Rule:** `DEPTH_LIMIT`
+- **Problem:** "nesting depth" does not say whether it counts levels of the host value or of the JSON tree (a `Set` inside a `Set` has 2 levels in the host and 4 in the tree).
+- **Interpretation:** counts in the ECSON tree (JSON arrays and objects), the same on read and on write.
+- **Proposal:** define the unit.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `DEPTH_LIMIT`: counts arrays and objects of the JSON tree), as the implementation already counted.
+
+## 14. Plain JSON form of `undefined` at the root and in `$set`/`$map`
+
+- **File:** `05-type-definitions.md`
+- **Rule:** `PLAIN_FORM_DEFAULT`
+- **Problem:** "omitted as a member of an object; null elsewhere": inside a `$set` or a `$map` pair (which become arrays) `null` applies; this is only implicit.
+- **Interpretation:** `null` in any position that is not a member of a plain object, including the root.
+- **Proposal:** no change needed; perhaps an example.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, section 5.3 table: `null` outside an object member, including the root and in `$set` and `$map`).
+
+## 15. Canonical mode and strings with no JCS representation
+
+- **File:** `01-typed-values.md`
+- **Rule:** `CANONICAL_JCS`
+- **Problem:** RFC 8785 requires I-JSON (no lone surrogates); ECSON accepts any host string.
+- **Interpretation:** canonical mode fails with lone surrogates (implementation code `CANONICAL_JCS`); normal mode escapes like `JSON.stringify` (`\udXXX`), which is valid JSON.
+- **Proposal:** mention that canonical mode may fail for strings outside I-JSON.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `01-typed-values.md`: `CANONICAL_JCS` fails with lone surrogates). The error, which was an implementation code, is now the rule code.
+
+## 16. Temporal with a non-ISO calendar: opaque and native modes diverge
+
+- **File:** `03-built-in-types.md`
+- **Rules:** `TYPE_TEMPORAL`, `TYPE_TEMPORAL_OPAQUE`
+- **Problem:** for `PlainYearMonth` and `PlainMonthDay` with a non-ISO calendar, `toString()` writes a reference ISO day computed by the calendar (`Temporal.PlainYearMonth.from("2024-01-15[u-ca=hebrew]").toString()` is `2024-01-11[u-ca=hebrew]`). An opaque reader has no way to compute that day: it accepts `2024-01-15[u-ca=hebrew]` and rewrites it unchanged, while a native reader rewrites it as `2024-01-11[u-ca=hebrew]`. The round trip depends on the runtime.
+- **Interpretation:** both modes accept the syntax; native mode normalizes through `Temporal`. The vectors use only strings that `toString()` actually produces (checked on Deno, which has native `Temporal`).
+- **Proposal:** say that, for these types with a non-ISO calendar, the serialized form is that of `toString()` and that opaque readers preserve the received string; or restrict these two types to the ISO calendar.
+- **Status:** resolved by the spec on 2026-11-13 (`TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY`: ISO calendar only). Reading refuses any calendar annotation on these two types; `[u-ca=iso8601]` too, because the default `toString()` never writes it (item 12). Writing a native value in another calendar fails.
+
+## 17. `$rel`: absolute URI without fragment, but `href` and Link header with fragment
+
+- **File:** `04-extension-types.md`
+- **Rules:** `REF_STRING_FORMS`, `REF_OBJECT_FORMS`, `REF_ARRAY`
+- **Problem:** the URI form cites "absolute URI (RFC 3986, section 4.3)", the `absolute-URI` production, which forbids a fragment (`https://x/doc#sec` is invalid). The link object says only "an `href` URI" and the Link header uses `URI-Reference` (RFC 8288), which accepts fragments and relative references. Links to fragments are common.
+- **Interpretation:** literal and strict reading: string form and array URIs without fragment; `href` by the `URI` production (absolute, fragment allowed); Link header by the RFC 8288 grammar (`URI-Reference`).
+- **Proposal:** decide whether fragments are allowed in the string form; if so, cite the `URI` production (RFC 3986 section 3) instead of 4.3.
+- **Status:** resolved by the spec on 2026-11-13 (URI form by the `URI` production of RFC 3986 section 3, fragment allowed). String form and array URIs accept a fragment.
+
+## 18. `$rel`: types of `id`, empty array and link object attributes
+
+- **File:** `04-extension-types.md`
+- **Rules:** `REF_OBJECT_FORMS`, `REF_ARRAY`, `REF_COLLECTION_DATA`
+- **Problem:** the spec does not say the type of `id`/`ids` (string? number? `ObjectId`?), whether `[]` and `ids: []` are valid, nor the type of the link object attributes (RFC 9264 uses arrays; the spec example uses strings).
+- **Interpretation:** see `decisions.md` (`@ecson/references`).
+- **Proposal:** define `id` as "any ECSON value other than null, boolean, array or plain object"; say whether empty arrays are valid; accept attributes as a string or in the RFC 9264 form.
+- **Status:** resolved by the spec on 2026-11-27 (main `cfa6508`, `04-extension-types.md`): `REF_COLLECTION_ID` (`id` and `ids`: any ECSON value except `null`, boolean, array and plain object), `REF_EMPTY` (`[]` and `ids: []` are zero references, different from `null`; with empty `ids`, `data` is `[]`) and `REF_LINK_ATTRIBUTES` (types from RFC 9264 section 4.2). **Behavior change** in the attributes: before, any attribute accepted a string or an array of strings and objects; now `title`, `type` and `media` are strings, those ending in `*` are arrays of `value`/`language` objects and `hreflang` and the extension ones are arrays of strings (`{"x-ext":"a"}` became malformed). The errors cite the new codes. Gaps in the new wording in item 31.
+
+## 19. Decimal128: rounding and normalization
+
+- **File:** `04-extension-types.md`
+- **Rule:** `BSON_FORMS`
+- **Problem:** MongoDB Extended JSON accepts Decimal128 strings that require rounding or exponent adjustment, and the driver normalizes them on rewrite (`1e3` becomes `1E+3`). The spec says "identical to the canonical format", but does not say whether the reader normalizes or whether it accepts rounding.
+- **Interpretation:** no rounding (fails); exact adjustments allowed; rewrite to the canonical string of the "To String" algorithm (so `{"$numberDecimal":"1e3"}` comes back as `"1E+3"`).
+- **Proposal:** cite the MongoDB decimal128 spec for validation and say that the rewrite is canonical.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `04-extension-types.md`: `BSON_DECIMAL_CANONICAL`): no rounding, rewrite to the canonical string (`1e3` becomes `1E+3`). The implementation already did this; errors for invalid or inexact Decimal128 now carry the rule `BSON_DECIMAL_CANONICAL`.
+
+## 20. Numbers beyond double precision in unknown tags
+
+- **File:** `07-unknown-tags.md`, `01-typed-values.md`
+- **Rules:** `UNKNOWN_PRESERVE`
+- **Problem:** `UNKNOWN_PRESERVE` requires rewriting the same typed value, but hosts whose JSON parser converts numbers to IEEE 754 double (JavaScript's `JSON.parse`) change `{"$acme.big":12345678901234567890}` to `...567000`. The same holds for any number outside the interoperable range of RFC 8259 section 6, anywhere in the document.
+- **Interpretation:** a limitation of the host, not of the implementation; the corresponding vector requires the capability `exact-json-numbers` and is skipped in JavaScript.
+- **Proposal:** a note in `UNKNOWN_PRESERVE` saying that preservation holds within the host's numeric model and that numbers outside the interoperable range should use `$bigint`.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, note at the end of `07-unknown-tags.md`: host limit). The vector still requires `exact-json-numbers`.
+
+## 21. Lone `$` tag and `-0` as a JSON number
+
+- **File:** `01-typed-values.md`, `03-built-in-types.md`
+- **Rules:** `TYPED_VALUE`, `TYPE_NUMBER_PLAIN`
+- **Problem:** `{"$":1}` has a key that starts with a single `$`, so it is a typed value with tag `$`, which no rule forbids or defines. And a JSON number `-0` on input is not addressed: does it become negative zero (and get rewritten as `{"$number":"-0"}`) or zero?
+- **Interpretation:** `$` is an unknown tag, preserved; `-0` read as a JSON number follows the host parser (in JavaScript, negative zero, rewritten as `$number`).
+- **Proposal:** require at least one character after the `$` in the tag; say that the JSON number `-0` is read as zero.
+- **Status:** resolved by the spec on 2026-11-27: the lone `$` tag is an unknown tag (main `656e5d5`, `UNKNOWN_RAW`), as the implementation already did; the JSON number `-0` is read as zero (main `cfa6508`, `03-built-in-types.md`: `TYPE_NUMBER_ZERO_READ`; negative zero only from `{"$number":"-0"}`). **Behavior change**: before, `-0` became negative zero and was rewritten as `$number`; now `[-0]` comes back as `[0]`. JSON5 and reading in plain JSON are in item 31.
+
+## 22. Unknown tags with values that the output JSON does not carry
+
+- **File:** `07-unknown-tags.md`, `08-conformance.md`
+- **Rules:** `UNKNOWN_PRESERVE`, `JSON5_INPUT`, `OUTPUT_JSON`
+- **Problem:** with JSON5 input, an unknown tag may contain `NaN`, `Infinity` or `-0` (`{x:{"$acme.x":[Infinity]}}`). Outside unknown tags these numbers become `$number`; inside, the value is raw and the output must be JSON (`OUTPUT_JSON`), so there is no way to rewrite the same typed value.
+- **Interpretation:** `NaN` and `Infinity` inside an unknown tag make the read fail with the code `UNKNOWN_PRESERVE` (failing is better than silently altering); `-0` becomes `0`, the only JSON spelling of that value. A hand-built `UnknownTag` with a tag the codec knows is validated by the definition before being written (`TYPEDEF_VALIDATE`).
+- **Proposal:** say that, with JSON5 input, values with no JSON representation inside unknown tags make the document non-preservable.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `UNKNOWN_NOT_JSON`: fails with `UNKNOWN_PRESERVE`), as the implementation already did. The hand-built `UnknownTag` with a known tag remains validated (`TYPEDEF_VALIDATE`), an implementation choice.
+
+## 23. Functions outside object members: root and `$set` and `$map` forms
+
+- **File:** `05-type-definitions.md`
+- **Rules:** `OUT_OF_MODEL_JSON`, `FUNCTION_NOT_SERIALIZED`, `TYPE_SET`, `TYPE_MAP`
+- **Problem:** "functions ... are omitted from objects and become `null` in arrays". At the root, `JSON.stringify` produces no text (returns `undefined`), and the ECSON output must be JSON (`OUTPUT_JSON`). Inside `$set` and `$map`, the serialized form is an array, so a function becomes `null`; a `Set` with two functions becomes `{"$set":[null,null]}`, which reading refuses as a duplicate (item 7), and a `Map` with two functions as keys, likewise.
+- **Interpretation:** `null` in any position that is not an object member, including the root and the arrays of `$set` and `$map` (same choice as item 14 for `$undefined`). Write does not check for duplicates created by this substitution; reading still fails.
+- **Proposal:** say what happens at the root (`null`) and whether functions in `Set`/`Map` are omitted (which would avoid malformed forms) or become `null`.
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `OUT_OF_MODEL_JSON`: `null` outside an object member, including the root and in `$set` and `$map`). Write still does not check for duplicates created by the substitution (`{"$set":[null,null]}`), which reading refuses (`TYPE_SET_MAP_DUPLICATES`); the spec does not address this.
+
+## 24. Steps 3 and 4 of `SERIALIZE_ORDER`: scope
+
+- **File:** `05-type-definitions.md`
+- **Rules:** `SERIALIZE_ORDER`, `OUT_OF_MODEL_JSON`
+- **Problem:** the rule does not say (a) whether `toJSON` applies to plain objects and arrays, which are in the model; (b) whether the result of `toJSON` and the members of a converted object go through ECSON (a `Date` becomes `$date`) or through `JSON.stringify` (becomes a string); (c) whether wrapped primitives are unwrapped, as `JSON.stringify` does, and whether the primitive then goes on to ECSON (`new Number(NaN)` becomes `$number` or `null`); (d) whether `toJSON` receives the key; (e) whether the `toJSON` of a function counts.
+- **Interpretation:** (a) no: plain objects and arrays are in the model, and a `toJSON` member that is a function is just an omitted function; (b) they go through ECSON, because the rule speaks of serializing "as ECSON" and losing types unnecessarily goes against section 5; (c) yes, it unwraps and serializes the primitive as ECSON; (d) yes, as `JSON.stringify` does (`''` at the root); (e) no, by `FUNCTION_NOT_SERIALIZED`. The result of a `toJSON` does not have its own `toJSON` called again, as in `JSON.stringify`.
+- **Proposal:** say that steps 2 to 4 apply only to values outside the model and that the nested values and the result of `toJSON` go back to step 1.
+- **Status:** partially resolved by the spec on 2026-11-27 (main `656e5d5`, `SERIALIZE_ORDER_SCOPE` and `OUT_OF_MODEL_JSON`): (a) `toJSON` does not apply to plain objects and arrays; (b) the result of `toJSON` and the members of converted objects go through ECSON; (c) wrapped primitives are unwrapped. (d) and (e) resolved by the spec on 2026-11-27 (main `cfa6508`, `05-type-definitions.md`): `TOJSON_CALL` (the key as in `JSON.stringify`, `''` at the root and inside `$set` and `$map`; the result of `toJSON` does not have its own `toJSON` called) and `FUNCTION_NOT_SERIALIZED` (functions are not serialized even with `toJSON`). **Behavior change** only in the items of `$set` and `$map`, which received the index (`"0"`, `"1"`) and now receive `''`; the `toJSON` of `$class` now receives the key (before, none). Vectors with the descriptions `instance`, `toJSONKey` and the value `array-with-tojson`.
+
+## 25. `$class`: plain JSON form, priority over sets and invalid identifiers
+
+- **File:** `05-type-definitions.md`
+- **Rules:** `CLASS_FORM`, `CLASS_IDENTIFIER`, `CLASS_REGISTERED_ONLY`, `PLAIN_FORM_DEFAULT`, `SERIALIZE_ORDER`
+- **Problem:** (a) `$class` is not in the section 5.3 table, so the plain JSON form is `{ "ctor": ..., "value": ... }`, when a plain JSON receiver would expect the result of `toJSON` (what `JSON.stringify` would write); (b) a subclass of `Error` registered as a class becomes `$error` with the Error set loaded, because sets come before `$class`; (c) the rule does not say whether a `ctor` without namespace on read is malformed or an unknown tag, nor whether extra members are allowed; (d) it does not say whether subclasses of a registered class use its identifier; (e) it does not say whether the result of `toJSON` in `$class` has its own `toJSON` called.
+- **Interpretation:** (a) literal reading: `{ ctor, value }`; (b) literal: `$error` wins; (c) a `ctor` without namespace and extra members are malformed (`TYPEDEF_VALIDATE`); a valid and unregistered `ctor` is an unknown tag; (d) no: only the exact class, because the `fromJSON` of the registered class would lose the subclass; (e) no, as in step 3 (item 24).
+- **Proposal:** add `$class` to the section 5.3 table with "the plain JSON form of `value`"; say that `ctor` follows the `CLASS_IDENTIFIER` grammar and that other members make the form malformed.
+- **Status:** partially resolved by the spec on 2026-11-27 (main `656e5d5`): (a) the plain JSON form of `$class` is that of `value` (section 5.3 table), **behavior change** (before `{ ctor, value }`); (c) and (d) `CLASS_EXACT`: only the exact class, and a `ctor` without namespace or extra members fail, as the implementation already did. (b) and (e) resolved by the spec on 2026-11-27 (main `cfa6508`): `CLASS_OVER_ERROR` (a registered subclass of `Error` is written as `$class`, not `$error`; **behavior change**) and `TOJSON_CALL` (the result of `toJSON` does not have its own `toJSON` called, as the implementation already did). An application type that recognizes the class still comes before `$class` (the rule only removes `$error` from the front; see `decisions.md`). The plain JSON form of an unregistered `$class` is in item 29 (resolved). Revised by spec `27bf066` (2026-11-30): `CLASS_OVER_ERROR` generalized (every registered class wins over the type sets, not only `Error`), `CLASS_READ_FORM` for reading and `TOJSON_RESULT`; see item 32.
+
+## 26. `$error`: members and properties outside the form
+
+- **File:** `04-extension-types.md`
+- **Rules:** `ERROR_FORM`, `ERROR_NATIVE`
+- **Problem:** the rule does not say what to do with extra members on read, with `errors` on an error that is not an `AggregateError`, nor with own properties of the error outside the form (`code`, `status`).
+- **Interpretation:** extra members are malformed; `errors` is written only for `AggregateError` and, when read with another `name`, becomes a non-enumerable own property; other properties are lost (whoever needs them defines an application type); a `cause` that is a function is omitted, because `cause` is an object member of the form (`OUT_OF_MODEL_JSON`). See `decisions.md`, `@ecson/error`.
+- **Proposal:** say whether the form is closed, whether `errors` applies to any error and what happens with a `cause` that has no ECSON form (function).
+- **Status:** resolved by the spec on 2026-11-27 (main `656e5d5`, `ERROR_FORM` and `ERROR_PROPS`): the form is closed (other members fail) and gained `props`, with the other own enumerable properties, restored on read; **behavior change** (before they were lost). Still without spec text, with the choices above: `errors` read with another `name` and a `cause` that is a function. Details of `props` in item 30 (resolved, `ERROR_PROPS_KEYS`). `errors` read with another `name` resolved by spec `27bf066` (2026-11-30, `ERROR_ERRORS_READ`: restored as an own property, as the implementation did); the write of that `errors` was left without text, see item 33. A `cause` that is a function is still without text.
+
+## 27. Reading with a schema (ESType `CONVERT_ECSON_WITH_SCHEMA`): input form and errors
+
+- **File:** ESType spec, `spec/sections/04-conversion.md` (the ECSON spec does not mention schemas)
+- **Rules:** `CONVERT_ECSON_WITH_SCHEMA`, `CONVERT_FAIL` (ESType); `PLAIN_FORM_READ`, `TYPEDEF_VALIDATE` (ECSON)
+- **Problem:** (a) "whether the input is in the ECSON form or in the plain JSON form" can be read per field (each field with `estype` accepts both forms) or per document (ECSON text or plain JSON text). In a plain JSON document, a key with `$` outside the fields with `estype` is an ordinary key; in an ECSON document, it is a typed value or an escaped key. The same text can be read both ways. (b) It does not say whether a malformed typed value inside a field with `estype` (`{ "total": { "$bigint": "x" } }`) is `CONVERT_FAIL` (with a path) or an ECSON read error.
+- **Interpretation:** (a) both readings: each field with `estype` accepts both forms, and the document is ECSON by default, with the option `input: 'json'` for plain JSON documents (`@ecson/schema`); no automatic detection. (b) On ECSON input, the document is decoded before the schema is applied, so the error is from ECSON (`TYPEDEF_VALIDATE`, without the path in the ESType format); on JSON input, it is `CONVERT_FAIL` with a path.
+- **Proposal:** ESType should say that the form is per field and that the document is read by the rules of the input format; and that a malformed value in the ECSON form can be reported by the ECSON reader.
+- **Status:** resolved by the ESType spec on 2026-11-27 (main `24d08e5`, section 4): `CONVERT_FORM_PER_FIELD` (the form is decided per field; a document can mix both) and `CONVERT_MALFORMED_ECSON` (a malformed value in the ECSON form is the ECSON `TYPEDEF_VALIDATE` error, with the path of the value). (a) The two input modes remain (`input: 'ecson'` and `'json'`); in both the form is per field. (b) A malformed typed value in a field with `estype` is an `EcsonError` `TYPEDEF_VALIDATE` with the path of the field in both modes (before: ECSON path on ECSON input and `CONVERT_FAIL` on JSON input), with the `@estype/convert` of the frozen copy `a89cb93` and a second pass on ECSON input (`docs/decisions.md`). Outside fields with `estype`, the error of the ECSON reader remains, with its path. Vectors in `conformance/estype/core.json`. What the spec does not say (path from inside the form; other ECSON failures) is in item 15 of ESType's `docs/spec-issues.md`.
+
+## 28. `TAG_GRAMMAR`: malformed tag on read
+
+- **File:** `06-tag-ownership.md`
+- **Rules:** `TAG_GRAMMAR`, `UNKNOWN_IGNORE_DEFAULT`, `UNKNOWN_PRESERVE`
+- **Problem:** the rule says that `$acme.`, `$.money` and `$a..b` are malformed, but does not say what a reader does with `{"$acme.": 1}`: fail (`TYPEDEF_VALIDATE`) or treat as an unknown tag.
+- **Interpretation:** the rule applies to defining tags: defining a namespaced tag outside the grammar fails with the code `TAG_GRAMMAR` (category `registry`). On read, no reader knows a malformed tag, so it is an unknown tag and is preserved (`UNKNOWN_IGNORE_DEFAULT` forbids failing). Vectors in `conformance/vectors/core/tags.json`.
+- **Proposal:** say whether reading a typed value with a malformed tag fails or follows section 7.
+- **Status:** resolved by the spec on 2026-11-27 (main `dd98a99`, `06-tag-ownership.md`: `TAG_MALFORMED_READ`, a malformed tag read is an unknown tag), equal to the interpretation above. Vectors marked with `TAG_MALFORMED_READ`.
+
+## 29. Plain JSON form of an unregistered `$class`
+
+- **File:** `05-type-definitions.md`, `07-unknown-tags.md`
+- **Rules:** `PLAIN_FORM_DEFAULT` (section 5.3 table), `CLASS_REGISTERED_ONLY`, `UNKNOWN_RAW`
+- **Problem:** the table says the plain JSON form of `$class` is that of `value`; `CLASS_REGISTERED_ONLY` says to treat an unregistered identifier as an unknown tag, whose plain JSON form is the raw value (`UNKNOWN_RAW`), that is, `{ "ctor": ..., "value": ... }`. The two readings give different results.
+- **Interpretation:** the registered class uses the table (plain JSON form of `value`); the unregistered one is an unknown tag and uses the raw value, with `ctor` (literal reading of section 7). Vector `unregistered identifier in the plain form uses the raw value` in `classes.json`.
+- **Proposal:** say which rule applies to an unregistered `$class`.
+- **Status:** resolved by the spec on 2026-11-27 (main `dd98a99`, section 5.3 table: an unregistered identifier comes out raw, with `ctor` and `value`), equal to the interpretation above. Code unchanged.
+
+## 30. `props` of `$error`: keys that are members of the form
+
+- **File:** `04-extension-types.md`
+- **Rules:** `ERROR_FORM`, `ERROR_PROPS`
+- **Problem:** `props` has "the other own enumerable properties", but the rule does not say what to do with an own enumerable property named `name`, `message`, `cause`, `errors` or `stack` (assignments like `error.cause = x` create enumerable properties), nor with a received `props` that has these keys, which would overwrite the members.
+- **Interpretation:** on write, these five keys never go into `props` (each has its member; `errors` remains only for `AggregateError`); on read, a `props` with one of them is malformed (`TYPEDEF_VALIDATE`, rule `ERROR_PROPS`). `props` must be a JSON object that is not a typed value; functions are omitted and an empty `props` is not written; a received `props: {}` is accepted. The restored members are own enumerable properties (including `__proto__`, never the prototype).
+- **Proposal:** say that `props` does not contain the keys of the other members and whether an empty `props` is allowed.
+- **Status:** resolved by the spec on 2026-11-27 (main `dd98a99`, `04-extension-types.md`: `ERROR_PROPS_KEYS`; an empty `props` is valid), equal to the interpretation above. The failure now cites the rule `ERROR_PROPS_KEYS` instead of `ERROR_PROPS`.
+
+## 31. Rules of spec `cfa6508`: `-0` in JSON5 and in plain JSON, `$undefined` as `id`, objects of the `*` attributes
+
+- **File:** `03-built-in-types.md`, `04-extension-types.md`, `05-type-definitions.md`
+- **Rules:** `TYPE_NUMBER_ZERO_READ`, `JSON5_INPUT`, `PLAIN_FORM_READ`, `REF_COLLECTION_ID`, `REF_LINK_ATTRIBUTES`
+- **Problem:** (a) `TYPE_NUMBER_ZERO_READ` speaks of "a JSON number"; it does not say whether it applies to the number `-0` in a JSON5 input (`JSON5_INPUT`), which is also a literal number. (b) The rule applies "when deserializing"; reading in plain JSON (`PLAIN_FORM_READ`) is not ECSON deserialization, and it is not said whether `-0` becomes zero there. (c) `REF_COLLECTION_ID` excludes `null`, boolean, array and plain object; `$undefined` is an ECSON value and is not in the list, so `{"collection":"c","id":{"$undefined":true}}` is valid by the literal reading, although `undefined` is the absence of a value. (d) `REF_LINK_ATTRIBUTES` says "arrays of objects with `value` and an optional `language`", without saying the type of `value` and `language` nor whether other members are allowed; RFC 9264 (section 4.2.4.2) describes both as strings.
+- **Interpretation:** (a) applies to JSON5: `-0` read as zero, including in `[NaN, -0]`; negative zero only from `$number`. (b) Reading in plain JSON (`parsePlain`) returns the host parser's tree unchanged (in JavaScript, `-0` stays negative zero), because the rule cites deserialization. (c) Literal reading: `$undefined` is accepted as `id` and in `ids` (and `new Rel({ collection, id: undefined })` too). (d) `value` a required string, `language` an optional string and no other member; `language` is not checked against RFC 5646.
+- **Proposal:** (a) say "a JSON or JSON5 number"; (b) say whether reading in plain JSON also reads `-0` as zero; (c) include `$undefined` in the exclusion list of `REF_COLLECTION_ID` or confirm that it applies; (d) say "objects with a string `value` and an optional string `language`, and no other members".
+- **Status:** resolved by the spec on 2026-11-27 (main `1836479`), with the proposals above: `TYPE_NUMBER_ZERO_READ` applies to a JSON or JSON5 number and also on reading the plain JSON form; `REF_COLLECTION_ID` excludes `$undefined`; `REF_LINK_ATTRIBUTES` requires a string `value`, an optional string `language` and no other member. (a) and (d) were already like this. **Behavior changes**: (b) `parsePlain` now reads `-0` as zero (before negative zero); (c) `$undefined` as `id` or in `ids` is now malformed (`REF_COLLECTION_ID`), as is `undefined` given to `new Rel`. Vectors: `core/json5.json` (`negative zero as a number is read as zero`), `core/plain-form.json` (`plain form read: -0 is zero` and three others), `references.json` (`collection id $undefined is malformed`, `collection ids with $undefined is malformed`, `title* item with another member is malformed`).
+
+## 32. Spec `27bf066`: `$class` before the sets, result of `toJSON` and reading of `$class`
+
+- **File:** `05-type-definitions.md`
+- **Rules:** `SERIALIZE_ORDER`, `CLASS_OVER_ERROR`, `CLASS_EXACT`, `CLASS_FORM`, `CLASS_READ_FORM`, `TOJSON_RESULT`
+- **Problem:** (a) `CLASS_OVER_ERROR` now applies to "a type of the core type set or of an extension type set"; arrays are JSON (they are in the model, `SERIALIZE_ORDER_SCOPE`), not a set type, and the rule does not say whether a registered subclass of `Array` comes out as `$class` or as an array. (b) `TOJSON_RESULT` removes the result of `toJSON` from the `$class` and `toJSON` steps; it does not say that the result still goes through the sets, although it follows from `SERIALIZE_ORDER` (step 3). (c) `CLASS_READ_FORM` covers a `ctor` outside the grammar and extra members; it does not say which rule applies to a `$class` that is not an object or has no `value`.
+- **Interpretation:** (a) registering a subclass of `Array` keeps failing with `CLASS_FORM`, as before: the array stays in array form and the failure appears at registration, not silently. (b) Yes: a registered subclass of `Map` returned by `toJSON` comes out as `$map`, and a registered `Error` returned by `toJSON` comes out as `$error`; the `value` of `$class` is also a result of `toJSON`, so an instance of a registered class directly in `value` comes out through its own properties, while its members go through the whole order. (c) `TYPEDEF_VALIDATE` with rule `CLASS_FORM`, which defines the form (object with `ctor` and `value`).
+- **Proposal:** (a) say in `CLASS_FORM` whether classes whose instances are arrays can be registered; (b) add to `TOJSON_RESULT` "it still goes through the type sets"; (c) also cite in `CLASS_READ_FORM` the case without `value`.
+- **Status:** resolved by the spec on 2026-11-30 (main `bc5feea`): (a) `CLASS_OVER_ERROR` covers arrays and subclasses of `Array`, contrary to the interpretation: a registered subclass of `Array` comes out as `$class` (**behavior change**: registration no longer fails with `CLASS_FORM`); (c) `CLASS_READ_FORM` covers a `$class` without `value` (the failure cites `CLASS_READ_FORM` instead of `CLASS_FORM`; a `$class` that is not an object still gets `CLASS_FORM`, which defines the form). (b) the text of `TOJSON_RESULT` did not change; the behavior follows from `SERIALIZE_ORDER` (step 3), as in the interpretation. New vectors: `core/classes.json` (`registered Array subclass is written as $class` and 7 more with the description `arrayClass`, `$class without value is malformed even when the class is not registered`, `$class with an empty object is malformed`, `$class with a null value is not missing its value`). Previous vectors: Vectors: `core/classes.json` (`result of toJSON that is a registered Map subclass goes through the type sets`, `value of $class that is a registered class is not written as $class`), `error.json` (`result of toJSON that is a registered Error subclass is written as $error`).
+
+## 33. Spec `27bf066`: writing `errors` on an error that is not an `AggregateError`
+
+- **File:** `04-extension-types.md`
+- **Rules:** `ERROR_FORM`, `ERROR_ERRORS_READ`
+- **Problem:** `ERROR_ERRORS_READ` says to restore `errors` read with another `name` as an own property, but `ERROR_FORM` describes `errors` as "an array of ECSON values, for `AggregateError`" and removes `errors` from `props` on any error. With no text for writing, an error read with `errors` and sent again would lose `errors` on the second pass, against the principle of serializing the model without loss.
+- **Interpretation:** the writer writes `errors` for `AggregateError` and for any other error with an own `errors` that is an array (enumerable or not, like the one reading creates); an own `errors` that is not an array stays outside the form. **Behavior change** (before only `AggregateError`). Vectors: `error.json` (`roundtrip keeps errors on a name other than AggregateError`, `serialize an own errors array on another error`).
+- **Proposal:** say in `ERROR_FORM` that `errors` is written for every error with an own `errors` that is an array, or, conversely, that only `AggregateError` writes it (and then `ERROR_ERRORS_READ` accepts losing the member on resend).
+- **Status:** resolved by the spec on 2026-11-30 (main `bc5feea`, `04-extension-types.md`: `ERROR_FORM` writes `errors` for `AggregateError` and for any other error whose own `errors` is an array), equal to the interpretation above; the lib already wrote it. New vectors in `error.json` cite `ERROR_FORM` (`serialize an own enumerable errors array on another error, not in props`, `serialize an own errors array on a custom name`, `an own errors that is not an array is not written`, `roundtrip keeps errors on a custom name`).
+
+## 34. Spec `27bf066`: invisible characters in tags and class identifiers
+
+- **File:** `06-tag-ownership.md`, `05-type-definitions.md`
+- **Rules:** `TAG_GRAMMAR`, `CLASS_IDENTIFIER`, `CLASS_READ_FORM`
+- **Problem:** `TAG_GRAMMAR` forbids characters with the `White_Space` property and of category `Cc` (in the review of 2026-11-30, the option chosen had as its reason avoiding tags with invisible differences), but formatting characters (category `Cf`), such as U+200B (zero width space), U+200D, U+FEFF and U+202E (bidirectional control), are neither `White_Space` nor `Cc` and remain allowed; the same holds for lone surrogates (`Cs`), which JSON text accepts in escapes. `$acme.money` and `$acme.mo\u200bney` are different tags that look the same.
+- **Interpretation:** literal reading: `Cf` and `Cs` are allowed (`\p{White_Space}` and `\p{Cc}` of the host's regular expressions, with the `u` flag). Vectors: `core/tags.json` (`tag with a zero width space (U+200B, not White_Space) is allowed`, `tag with a byte order mark (U+FEFF, not White_Space) is allowed`), `core/classes.json` (`class identifier with a zero width space (U+200B, not White_Space) is allowed`).
+- **Proposal:** if the goal is to avoid invisible differences, also forbid `Default_Ignorable_Code_Point` (which includes the `Cf` above) and lone surrogates; otherwise, say in the note that only space and control are forbidden.
+- **Status:** resolved by the spec on 2026-11-30 (main `bc5feea`, `06-tag-ownership.md`: segments without `White_Space`, without characters of categories `Cc` and `Cf` and without lone surrogates; applies to tags and, by the grammar, to class identifiers), contrary to the literal reading above: **behavior change**, defining a type or registering a class with U+200B, U+FEFF, U+202E, U+00AD or a lone surrogate fails (`TAG_GRAMMAR`, `CLASS_IDENTIFIER`), and on read such a tag is an unknown tag (`TAG_MALFORMED_READ`) and such a `ctor` is malformed (`CLASS_READ_FORM`). The spec did not adopt the whole of `Default_Ignorable_Code_Point`; characters that are not `Cf` (such as U+115F, `Lo`) remain allowed. The three vectors above were changed to failure; new vectors in `core/tags.json` (U+202E, U+200D, U+00AD, lone surrogates, surrogate pair and combining mark allowed, reading as an unknown tag) and `core/classes.json` (U+202E, lone surrogate, surrogate pair, `ctor` with U+200B or a lone surrogate).

@@ -1,79 +1,79 @@
-# ECSON: implementação de referência (design)
+# ECSON: reference implementation (design)
 
-Design escrito em 2026-11-12 pelo coordenador (agente da sessão de revisão das specs LingoData), a partir das decisões do autor, Gustavo Gondim. Destinado ao agente que vai planejar e construir os pacotes deste repositório.
+Design written on 2026-11-12 by the coordinator (the agent of the LingoData spec review session), based on decisions by the author, Gustavo Gondim. Intended for the agent that will plan and build the packages of this repository.
 
-## 1. Intenção e porquê
+## 1. Intent and rationale
 
-ECSON (ECMAScript Object Notation) é uma serialização sobre JSON que preserva os tipos de JavaScript que JSON não expressa (datas, BigInt, números especiais, Set, Map, dados binários, Temporal e outros), com tags `$` inline, escape incondicional e conjuntos de tipos extensíveis. É a base de tipos de toda a família **LingoData** (UnQuery e CRUD API dependem dela). A spec foi revisada e está em `spec/` (versão `0.2.0`, status draft). Agora precisa de uma implementação de referência em TypeScript que prove a spec, sirva de base para a UnQuery e para a CRUD, e produza vetores de conformidade reutilizáveis por implementações em outras linguagens.
+ECSON (ECMAScript Object Notation) is a serialization on top of JSON that preserves the JavaScript types JSON cannot express (dates, BigInt, special numbers, Set, Map, binary data, Temporal and others), with inline `$` tags, unconditional escaping and extensible type sets. It is the type foundation of the whole **LingoData** family (UnQuery and CRUD API depend on it). The spec has been reviewed and is in `spec/` (version `0.2.0`, status draft). It now needs a reference implementation in TypeScript that proves the spec, serves as the base for UnQuery and CRUD, and produces conformance vectors reusable by implementations in other languages.
 
-## 2. Objetivos, não objetivos e anti-objetivos
+## 2. Goals, non-goals and anti-goals
 
-### Objetivos
+### Goals
 
-1. Pacote `@ecson/core`: serialização e desserialização ECSON do **nível Core** (spec seção 8.1): valores tipados (seção 1), escape (seção 2), todos os tipos da seção 3 (inclusive `$number`, `$undefined`, `$regexp`, `$symbol`, `$set`, `$map`, `$bytes` e os 8 tipos Temporal), definições de tipo e limites de processamento (seção 5), forma em JSON puro (seção 5.3), propriedade das tags e namespaces (seção 6), tags desconhecidas (seção 7), modo canônico pela RFC 8785, leitura de JSON5 (seção 8.2, SHOULD) e media type (seção 8.3).
-2. Pacote `@ecson/bson`: o conjunto de tipos BSON (seção 4.1), idêntico ao MongoDB Extended JSON v2 canônico.
-3. Pacote `@ecson/references`: o conjunto de tipos References (`$rel`, seção 4.2).
-4. API para registrar tipos de aplicação com namespace (ex.: `$acme.money`), seguindo o modelo abstrato de definição de tipo da seção 5.1 (tag, forma serializada, validação, forma em JSON puro).
-5. Vetores de conformidade e relatório de cobertura (restrições comuns).
+1. Package `@ecson/core`: ECSON serialization and deserialization at the **Core level** (spec section 8.1): typed values (section 1), escaping (section 2), all types in section 3 (including `$number`, `$undefined`, `$regexp`, `$symbol`, `$set`, `$map`, `$bytes` and the 8 Temporal types), type definitions and processing limits (section 5), plain JSON form (section 5.3), tag ownership and namespaces (section 6), unknown tags (section 7), canonical mode per RFC 8785, JSON5 reading (section 8.2, SHOULD) and media type (section 8.3).
+2. Package `@ecson/bson`: the BSON type set (section 4.1), identical to MongoDB Extended JSON v2 canonical.
+3. Package `@ecson/references`: the References type set (`$rel`, section 4.2).
+4. API to register application types with a namespace (e.g. `$acme.money`), following the abstract type definition model of section 5.1 (tag, serialized form, validation, plain JSON form).
+5. Conformance vectors and a coverage report (common constraints).
 
-### Não objetivos
+### Non-goals
 
-- Implementações em outras linguagens.
-- Streaming, codificação binária (não objetivos da própria spec, seção 9).
-- Publicação no npm e documentação em site (o site da família é `lingodata/site`).
+- Implementations in other languages.
+- Streaming, binary encoding (non-goals of the spec itself, section 9).
+- Publishing to npm and documentation on a site (the family site is `lingodata/site`).
 
-### Anti-objetivos
+### Anti-goals
 
-- Não reproduzir a API do código antigo (`ECSON.stringify`, `addType`, opções `mode`, `verbose`/`compact`): a spec 0.2 removeu modos e não define assinaturas; a API nova é decisão do construtor, guiada pela spec.
-- Não usar `JSON.stringify` como forma em JSON puro: a spec define a forma (seção 5.3), e o `JSON.stringify` perde `Set`, `Map`, `RegExp` e falha em `BigInt`.
+- Do not reproduce the API of the old code (`ECSON.stringify`, `addType`, `mode` options, `verbose`/`compact`): spec 0.2 removed modes and does not define signatures; the new API is the builder's decision, guided by the spec.
+- Do not use `JSON.stringify` as the plain JSON form: the spec defines the form (section 5.3), and `JSON.stringify` loses `Set`, `Map`, `RegExp` and fails on `BigInt`.
 
-## 3. Decisões já tomadas (pelo autor, nas revisões)
+## 3. Decisions already made (by the author, in the reviews)
 
-- ECSON é só envelope de transporte: o modelo de valores são os tipos; ECSON serializa sem perda e o JSON puro com perda (seção 5.2). Aplicações guardam valores nos tipos nativos.
-- Escape incondicional de toda chave com `$` em objetos comuns; tags desconhecidas preservadas na reserialização.
-- Saída sempre JSON válido (RFC 8259); ordem do host preservada; modo canônico opcional pela RFC 8785.
-- Temporal no núcleo (ES2026); BSON idêntico ao MongoDB Extended JSON v2; tags sem `.` reservadas para a spec, tags de aplicação com namespace.
-- Leitura de JSON5 é SHOULD ("se as linguagens não têm parsers confiáveis, problema delas").
-- Nomes de pacote: `@ecson/core` e `@ecson/<conjunto>` (decisão do autor em 2026-11-12).
+- ECSON is only a transport envelope: the value model is the types; ECSON serializes without loss and plain JSON with loss (section 5.2). Applications keep values in native types.
+- Unconditional escaping of every key with `$` in plain objects; unknown tags preserved on reserialization.
+- Output is always valid JSON (RFC 8259); host order preserved; optional canonical mode per RFC 8785.
+- Temporal in the core (ES2026); BSON identical to MongoDB Extended JSON v2; tags without `.` reserved for the spec, application tags with a namespace.
+- JSON5 reading is SHOULD ("if languages do not have reliable parsers, that is their problem").
+- Package names: `@ecson/core` and `@ecson/<set>` (author's decision on 2026-11-12).
 
-## 4. O que fica com o construtor
+## 4. What is left to the builder
 
-- Forma da API (funções, classes, opções), desde que cubra as regras e a forma em JSON puro.
-- Como representar Temporal em runtimes sem `Temporal` nativo (a spec permite valor opaco, `TYPE_TEMPORAL_OPAQUE`) e se usa polyfill.
-- Parser de JSON5 (dependência ou próprio) e implementação da RFC 8785.
-- Formato exato dos vetores de conformidade, desde que cada caso cite o código da regra e seja independente de linguagem (ver também o design da UnQuery, que usa o mesmo formato; mantenham compatíveis).
-- **Prioridade de entrega:** a UnQuery depende do `@ecson/core` (operandos são lidos como ECSON). Entregue cedo, num commit estável, a desserialização e a serialização do núcleo com API documentada, e avise no resumo final. Como nada é publicado, a UnQuery vai consumir o pacote localmente; documente como (por exemplo, `bun link` ou dependência `file:` para `~/repos/lingodata/ecson/packages/core`).
+- Shape of the API (functions, classes, options), as long as it covers the rules and the plain JSON form.
+- How to represent Temporal in runtimes without native `Temporal` (the spec allows an opaque value, `TYPE_TEMPORAL_OPAQUE`) and whether to use a polyfill.
+- JSON5 parser (dependency or own) and implementation of RFC 8785.
+- Exact format of the conformance vectors, as long as each case cites the rule code and is language independent (see also the UnQuery design, which uses the same format; keep them compatible).
+- **Delivery priority:** UnQuery depends on `@ecson/core` (operands are read as ECSON). Deliver early, in a stable commit, the deserialization and serialization of the core with a documented API, and say so in the final summary. Since nothing is published, UnQuery will consume the package locally; document how (for example, `bun link` or a `file:` dependency on `~/repos/lingodata/ecson/packages/core`).
 
-## Restrições comuns (ECSON e UnQuery)
+## Common constraints (ECSON and UnQuery)
 
-- **A spec é a fonte da verdade.** A pasta `spec/` deste repositório (Markdown + YAML, regras em blocos ` ```yaml rule ` com `code`, `requirement`, `text`) define o comportamento. Não altere a spec: se encontrar ambiguidade, contradição ou lacuna, registre em `docs/spec-issues.md` (arquivo, código da regra, problema, proposta) e siga com a interpretação mais conservadora, marcada no código com o código da regra.
-- **Código antigo só como inspiração.** O repositório anterior (`~/repos/scaleblocks/<repo>/packages/`) foi feito antes da revisão da spec e diverge dela; o autor o considera confuso e incompleto. Pode ler para ideias; não copie estrutura nem nomes por inércia.
-- **TypeScript independente de runtime:** só APIs padrão (sem `node:*` no código de biblioteca), funcionando em Node 24, Bun (1.3.3 ou mais recente) e Deno; Bun como ferramenta de desenvolvimento. Testes rodando pelo menos em Node e Bun. Sem dependências desnecessárias; cada dependência justificada em `docs/decisions.md`.
-- **Pacotes:** monorepo com workspaces em `packages/`, licença MIT por pacote (a spec continua Apache 2.0). Nada é publicado no npm agora: os escopos `@ecson` e `@unquery` ainda precisam ser criados pelo autor no npm. Versões `0.0.0` até a primeira publicação.
-- **Conformidade como peça central.** Pasta `conformance/` na raiz com **vetores em JSON**, independentes de linguagem, um ou mais por regra testável: cada caso tem um nome, o código da regra (`rule`), a entrada e a saída esperada ou o erro esperado. Um executor TypeScript roda os vetores contra a implementação; um relatório de cobertura lista as regras da spec (lidas de `spec/sections/*.md`) sem vetor. Regras `MAY` podem ficar sem vetor se a implementação não as suportar, mas isso aparece no relatório. Testes unitários complementam, sem substituir os vetores.
-- **Declaração de conformidade:** a implementação declara, no README e num export, o nível de conformidade que atinge, como a spec exige.
-- **Fluxo:** superpowers (`writing-plans` e depois `subagent-driven-development`, `test-driven-development`, `using-git-worktrees`). Worktrees em caminho absoluto `~/repos/lingodata/.worktrees/`. Commits terminam com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. **Não faça push**, não crie nada no GitHub nem no npm; o coordenador integra e publica.
-- **Trabalho com o coordenador:** siga do plano direto para a execução. Só pare para perguntar quando a resposta mudar o que será construído e não estiver neste documento. Ao terminar, deixe tudo num branch não integrado e entregue um resumo: o que funciona, comandos, nível de conformidade atingido, relatório de cobertura dos vetores, `docs/spec-issues.md` e pendências.
+- **The spec is the source of truth.** The `spec/` folder of this repository (Markdown + YAML, rules in ` ```yaml rule ` blocks with `code`, `requirement`, `text`) defines the behavior. Do not change the spec: if you find an ambiguity, contradiction or gap, record it in `docs/spec-issues.md` (file, rule code, problem, proposal) and proceed with the most conservative interpretation, marked in the code with the rule code.
+- **Old code only as inspiration.** The previous repository (`~/repos/scaleblocks/<repo>/packages/`) was made before the spec review and diverges from it; the author considers it confusing and incomplete. You may read it for ideas; do not copy structure or names out of inertia.
+- **Runtime-independent TypeScript:** standard APIs only (no `node:*` in library code), working on Node 24, Bun (1.3.3 or newer) and Deno; Bun as the development tool. Tests running at least on Node and Bun. No unnecessary dependencies; each dependency justified in `docs/decisions.md`.
+- **Packages:** monorepo with workspaces in `packages/`, MIT license per package (the spec remains Apache 2.0). Nothing is published to npm now: the `@ecson` and `@unquery` scopes still need to be created by the author on npm. Versions `0.0.0` until the first publication.
+- **Conformance as the central piece.** A `conformance/` folder at the root with **vectors in JSON**, language independent, one or more per testable rule: each case has a name, the rule code (`rule`), the input and the expected output or expected error. A TypeScript runner runs the vectors against the implementation; a coverage report lists the spec rules (read from `spec/sections/*.md`) without a vector. `MAY` rules can stay without a vector if the implementation does not support them, but this shows in the report. Unit tests complement the vectors, without replacing them.
+- **Conformance declaration:** the implementation declares, in the README and in an export, the conformance level it reaches, as the spec requires.
+- **Workflow:** superpowers (`writing-plans` and then `subagent-driven-development`, `test-driven-development`, `using-git-worktrees`). Worktrees at the absolute path `~/repos/lingodata/.worktrees/`. Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. **Do not push**, do not create anything on GitHub or npm; the coordinator integrates and publishes.
+- **Working with the coordinator:** go from the plan straight to execution. Stop to ask only when the answer would change what is built and is not in this document. When finished, leave everything on a non-integrated branch and deliver a summary: what works, commands, conformance level reached, vector coverage report, `docs/spec-issues.md` and pending items.
 
-## Referências
+## References
 
-- Spec: `spec/sections/` (00 a 10). Registros da revisão: `~/repos/scaleblocks/archive/_research/2026-11-04-ressurreicao-crud-spec/07-revisao-ecson.md`, `16-tipos-ecson-json-puro.md` e `20-revisao-manual-ecson.md`.
+- Spec: `spec/sections/` (00 to 10). Review records: `~/repos/scaleblocks/archive/_research/2026-11-04-ressurreicao-crud-spec/07-revisao-ecson.md`, `16-tipos-ecson-json-puro.md` and `20-revisao-manual-ecson.md`.
 - RFC 8259 (JSON), RFC 8785 (JCS), RFC 3339, RFC 9557, RFC 4648; ECMAScript Temporal; MongoDB Extended JSON v2: https://github.com/mongodb/specifications/blob/master/source/extended-json/extended-json.md ; JSON5: https://spec.json5.org/
 
-## 5. Respostas da checagem do construtor (chamadas do coordenador)
+## 5. Answers to the builder's check (from the coordinator)
 
-A checagem do construtor (superpowers) levantou as perguntas abaixo; o coordenador respondeu a partir dos princípios da família. O construtor pode questionar.
+The builder's check (superpowers) raised the questions below; the coordinator answered from the principles of the family. The builder may push back.
 
-1. **Formato dos vetores e dono.** Este design (ECSON) é o **dono do formato comum de vetores**; a UnQuery o adota. O formato fica documentado em `conformance/README.md`. Para entradas e saídas que JSON não expressa, use uma **linguagem neutra de descrição de valores do host**, em JSON e independente de ECSON (por exemplo `{ "type": "date", "value": "2026-11-12T00:00:00.000Z" }`, `{ "type": "number", "value": "NaN" }`, `{ "type": "map", "entries": [[k, v]] }`, `{ "type": "bytes", "kind": "Float16Array", "base64": "..." }`), para não usar a coisa testada como oráculo. Vetores de desserialização e de ida e volta podem comparar texto ECSON com texto ECSON.
-2. **Erros esperados** são o **código da regra** violada (por exemplo `TYPEDEF_VALIDATE`, `CIRCULAR_FAIL`), mais uma categoria curta; mensagens são livres. A API expõe esse código nos erros.
-3. **Regras MAY:** implemente todas as do núcleo: `DEPTH_LIMIT`, `TAG_ALLOWLIST`, `UNKNOWN_ERROR_MODE`, `CANONICAL_JCS` e a leitura de epoch. A escrita em epoch acontece **só** quando a data está fora dos anos 0000 a 9999 (`TYPE_DATE_EPOCH_RANGE`), nunca por opção (não há modos). `BSON_READ_CANONICAL_DATE` entra no `@ecson/bson` por um gancho que o núcleo oferece **só aos conjuntos oficiais** para acrescentar formas de leitura a tags do núcleo; aplicações não têm esse acesso.
-4. **Temporal:** sem polyfill como dependência. Use o `Temporal` nativo quando o runtime tiver; senão, valor opaco (`TYPE_TEMPORAL_OPAQUE`), **validando** o formato da string de cada tipo (RFC 9557, `TYPEDEF_VALIDATE`). Vetores de texto rodam sempre; vetores com valor do host Temporal rodam só quando houver `Temporal`, com aviso. A declaração de conformidade diz "Core" e explica o modo opaco.
-5. **Valores fora do modelo** (funções, `Symbol` como chave, instâncias de classes que não são tipos conhecidos, `Error`, `WeakMap` etc.): a serialização **falha** com erro claro. Objetos comuns são os de protótipo `Object.prototype` ou `null`. `toJSON` é ignorado. Registre em `docs/spec-issues.md`.
-6. **Tags desconhecidas:** o valor interno é preservado **cru e opaco**, sem processar (sem desescapar `$$` nem interpretar tags internas). A forma em JSON puro de uma tag desconhecida é esse valor cru. Registre a interpretação em `docs/spec-issues.md`.
-7. **API em árvore:** sim. Além de texto para valor e valor para texto, ofereça conversão entre valor do host e árvore JSON já parseada, nos dois sentidos (a UnQuery precisa ler operandos dentro de um JSON maior). A forma em JSON puro precisa de emissor de texto próprio (por exemplo, `$bigint` como número de qualquer tamanho).
-8. **BSON e References:** classes próprias e pequenas para ObjectId, Decimal128, Timestamp, Binary, MinKey, MaxKey e referências, **sem** depender do pacote `bson` do MongoDB; documente como converter para o driver. Os conjuntos oficiais registram tags sem `.` por um caminho interno, não exposto às aplicações. Valide `$rel` pelas regras da spec: URI absoluta pela sintaxe da RFC 3986 e texto de Link header pela gramática da RFC 8288.
-9. **Empacotamento:** os pacotes saem com build (JS, `.d.ts` e `exports`), inclusive na entrega antecipada do `@ecson/core`, porque o Node não remove tipos de arquivos em `node_modules`. O executor de testes é escolha do construtor, desde que rode em Node e Bun.
-10. **Leitura estrita:** `$date` em string com parser próprio e estrito de RFC 3339 (offset permitido; fração de qualquer tamanho, truncada em milissegundos; registre em `spec-issues.md`); epoch só inteiro dentro de ±8,64e15, senão erro. Nunca permita poluição de protótipo (`__proto__`); chaves duplicadas: a última vale, como no `JSON.parse` (registre). JSON5 por opção explícita, sem detecção automática; `NaN`, `Infinity` e hexadecimal do JSON5 viram os números correspondentes.
-11. **Regras sem comportamento observável** (`OUTPUT_JSON` quando coberta indiretamente, `CONFORMANCE_DECLARE`, `MEDIA_TYPE`, regras de nomenclatura de tags): lista explícita de "não testável" com justificativa em `conformance/README.md`; o relatório as mostra como não testáveis, não como falha.
+1. **Vector format and owner.** This design (ECSON) is the **owner of the common vector format**; UnQuery adopts it. The format is documented in `conformance/README.md`. For inputs and outputs that JSON cannot express, use a **neutral language for describing host values**, in JSON and independent of ECSON (for example `{ "type": "date", "value": "2026-11-12T00:00:00.000Z" }`, `{ "type": "number", "value": "NaN" }`, `{ "type": "map", "entries": [[k, v]] }`, `{ "type": "bytes", "kind": "Float16Array", "base64": "..." }`), so that the thing under test is not used as the oracle. Deserialization and round trip vectors can compare ECSON text with ECSON text.
+2. **Expected errors** are the **code of the violated rule** (for example `TYPEDEF_VALIDATE`, `CIRCULAR_FAIL`), plus a short category; messages are free. The API exposes this code in errors.
+3. **MAY rules:** implement all those of the core: `DEPTH_LIMIT`, `TAG_ALLOWLIST`, `UNKNOWN_ERROR_MODE`, `CANONICAL_JCS` and epoch reading. Writing as epoch happens **only** when the date is outside the years 0000 to 9999 (`TYPE_DATE_EPOCH_RANGE`), never by option (there are no modes). `BSON_READ_CANONICAL_DATE` goes in `@ecson/bson` through a hook the core offers **only to the official sets** to add reading forms to core tags; applications do not have this access.
+4. **Temporal:** no polyfill as a dependency. Use native `Temporal` when the runtime has it; otherwise an opaque value (`TYPE_TEMPORAL_OPAQUE`), **validating** the string format of each type (RFC 9557, `TYPEDEF_VALIDATE`). Text vectors always run; vectors with a Temporal host value run only when `Temporal` is present, with a warning. The conformance declaration says "Core" and explains the opaque mode.
+5. **Values outside the model** (functions, `Symbol` as a key, instances of classes that are not known types, `Error`, `WeakMap` etc.): serialization **fails** with a clear error. Plain objects are those with prototype `Object.prototype` or `null`. `toJSON` is ignored. Record in `docs/spec-issues.md`.
+6. **Unknown tags:** the inner value is preserved **raw and opaque**, without processing (no unescaping of `$$` and no interpreting inner tags). The plain JSON form of an unknown tag is this raw value. Record the interpretation in `docs/spec-issues.md`.
+7. **Tree API:** yes. Besides text to value and value to text, offer conversion between host value and an already parsed JSON tree, in both directions (UnQuery needs to read operands inside a larger JSON). The plain JSON form needs its own text emitter (for example, `$bigint` as a number of any size).
+8. **BSON and References:** own small classes for ObjectId, Decimal128, Timestamp, Binary, MinKey, MaxKey and references, **without** depending on MongoDB's `bson` package; document how to convert to the driver. The official sets register tags without `.` through an internal path, not exposed to applications. Validate `$rel` by the spec rules: absolute URI by RFC 3986 syntax and Link header text by the RFC 8288 grammar.
+9. **Packaging:** packages ship with a build (JS, `.d.ts` and `exports`), including in the early delivery of `@ecson/core`, because Node does not strip types from files in `node_modules`. The test runner is the builder's choice, as long as it runs on Node and Bun.
+10. **Strict reading:** `$date` in a string with its own strict RFC 3339 parser (offset allowed; fraction of any length, truncated to milliseconds; record in `spec-issues.md`); epoch only an integer within ±8.64e15, otherwise an error. Never allow prototype pollution (`__proto__`); duplicate keys: the last one wins, as in `JSON.parse` (record it). JSON5 by explicit option, no automatic detection; JSON5 `NaN`, `Infinity` and hexadecimal become the corresponding numbers.
+11. **Rules without observable behavior** (`OUTPUT_JSON` when covered indirectly, `CONFORMANCE_DECLARE`, `MEDIA_TYPE`, tag naming rules): an explicit "not testable" list with justification in `conformance/README.md`; the report shows them as not testable, not as failures.
 
-Pontos de redação: o campo `since` não existe mais nas regras (o `spec/README.md` foi corrigido); `requirement` inclui `MUST NOT`; a seção 6 (tags) não pertence a nenhum nível da seção 8.1: trate como parte do Core e registre em `spec-issues.md`; a declaração de conformidade é por conjunto (`@ecson/core` declara Core; com `@ecson/bson`, "Core + BSON").
+Drafting points: the `since` field no longer exists in the rules (`spec/README.md` was fixed); `requirement` includes `MUST NOT`; section 6 (tags) does not belong to any level of section 8.1: treat it as part of Core and record it in `spec-issues.md`; the conformance declaration is per set (`@ecson/core` declares Core; with `@ecson/bson`, "Core + BSON").
