@@ -6,7 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "bun run --filter '@ecson/core' build && bun run --filter '@ecson/bson' build && bun run --filter '@ecson/references' build && bun run --filter '@ecson/error' build && bun run --filter '@ecson/schema' build",
+    "build": "bun run --filter '@ecson/core' build && bun run --filter '@ecson/bson' build && bun run --filter '@ecson/references' build && bun run --filter '@ecson/error' build",
     "typecheck": "tsc -p tsconfig.json && bun run --filter '@ecson/*' typecheck",
     "test": "bun run test:bun && bun run test:node",
     "test:bun": "bun test --conditions=@ecson/source packages",
@@ -15,8 +15,6 @@
     "conformance": "bun --conditions=@ecson/source scripts/conformance.ts",
     "conformance:node": "node --conditions=@ecson/source scripts/conformance.ts",
     "conformance:deno": "deno run -A --conditions=@ecson/source scripts/conformance.ts",
-    "conformance:schema": "bun --conditions=@ecson/source scripts/conformance-schema.ts",
-    "conformance:schema:node": "node --conditions=@ecson/source scripts/conformance-schema.ts",
     "link-local": "sh scripts/link-local.sh",
     "verify": "bun scripts/release.ts verify --all"
   },
@@ -35,8 +33,7 @@
       "build",
       "typecheck",
       "test",
-      "conformance",
-      "conformance:schema"
+      "conformance"
     ],
     "verifyPartial": [
       "conformance"
