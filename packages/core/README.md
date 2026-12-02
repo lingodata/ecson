@@ -1,20 +1,20 @@
 # @ecson/core
 
-Reference implementation of [ECSON](../../spec/) (ECMAScript Object Notation) 0.2.0, **Core** conformance level: typed values, escape convention, every built-in type (section 3), type definitions, processing limits, plain JSON form, application classes (`$class`), values outside the model, tag ownership, unknown tags, canonical mode (RFC 8785) and JSON5 input.
+Reference implementation of [ECSON](../../spec/) (ECMAScript Object Notation) 0.2.0, **Core + References + Error** conformance level: typed values, escape convention, every built-in type (section 3), type definitions, processing limits, plain JSON form, application classes (`$class`), values outside the model, tag ownership, unknown tags, canonical mode (RFC 8785) and JSON5 input, plus the References (`$rel`, section 4.2) and Error (`$error`, section 4.3) type sets, active by default. The BSON type set is a separate package, [`@ecson/bson`](../bson/).
 
 Runtime independent TypeScript (standard APIs only), tested on Node 24, Bun and Deno. No runtime dependencies. ESM only, Node >= 24.
 
 ## Conformance
 
-`@ecson/core` declares **Core** (spec section 8.1), exported as `conformance`:
+The default codec declares **Core + References + Error** (spec section 8.1), exported as `conformance`:
 
 ```ts
 import { conformance } from '@ecson/core';
-conformance.level;    // 'Core'
+conformance.level;    // 'Core + References + Error'
 conformance.temporal; // 'native' when the runtime has Temporal, otherwise 'opaque'
 ```
 
-Core is Structural (sections 1, 2, 5, 6 and 7) plus every type of section 3. On runtimes without a native `Temporal` (Node 24, Bun), Temporal values are `OpaqueTemporal` objects: strings validated against the format of their type (`TYPE_TEMPORAL_OPAQUE`). With an official extension set the level becomes, for example, `Core + BSON` (`createCodec({ types: [bson] }).conformance.level`).
+Core is Structural (sections 1, 2, 5, 6 and 7) plus every type of section 3. On runtimes without a native `Temporal` (Node 24, Bun), Temporal values are `OpaqueTemporal` objects: strings validated against the format of their type (`TYPE_TEMPORAL_OPAQUE`). The level follows the sets of each codec: `createCodec({ types: [bson] })` declares `Core + BSON + References + Error`, and `createCodec({ typeSets: { references: false, error: false } })` declares `Core` (see [Default type sets](#default-type-sets-references-and-error)).
 
 ## Install
 
@@ -71,13 +71,14 @@ parsePlain(text);  // PLAIN_FORM_READ: plain JSON (-0 read as 0), "$" keys are p
 
 ### Codecs and options
 
-The top-level functions use a default codec with the core type set. `createCodec` builds a codec with more types and options:
+The top-level functions use a default codec with the core, References and Error type sets. `createCodec` builds a codec with more types and options:
 
 ```ts
 import { createCodec } from '@ecson/core';
 
 const codec = createCodec({
   types: [moneyType],          // application types and official sets (e.g. @ecson/bson)
+  typeSets: { error: { stack: true } }, // default sets: References and Error (see below)
   allowTags: ['$date', '$set'],// TAG_ALLOWLIST: other tags are read as unknown, writing them fails
   unknownTags: 'error',        // UNKNOWN_ERROR_MODE (default 'preserve')
   maxDepth: 100,               // DEPTH_LIMIT on the ECSON tree: finite integer, default 1000
@@ -87,6 +88,175 @@ const codec = createCodec({
 });
 codec.stringify(value); codec.parse(text); codec.encode(value); codec.decode(tree);
 codec.toPlain(value); codec.stringifyPlain(value); codec.conformance; codec.tags;
+```
+
+### Default type sets: References and Error
+
+Every codec, the default one included, knows `$rel` (References, spec section 4.2) and `$error` (Error, section 4.3): `parse`, `stringify`, `encode`, `decode`, `toPlain` and `stringifyPlain` read and write them with no setup. The specification leaves these sets optional (`TYPESET_OPTIONAL`); turning them on by default is a choice of this implementation (see `docs/decisions.md`).
+
+The option `typeSets` turns them off or configures them:
+
+```ts
+import { createCodec } from '@ecson/core';
+
+// A proxy that forwards documents unchanged: $rel and $error stay UnknownTag values, written back as they came (UNKNOWN_PRESERVE).
+const passthrough = createCodec({ typeSets: { references: false, error: false } });
+passthrough.conformance.level; // 'Core'
+
+// Stack traces in $error (ERROR_STACK_OPT_IN).
+const debug = createCodec({ typeSets: { error: { stack: true } } });
+```
+
+- `typeSets.references`: `true` (default) or `false`.
+- `typeSets.error`: `true` (default), `false`, or the options of the Error set (`{ stack: true }`).
+- A set of the same kind given in `types` replaces the default one (`types: [createErrorSet({ stack: true })]` works as `typeSets: { error: { stack: true } }`), and is registered even when `typeSets` turns the default off. Code written for the former packages (`types: [references, error]`) keeps working.
+- The tags stay reserved when a set is off: applications cannot define `$rel` or `$error` (`TAG_RESERVED`).
+
+### References (`$rel`, spec section 4.2)
+
+A reference from one value to another resource: links to anything addressable by URI (URLs, URNs, `Link` header values, link objects) and references to resources of the same data source (collection objects). The set supports every rule of section 4.2 (`REF_TAG`, `REF_STRING_FORMS`, `REF_OBJECT_FORMS`, `REF_ARRAY`, `REF_COLLECTION_DATA`); `REF_COLLECTION_SAME_SOURCE` depends on the data source of the value and is outside the serializer. Vectors: `conformance/vectors/references.json`.
+
+```ts
+import { Rel, references, parseLinkHeader, isAbsoluteUri, isUri, isUriReference } from '@ecson/core';
+```
+
+- `references`: the official type set (`TypeSet`, name `references`) with one definition, `$rel`. Active by default; pass it in `types` only to bring it back after `typeSets: { references: false }`.
+- `Rel`: the host value of `$rel`. Immutable.
+  - `new Rel(value)`: `value` is the serialized form (`null`, string, link object, collection object or array), with nested values (ids, `data`, attribute values) as host values. It is validated like deserialization and throws `EcsonError` with code `TYPEDEF_VALIDATE` (and the violated `REF_*` rule in `error.rule`) when malformed.
+  - `rel.value`: a deep frozen copy of the plain objects and arrays of the input. Member order is kept.
+  - `rel.kind`: `'empty' | 'uri' | 'linkHeader' | 'link' | 'collection' | 'array'`.
+  - `rel.withoutData()`: a copy without the `data` snapshots (`REF_COLLECTION_DATA`: writers that store references MUST ignore `data`; use this before saving).
+- `parseLinkHeader(text)`: parses a `Link` header field value (RFC 8288, section 3) into `Link[]` (`{ href, params: { name, value }[] }`). Parameter names are lowercased, quoted strings are unescaped, a parameter without `=` has `value: undefined`. Returns `undefined` when the text is not valid.
+- `isAbsoluteUri(text)`, `isUri(text)`, `isUriReference(text)`: validators for `absolute-URI` (RFC 3986, section 4.3, no fragment), `URI` (section 3, fragment allowed) and `URI-reference` (section 4.1).
+
+| Form | Value | Kind |
+|---|---|---|
+| Empty | `null` | `empty` |
+| URI | URI string (RFC 3986, section 3), URL or URN, with an optional fragment | `uri` |
+| Link header | string starting with `<`, a `Link` field value with at least one link | `linkHeader` |
+| Link object | object with `href` | `link` |
+| Collection object | object with `collection` | `collection` |
+| Array | array of URI strings, link objects and collection objects | `array` |
+
+```ts
+import { createCodec, parse, stringify, Rel } from '@ecson/core';
+import { bson } from '@ecson/bson';
+
+parse('{"$rel":"urn:isbn:9780262033848"}');          // Rel { kind: 'uri' }
+parse('{"$rel":{"href":"https://api.example.com/users/42","rel":"author","title":"Ana"}}');
+parse('{"$rel":{"collection":"tags","ids":["promo","delivery"]}}');
+parse('{"$rel":["https://example.com/a",{"collection":"products","id":"p1"}]}');
+
+// Nested values go through the codec (RECURSION): typed values and escaped keys work inside ids and data,
+// and escaped keys in link attribute names.
+const codec = createCodec({ types: [bson] });
+const rel = codec.parse('{"$rel":{"collection":"users","id":{"$oid":"507f1f77bcf86cd799439011"},"data":{"$$k":1}}}') as Rel;
+(rel.value as { data: unknown }).data; // { $k: 1 }
+codec.stringify(rel);                  // the same text
+
+stringify({ author: new Rel({ href: 'https://example.com/u/1', rel: 'author' }) });
+// {"author":{"$rel":{"href":"https://example.com/u/1","rel":"author"}}}
+
+codec.stringify(rel.withoutData());    // {"$rel":{"collection":"users","id":{"$oid":"..."}}}
+codec.stringifyPlain(rel);             // plain JSON form: the serialized form, keys unescaped
+```
+
+Plain JSON form: `$rel` has no custom plain form, so it is the serialized form in plain JSON form (a string stays a string, a collection object stays an object, and so on).
+
+Validation choices (the specification leaves some details open):
+
+- **Fragments.** The string URI form, URI strings in arrays and the `href` of a link object follow the production `URI` of RFC 3986, section 3: a fragment (`#...`) is allowed (`REF_STRING_FORMS`). Link header URI references accept fragments, as in HTTP.
+- **Relative references.** Not accepted in the URI form, in arrays or in `href`. Inside a Link header the `<URI-Reference>` may be relative (RFC 8288), but every reference is checked against the RFC 3986 grammar. IRIs (non ASCII characters) are rejected: percent-encode them.
+- **Link header grammar.** `Link = #link-value` with the list rule of RFC 9110, section 5.6.1: empty elements and optional whitespace around commas and semicolons are accepted, and trailing whitespace is tolerated. At least one link is required. Quoted strings accept `qdtext` and `quoted-pair` of RFC 9110 (characters up to U+00FF); characters above that are rejected, because header values are bytes (use `title*` in a link object for other text).
+- **Empty lists (`REF_EMPTY`).** `{ "$rel": [] }` and a collection object with `"ids": []` are zero references, not the empty reference `null`. With an empty `ids`, `data`, when present, is `[]`.
+- **Link object `rel`.** A registered relation type name (`LOALPHA *( LOALPHA / DIGIT / "." / "-" )`) or an absolute URI (fragment allowed), a single value. Anything else is malformed.
+- **Link object members (`REF_LINK_ATTRIBUTES`).** `href` and `rel` are strings (another type is malformed with rule `REF_LINK_ATTRIBUTES`; a string outside the forms above, with rule `REF_OBJECT_FORMS`). Every member other than `href` and `rel` is a target attribute with the JSON type of RFC 9264, section 4.2: `title`, `type` and `media` are strings; members whose name ends with `*` (such as `title*`) are arrays of objects with a string `value` and an optional string `language`, and no other members; `hreflang` and every other (extension) member are arrays of strings. Other types are malformed, typed values included. Member order is kept; language tags are not checked against RFC 5646.
+- **Collection ids (`REF_COLLECTION_ID`).** `id` and every element of `ids` are any ECSON value other than `null`, `$undefined`, a boolean, an array or a plain object: a string, a number, or any value that is read from a typed value (an `ObjectId` with `@ecson/bson`, an `UnknownTag` such as `{"$uuid": "..."}` without it, a date, a bigint, an application type). `null`, `$undefined`, booleans, arrays and plain objects are malformed, and so are `undefined` and functions given to `new Rel`. `ids` may be empty (`REF_EMPTY`). Exactly one of `id` and `ids` is required.
+- **Collection members.** Only `collection`, `id`, `ids` and `data` are allowed.
+- **`data` snapshots.** With `id`: a plain object or `null`. With `ids`: an array as long as `ids`, with plain objects or `null`. A typed value (for example a date) is not a snapshot. Keys that start with `$` follow the escape convention, so `{"$$k":1}` is the host member `$k`.
+- **Host values.** `new Rel(value)` applies the same rules to host values. The difference is that it receives host values, not an ECSON tree: a plain object such as `{ $date: '...' }` is only a plain object with a `$date` key, so it is valid as `data` and invalid as an id. Dates, bigints and other typed host values are valid ids.
+
+### Error (`$error`, spec section 4.3)
+
+ECMAScript error objects, serialized under the tag `$error` and read back as native errors. Vectors: `conformance/vectors/error.json` (host value description `error` and option `errorStack`, see `conformance/README.md`).
+
+```ts
+import { parse, stringify, stringifyPlain } from '@ecson/core';
+
+const text = stringify(new TypeError('amount must be a string', { cause: new Error('invalid input') }));
+// {"$error":{"name":"TypeError","message":"amount must be a string",
+//  "cause":{"$error":{"name":"Error","message":"invalid input"}}}}
+
+const back = parse(text) as TypeError;
+back instanceof TypeError; // true
+(back.cause as Error).message; // 'invalid input'
+
+stringifyPlain({ failure: new RangeError('too big') });
+// {"failure":{"name":"RangeError","message":"too big"}}
+```
+
+- `error`: the type set (`TypeSet` named `error`), without stack traces. Active by default; pass it in `types` only to bring it back after `typeSets: { error: false }`.
+- `createErrorSet(options?)`: creates the same set. With `{ stack: true }`, `stack` is serialized (see below). `createErrorSet()` behaves as `error`.
+
+Form: `{ "$error": { "name": <string>, "message": <string>, "cause"?: <ECSON value>, "errors"?: [<ECSON value>, ...], "stack"?: <string>, "props"?: { <key>: <ECSON value>, ... } } }` (`ERROR_FORM`).
+
+Writing:
+
+- Any value for which `Error.isError` is true (or `instanceof Error` on runtimes without `Error.isError`) is an error, subclasses included, except an `Error` subclass registered in the codec option `classes`, which is written as `$class` (`CLASS_OVER_ERROR`). Objects that only look like errors, such as `{ name, message }`, are not.
+- Members are written in the order `name`, `message`, `cause`, `errors`, `stack`, `props`. A `name` or `message` that is not a string is converted with `String()`.
+- `cause` is written only when it is an own property of the error, whatever its value (`undefined` becomes `{ "$undefined": true }`). It is any ECSON value: other errors, dates, objects with keys starting with `$` (escaped as usual).
+- `errors` is written for `AggregateError` instances, each item as an ECSON value, and for any other error whose own `errors` property is an array, enumerable or not (`ERROR_FORM`; the reader restores it, `ERROR_ERRORS_READ`, so the round trip keeps it).
+- `props` holds the other own enumerable string-keyed properties of the error, such as `code` or `status`, in their order, as an object serialized as ECSON (a `Date` becomes `$date`, a key `$ref` is escaped as `$$ref`). `name`, `message`, `cause`, `errors` and `stack` never go in `props`; functions are omitted, and `props` is not written when it would be empty. Symbol keys and non-enumerable properties are left out.
+- An error that is its own cause fails with `CIRCULAR_FAIL`, like any circular reference.
+
+Reading:
+
+- The form must be an object with a string `name` and a string `message`. `cause` may be any ECSON value, `errors` must be an array, `stack` a string and `props` an object (not a typed value). Any other member, or a member of the wrong type, fails with `EcsonError` code `TYPEDEF_VALIDATE` and rule `ERROR_FORM`. Members may come in any order.
+- `ERROR_NATIVE`: for `Error`, `EvalError`, `RangeError`, `ReferenceError`, `SyntaxError`, `TypeError` and `URIError` the native error is created; for `AggregateError`, a native `AggregateError` with `errors`; an `AggregateError` without `errors` fails with `TYPEDEF_VALIDATE` and rule `ERROR_ERRORS_READ`. Any other name, such as `HttpError`, creates an `Error` whose own `name` property is the received name. Names are compared exactly: `typeerror` or `toString` create an `Error`. Constructors come from `globalThis`, never from data.
+- `cause` is passed to the constructor, so it is an own property only when it was in the form. `errors` on a name other than `AggregateError` (`ERROR_ERRORS_READ`), and `stack` (`ERROR_STACK_READ`, in place of the local one), become own non-enumerable properties.
+- `ERROR_PROPS`: each member of `props` becomes an own enumerable property of the error (a key `__proto__` too, never the prototype). A `props` member named `name`, `message`, `cause`, `errors` or `stack` fails with `TYPEDEF_VALIDATE` and rule `ERROR_PROPS_KEYS`: the form has its own member for each of them. An empty `props` is valid.
+
+Plain JSON form (spec section 5.3): the serialized form without the tag, for example `{ "name": "TypeError", "message": "...", "props": { "code": "E" } }`, with nested values in their plain form.
+
+**Stack traces (`ERROR_STACK_OPT_IN`).** By default `stack` is never sent. To send it, configure the set:
+
+```ts
+const debugCodec = createCodec({ typeSets: { error: { stack: true } } });
+debugCodec.stringify(new Error('x'));
+// {"$error":{"name":"Error","message":"x","stack":"Error: x\n    at ..."}}
+```
+
+> **Security.** Stack traces expose file paths and the internal structure of the sender. Send them only to trusted receivers, for example between services of the same system or in development, never in responses to clients.
+
+`stack` is written only when it is a string. Reading always accepts `stack`, with or without the option, and sets it on the created error in place of the local stack.
+
+**What is lost.** The form keeps `name`, `message`, `cause`, `errors` (for `AggregateError`, or an own `errors` array), the other own enumerable properties (`props`) and, on request, `stack`. Everything else is dropped: non-enumerable and symbol-keyed own properties; the class of subclasses (a `class HttpError extends Error` with `name` `HttpError` comes back as an `Error` named `HttpError`, and a subclass of `TypeError` that keeps the name `TypeError` comes back as a plain `TypeError`); an own `errors` property that is not an array, on errors that are not `AggregateError`. When these matter, register the class with `toJSON` and a static `fromJSON` in the codec option `classes` (a registered `Error` subclass is written as `$class`, not `$error`, `CLASS_OVER_ERROR`), or define an application type for the class: application types are tried before the official sets, so a `defineType` that recognizes the same error class wins over `$error` and over `$class`:
+
+```ts
+import { createCodec, defineType } from '@ecson/core';
+
+class HttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const httpError = defineType<HttpError>({
+  tag: '$acme.httpError',
+  is: (value) => value instanceof HttpError,
+  serialize: (value) => ({ status: value.status, message: value.message }),
+  deserialize: (form, ctx) => {
+    const f = form as { status?: unknown; message?: unknown };
+    if (typeof f.status !== 'number' || typeof f.message !== 'string') return ctx.malformed('expected { status, message }');
+    return new HttpError(f.status, f.message);
+  },
+});
+
+const codec = createCodec({ types: [httpError] });
+codec.stringify([new HttpError(404, 'not found'), new Error('x')]);
+// [{"$acme.httpError":{"status":404,"message":"not found"}},{"$error":{"name":"Error","message":"x"}}]
 ```
 
 ### Application types and classes (spec sections 5.1, 5.4 and 6)
@@ -144,7 +314,7 @@ codec.parse(text); // Money.fromJSON({ amount: '9.90', currency: 'BRL' })
 - Only instances of the registered class itself use `$class` (`CLASS_EXACT`); an instance of a subclass goes on to the type sets (a subclass of a registered `Map` subclass is a `$map`) or else to its inherited `toJSON`, and loses its class.
 - If an error thrown by `fromJSON` is not an `EcsonError`, it becomes `TYPEDEF_VALIDATE` (rule `CLASS_REGISTERED_ONLY`, original error in `cause`).
 
-**Priority** (`SERIALIZE_ORDER`): application types (`defineType`) come first, then registered classes, then the core and official type sets. A registered class is written as `$class` even when it is also an array or a `Map`, `Date`, `Error` or other type of a type set (`CLASS_OVER_ERROR`): a registered `Array` subclass is not an array, a registered `Map` subclass is not a `$map`, and a registered `Error` subclass is not an `$error`, even with `@ecson/error` loaded. Instances of such types that are not registered keep their form (array or type set). An application type that recognizes the instance still wins over `$class`.
+**Priority** (`SERIALIZE_ORDER`): application types (`defineType`) come first, then registered classes, then the core and official type sets. A registered class is written as `$class` even when it is also an array or a `Map`, `Date`, `Error` or other type of a type set (`CLASS_OVER_ERROR`): a registered `Array` subclass is not an array, a registered `Map` subclass is not a `$map`, and a registered `Error` subclass is not an `$error`, even though the Error set is active. Instances of such types that are not registered keep their form (array or type set). An application type that recognizes the instance still wins over `$class`.
 
 ### Host values
 
@@ -171,7 +341,7 @@ Serialization tries, in order (`SERIALIZE_ORDER`): application types; the `$clas
 | Value | Written as |
 |---|---|
 | instance of a class with `toJSON` (not registered, no tag) | the result of `toJSON(key)`, serialized as ECSON, but never as `$class` and without calling its `toJSON` again (`TOJSON_RESULT`); a registered class returned by `toJSON` is written by its own enumerable properties (`TOJSON_CALL`: the key is the member name, the array index as a string, `''` at the root and inside `$set` and `$map`) |
-| other class instance, `WeakMap`, `Promise`, `DataView`, `Error` without `@ecson/error` | a plain object with its own enumerable string-keyed properties (often `{}`) |
+| other class instance, `WeakMap`, `Promise`, `DataView`, `Error` with the Error set turned off (`typeSets: { error: false }`) | a plain object with its own enumerable string-keyed properties (often `{}`) |
 | boxed primitive (`new String('x')`) | the primitive, serialized as ECSON |
 | function, class constructor | omitted as a member of an object; `null` elsewhere, including the root and the arrays of `$set` and `$map` (`FUNCTION_NOT_SERIALIZED`: the source is never written, and a function is not serialized even with a `toJSON` method, which is never called) |
 | symbol keys of an object | left out |

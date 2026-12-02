@@ -24,7 +24,7 @@ Every vector cites the rule code it tests. A runner in any language reads the ve
 - `spec`: specification id (`ecson`, `unquery`).
 - `specVersion`: version of the specification the vectors follow.
 - `title`: free text.
-- `typeSets` (optional): extension sets every case of the file needs (ECSON: `bson`, `references`, `error`). A runner without them skips the file and reports it.
+- `typeSets` (optional): extension sets every case of the file needs (ECSON: `bson`, `references`, `error`). A runner without them skips the file and reports it. The codec of the file has exactly these sets: a file without `typeSets` runs with the core type set only, so `$rel` and `$error` are unknown tags there. The reference implementation has References and Error on by default (`@ecson/core`); its runner turns off the ones the file does not declare (`createCodec({ typeSets: { references: false, error: false } })`).
 - `cases`: array of cases (section 2).
 
 ## 2. Cases
@@ -83,7 +83,7 @@ Texts (ECSON, JSON, JSON5) are JSON strings inside the vector. Host values use t
 - `allowTags` (array of tags): `TAG_ALLOWLIST`.
 - `unknownTags` (`"preserve"` or `"error"`): `UNKNOWN_ERROR_MODE`.
 - `temporal` (`"opaque"`): keep Temporal values opaque (`TYPE_TEMPORAL_OPAQUE`).
-- `errorStack` (boolean): use the error type set that serializes `stack` (`ERROR_STACK_OPT_IN`); files with `"typeSets": ["error"]`.
+- `errorStack` (boolean): use the error type set that serializes `stack` (`ERROR_STACK_OPT_IN`; in `@ecson/core`, `typeSets: { error: { stack: true } }`); files with `"typeSets": ["error"]`.
 - `classes` (array of identifiers): register the test class of each identifier (description `class`, section 4) for the `$class` form (`CLASS_FORM`).
 - `errorClasses` (array of identifiers): register the test class of each identifier that extends `Error` (description `errorClass`, `CLASS_OVER_ERROR`), next to those of `classes`.
 - `mapClasses`, `arrayClasses` and `dateClasses` (arrays of identifiers): register the test class of each identifier that extends `Map`, `Array` or `Date` (descriptions `mapClass`, `arrayClass` and `dateClass`, `CLASS_OVER_ERROR`), next to those of `classes`.

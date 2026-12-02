@@ -14,14 +14,16 @@ ESM only, Node >= 24.
 
 ## Conformance
 
-Used together with `@ecson/core`, an implementation conforms to **Core + BSON** (`CONFORMANCE_DECLARE`):
+Used together with `@ecson/core`, an implementation conforms to **Core + BSON** (`CONFORMANCE_DECLARE`). `@ecson/core` has the References and Error sets on by default, so the level of a codec with BSON is `Core + BSON + References + Error`:
 
 ```ts
 import { createCodec } from '@ecson/core';
 import { bson } from '@ecson/bson';
 
 const codec = createCodec({ types: [bson] });
-codec.conformance.level; // 'Core + BSON'
+codec.conformance.level; // 'Core + BSON + References + Error'
+
+createCodec({ types: [bson], typeSets: { references: false, error: false } }).conformance.level; // 'Core + BSON'
 ```
 
 The set is supported in whole: the six tags `$oid`, `$binary`, `$numberDecimal`, `$timestamp`, `$minKey` and `$maxKey`, plus the optional reading of the canonical MongoDB date form (`BSON_READ_CANONICAL_DATE`). Without the set, these tags are unknown tags and are preserved (spec section 7); applications cannot define them (`TAG_RESERVED`).
