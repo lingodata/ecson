@@ -10,14 +10,14 @@
     },
     "packages/bson": {
       "name": "@ecson/bson",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@ecson/core": "workspace:^",
       },
     },
     "packages/core": {
       "name": "@ecson/core",
-      "version": "0.1.1",
+      "version": "0.2.0",
     },
   },
   "packages": {
