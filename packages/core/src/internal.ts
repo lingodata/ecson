@@ -1,6 +1,6 @@
 /**
- * Reserved for the official ECSON type set packages (`@ecson/bson`,
- * `@ecson/references`, `@ecson/error`). Not part of the public API: applications must use
+ * Reserved for the official ECSON type set packages (`@ecson/bson`). Not part
+ * of the public API: applications must use
  * namespaced tags through `defineType` (spec section 6).
  *
  * @internal

@@ -1,7 +1,9 @@
 // The `$rel` type (spec section 4.2). Validation runs on host values, so that
 // deserialization (after ctx.decode) and the Rel constructor accept the same values.
-import { EcsonError, defineTypeSet, type JsonValue, type TypeDefinition, type TypeSet } from '@ecson/core';
-import { defineOfficialTypeSet, isPlainObject, setOwn } from '@ecson/core/internal';
+import { EcsonError } from '../errors.ts';
+import { isPlainObject, setOwn, type JsonValue } from '../json.ts';
+import { defineOfficialTypeSet } from '../official.ts';
+import { defineTypeSet, type TypeDefinition, type TypeSet } from '../typedef.ts';
 import { parseLinkHeader } from './link-header.ts';
 import { isUri } from './uri.ts';
 

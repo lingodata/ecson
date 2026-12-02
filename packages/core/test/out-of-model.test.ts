@@ -28,9 +28,11 @@ describe('section 5.5: values outside the model', () => {
   });
 
   test('OUT_OF_MODEL_JSON: objects without own enumerable properties become {}', () => {
-    for (const value of [new WeakMap(), new WeakSet(), Promise.resolve(1), new DataView(new ArrayBuffer(1)), new Error('x')]) {
+    for (const value of [new WeakMap(), new WeakSet(), Promise.resolve(1), new DataView(new ArrayBuffer(1))]) {
       assert.equal(stringify(value), '{}');
     }
+    // An Error is a $error by default; without the Error set it is outside the model.
+    assert.equal(createCodec({ typeSets: { error: false } }).stringify(new Error('x')), '{}');
   });
 
   test('OUT_OF_MODEL_JSON: boxed primitives are unboxed, as JSON.stringify does', () => {

@@ -1,6 +1,6 @@
 // Internal registry of official extension type sets (spec section 4). Only the
-// official packages (@ecson/bson, @ecson/references, @ecson/error) use it, through
-// `@ecson/core/internal`; applications cannot define tags without a namespace.
+// official type sets (References and Error in this package, @ecson/bson through
+// `@ecson/core/internal`) use it; applications cannot define tags without a namespace.
 import type { JsonValue } from './json.ts';
 import type { DecodeContext, TypeSet } from './typedef.ts';
 

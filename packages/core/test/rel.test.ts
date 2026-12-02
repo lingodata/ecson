@@ -1,10 +1,10 @@
 import { assert, harness } from '../../../test-support/harness.ts';
 const { describe, test } = harness(import.meta.url);
 
-import { EcsonError, UnknownTag, createCodec, defineType } from '@ecson/core';
-import { Rel, references } from '../src/index.ts';
+import { EcsonError, Rel, UnknownTag, createCodec, defineType, parse, references, stringify } from '@ecson/core';
 
-const codec = createCodec({ types: [references] });
+// The References type set is active by default.
+const codec = createCodec();
 
 /** ECSON text of `{ "$rel": <json> }`. */
 const wrap = (json: unknown): string => JSON.stringify({ $rel: json });
@@ -571,10 +571,17 @@ describe('plain JSON form', () => {
 });
 
 describe('conformance', () => {
-  test('level is Core + References', () => {
-    assert.equal(codec.conformance.level, 'Core + References');
-    assert.deepEqual(codec.conformance.typeSets, ['References']);
+  test('active by default: Core + References + Error', () => {
+    assert.equal(codec.conformance.level, 'Core + References + Error');
+    assert.deepEqual(codec.conformance.typeSets, ['References', 'Error']);
     assert.ok(codec.tags.includes('$rel'));
+    assert.equal(createCodec({ typeSets: { references: false } }).conformance.level, 'Core + Error');
+    assert.equal(createCodec({ typeSets: { references: false, error: false } }).conformance.level, 'Core');
+  });
+
+  test('the top-level functions know $rel', () => {
+    assert.equal(stringify({ r: new Rel('urn:a:b') }), '{"r":{"$rel":"urn:a:b"}}');
+    assert.ok(parse('{"$rel":"urn:a:b"}') instanceof Rel);
   });
 
   test('the type set', () => {
@@ -582,15 +589,16 @@ describe('conformance', () => {
     assert.deepEqual(references.types.map((t) => t.tag), ['$rel']);
   });
 
-  test('without the set, $rel is an unknown tag preserved', () => {
-    const core = createCodec();
+  test('typeSets.references false: $rel is an unknown tag preserved', () => {
+    const core = createCodec({ typeSets: { references: false } });
     const value = core.parse('{"$rel":"urn:a:b"}');
     assert.ok(value instanceof UnknownTag);
     assert.equal(core.stringify(value), '{"$rel":"urn:a:b"}');
   });
 
-  test('both sets together', () => {
+  test('the set given in types as well is registered once', () => {
     const both = createCodec({ types: [references, references] });
-    assert.equal(both.conformance.level, 'Core + References');
+    assert.equal(both.conformance.level, 'Core + References + Error');
+    assert.equal(createCodec({ typeSets: { references: false }, types: [references] }).conformance.level, 'Core + References + Error');
   });
 });

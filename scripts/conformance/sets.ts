@@ -53,8 +53,8 @@ export async function loadSets(): Promise<Record<string, LoadedSet | string>> {
     out.bson = `@ecson/bson not available: ${(error as Error).message}`;
   }
   try {
-    const m = (await import('@ecson/references' as string)) as Record<string, any>;
-    if (!m.references) throw new Error('@ecson/references does not export references');
+    const m = (await import('@ecson/core' as string)) as Record<string, any>;
+    if (!m.references) throw new Error('@ecson/core does not export references');
     out.references = {
       set: m.references,
       ext: {
@@ -65,24 +65,20 @@ export async function loadSets(): Promise<Record<string, LoadedSet | string>> {
       },
     };
   } catch (error) {
-    out.references = `@ecson/references not available: ${(error as Error).message}`;
+    out.references = `References set not available: ${(error as Error).message}`;
   }
   try {
-    const m = (await import('@ecson/error' as string)) as Record<string, any>;
-    if (!m.error || typeof m.createErrorSet !== 'function') throw new Error('@ecson/error does not export error and createErrorSet');
-    errorSets = { plain: m.error, stack: m.createErrorSet({ stack: true }) };
+    const m = (await import('@ecson/core' as string)) as Record<string, any>;
+    if (!m.error) throw new Error('@ecson/core does not export error');
     out.error = { set: m.error, ext: { error: errorExtension(() => allExt) } };
   } catch (error) {
-    out.error = `@ecson/error not available: ${(error as Error).message}`;
+    out.error = `Error set not available: ${(error as Error).message}`;
   }
   // Nested descriptions inside extension descriptions (the cause of an error).
   const allExt: Record<string, HostExtension> = {};
   for (const s of Object.values(out)) if (typeof s !== 'string') Object.assign(allExt, s.ext);
   return out;
 }
-
-/** The error set and its variant that serializes `stack` (vector option `errorStack`). */
-export let errorSets: { plain: TypeSet; stack: TypeSet } | undefined;
 
 const NATIVE_ERRORS = ['Error', 'EvalError', 'RangeError', 'ReferenceError', 'SyntaxError', 'TypeError', 'URIError', 'AggregateError'];
 

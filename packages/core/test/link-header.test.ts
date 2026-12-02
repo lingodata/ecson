@@ -1,7 +1,7 @@
 import { assert, harness } from '../../../test-support/harness.ts';
 const { describe, test } = harness(import.meta.url);
 
-import { parseLinkHeader } from '../src/index.ts';
+import { parseLinkHeader } from '@ecson/core';
 
 const hrefs = (text: string): string[] | undefined => parseLinkHeader(text)?.map((l) => l.href);
 

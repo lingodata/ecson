@@ -1,7 +1,7 @@
 import { assert, harness } from '../../../test-support/harness.ts';
 const { describe, test } = harness(import.meta.url);
 
-import { isAbsoluteUri, isUri, isUriReference } from '../src/index.ts';
+import { isAbsoluteUri, isUri, isUriReference } from '@ecson/core';
 
 // Valid URIs (RFC 3986 section 3), also valid as URI references.
 const validUris = [

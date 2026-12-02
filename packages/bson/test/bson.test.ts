@@ -6,7 +6,7 @@ import { Binary, Decimal128, MaxKey, MinKey, ObjectId, Timestamp, bson } from '.
 import { invalidDecimals, validDecimals } from './decimal128-corpus.ts';
 
 const codec = createCodec({ types: [bson] });
-const plainCodec = createCodec();
+const plainCodec = createCodec({ typeSets: { references: false, error: false } });
 
 function throwsCode(fn: () => unknown, code: string, rule?: string): void {
   assert.throws(fn, (error: unknown) => {
@@ -26,8 +26,9 @@ const bytesOf = (...values: number[]): Uint8Array => new Uint8Array(values);
 
 describe('conformance and registration', () => {
   test('CONFORMANCE_DECLARE: Core + BSON', () => {
-    assert.equal(codec.conformance.level, 'Core + BSON');
-    assert.deepEqual(codec.conformance.typeSets, ['BSON']);
+    assert.equal(codec.conformance.level, 'Core + BSON + References + Error');
+    assert.deepEqual(codec.conformance.typeSets, ['BSON', 'References', 'Error']);
+    assert.equal(createCodec({ types: [bson], typeSets: { references: false, error: false } }).conformance.level, 'Core + BSON');
     assert.equal(plainCodec.conformance.level, 'Core');
   });
 

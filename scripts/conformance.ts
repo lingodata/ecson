@@ -3,9 +3,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EcsonError, createCodec, type Codec, type CodecOptions, type JsonValue, type TypeSet } from '@ecson/core';
+import { EcsonError, createCodec, type Codec, type CodecOptions, type JsonValue, type TypeSet, type TypeSetOptions } from '@ecson/core';
 import { SkipCase, build, compare, fixtureArrayClass, fixtureClass, fixtureDateClass, fixtureErrorClass, fixtureMapClass, type HostExtension } from './conformance/host.ts';
-import { errorSets, jsonEqual, loadSets, safeJson } from './conformance/sets.ts';
+import { jsonEqual, loadSets, safeJson } from './conformance/sets.ts';
 import { compareJsonText, isJsonText } from './conformance/tokens.ts';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -34,6 +34,8 @@ interface VectorFile {
 const CASE_KEYS = new Set(['name', 'rule', 'op', 'input', 'expect', 'error', 'options', 'requires', 'note']);
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const VECTORS = join(ROOT, 'conformance', 'vectors');
+/** Official type sets that @ecson/core turns on by default (`CodecOptions.typeSets`). */
+const DEFAULT_SETS = ['references', 'error'];
 
 /** conformance/README.md, section 6. */
 const NOT_TESTABLE: Record<string, string> = {
@@ -59,7 +61,9 @@ const CAPABILITIES: Record<string, () => boolean> = {
   'exact-json-numbers': () => false,
 };
 
-function runCase(c: Case, sets: TypeSet[], ext: Record<string, HostExtension>): Outcome {
+// `sets`: the extension sets given in `types` (BSON). `typeSets`: the default sets (References, Error)
+// that the file does not declare are turned off, so the codec has exactly the declared sets.
+function runCase(c: Case, sets: TypeSet[], typeSets: TypeSetOptions, ext: Record<string, HostExtension>): Outcome {
   for (const cap of c.requires ?? []) {
     const has = CAPABILITIES[cap];
     if (!has) return { status: 'skip', reason: `unknown capability ${cap}` };
@@ -67,8 +71,8 @@ function runCase(c: Case, sets: TypeSet[], ext: Record<string, HostExtension>): 
   }
   const o = c.options ?? {};
   // errorStack: the error set that serializes stack (ERROR_STACK_OPT_IN).
-  const es = o.errorStack === true ? errorSets : undefined;
-  const codecOptions: CodecOptions = { types: es ? sets.map((s) => (s === es.plain ? es.stack : s)) : sets };
+  const defaults: TypeSetOptions = o.errorStack === true && typeSets.error !== false ? { ...typeSets, error: { stack: true } } : typeSets;
+  const codecOptions: CodecOptions = { types: sets, typeSets: defaults };
   if (o.maxDepth !== undefined) codecOptions.maxDepth = o.maxDepth as number;
   if (o.allowTags !== undefined) codecOptions.allowTags = o.allowTags as string[];
   if (o.unknownTags !== undefined) codecOptions.unknownTags = o.unknownTags as 'preserve' | 'error';
@@ -87,7 +91,7 @@ function runCase(c: Case, sets: TypeSet[], ext: Record<string, HostExtension>): 
   let result: unknown;
   try {
     const codec: Codec = c.op === 'defineType' || c.op === 'defineClass' ? createCodec() : createCodec(codecOptions);
-    result = execute(c, codec, sets, ext, json5, canonical);
+    result = execute(c, codec, sets, typeSets, ext, json5, canonical);
   } catch (error) {
     if (error instanceof SkipCase) return { status: 'skip', reason: error.message };
     if (!c.error) return { status: 'fail', reason: `unexpected error: ${(error as Error).message}` };
@@ -122,7 +126,7 @@ function runCase(c: Case, sets: TypeSet[], ext: Record<string, HostExtension>): 
   return diff === undefined ? { status: 'pass' } : { status: 'fail', reason: diff };
 }
 
-function execute(c: Case, codec: Codec, sets: TypeSet[], ext: Record<string, HostExtension>, json5: boolean, canonical: boolean): unknown {
+function execute(c: Case, codec: Codec, sets: TypeSet[], typeSets: TypeSetOptions, ext: Record<string, HostExtension>, json5: boolean, canonical: boolean): unknown {
   switch (c.op) {
     case 'serialize':
     case 'serializeReport':
@@ -143,12 +147,13 @@ function execute(c: Case, codec: Codec, sets: TypeSet[], ext: Record<string, Hos
       const tag = (c.input as Obj).tag as string;
       createCodec({
         types: [...sets, { tag, is: () => false, serialize: () => null, deserialize: () => null }],
+        typeSets,
       });
       return true;
     }
     case 'defineClass': {
       const ctor = (c.input as Obj).ctor as string;
-      createCodec({ types: sets, classes: { [ctor]: fixtureClass(ctor) } });
+      createCodec({ types: sets, typeSets, classes: { [ctor]: fixtureClass(ctor) } });
       return true;
     }
     default:
@@ -219,18 +224,21 @@ async function main(): Promise<void> {
     const sets: TypeSet[] = [];
     const ext: Record<string, HostExtension> = {};
     let fileSkip: string | undefined;
-    for (const name of file.typeSets ?? []) {
+    const declared = file.typeSets ?? [];
+    const typeSets: TypeSetOptions = { references: declared.includes('references'), error: declared.includes('error') };
+    for (const name of declared) {
       const s = loaded[name];
       if (s === undefined || typeof s === 'string') {
         fileSkip = s ?? `unknown type set ${name}`;
-        // A type set package of this workspace that fails to load is a failure, not a skip.
-        if (existsSync(join(ROOT, 'packages', name, 'package.json'))) {
+        // A type set of this workspace that fails to load is a failure, not a skip.
+        if (DEFAULT_SETS.includes(name) || existsSync(join(ROOT, 'packages', name, 'package.json'))) {
           failures.push(`${rel}: type set ${name} is in this workspace but could not be loaded (${fileSkip})`);
           fail++;
         }
       }
       else {
-        sets.push(s.set);
+        // References and Error are in every codec of @ecson/core: they come from the defaults, not from `types`.
+        if (!DEFAULT_SETS.includes(name)) sets.push(s.set);
         Object.assign(ext, s.ext);
       }
     }
@@ -255,7 +263,7 @@ async function main(): Promise<void> {
         ff++;
         continue;
       }
-      const outcome: Outcome = fileSkip ? { status: 'skip', reason: fileSkip } : runCase(c, sets, ext);
+      const outcome: Outcome = fileSkip ? { status: 'skip', reason: fileSkip } : runCase(c, sets, typeSets, ext);
       // Coverage counts only cases that ran.
       if (outcome.status !== 'skip') for (const r of ruleList) counts.set(r, (counts.get(r) ?? 0) + 1);
       if (outcome.status === 'pass') {

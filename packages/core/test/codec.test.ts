@@ -534,7 +534,8 @@ describe('section 5.1 and 6: application types and tag ownership', () => {
     assert.deepEqual(codec.parse(text), { price: new Money('9.90', 'BRL') });
     throwsCode(() => codec.parse('{"$acme.money":1}'), 'TYPEDEF_VALIDATE');
     assert.equal(codec.stringifyPlain(new Money('1', 'USD')), '{"amount":"1","currency":"USD"}');
-    assert.equal(codec.conformance.level, 'Core');
+    // Application types do not change the declared level.
+    assert.equal(codec.conformance.level, 'Core + References + Error');
   });
 
   test('nested values inside application types use ctx.encode/decode', () => {
@@ -663,7 +664,10 @@ describe('section 7: unknown tags', () => {
 
 describe('section 8: conformance, JSON5, media type', () => {
   test('CONFORMANCE_DECLARE', () => {
-    assert.equal(conformance.level, 'Core');
+    // The default codec has the References and Error type sets.
+    assert.equal(conformance.level, 'Core + References + Error');
+    assert.deepEqual(conformance.typeSets, ['References', 'Error']);
+    assert.equal(createCodec({ typeSets: { references: false, error: false } }).conformance.level, 'Core');
     assert.equal(conformance.spec, '0.2.0');
     assert.equal(conformance.temporal, hasTemporal ? 'native' : 'opaque');
     // Section 5: the mechanisms that stand for toJSON, fromJSON and JSON.stringify.

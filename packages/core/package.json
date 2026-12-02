@@ -1,7 +1,7 @@
 {
   "name": "@ecson/core",
   "version": "0.1.1",
-  "description": "ECSON (ECMAScript Object Notation) reference implementation: core type set",
+  "description": "ECSON (ECMAScript Object Notation) reference implementation: core type set, with the References and Error type sets active by default",
   "keywords": [
     "ecson",
     "json",
@@ -10,6 +10,9 @@
     "bigint",
     "temporal",
     "codec",
+    "references",
+    "rel",
+    "error",
     "lingodata"
   ],
   "homepage": "https://lingodata.3gr.am/ecson/",

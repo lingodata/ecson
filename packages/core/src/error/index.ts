@@ -1,12 +1,9 @@
-/**
- * @ecson/error: ECSON error type set (spec section 4.3). Serializes ECMAScript
- * error objects under the tag `$error` and creates native errors when
- * deserializing. Standard ECMAScript only.
- *
- * @packageDocumentation
- */
-import { defineTypeSet, type DecodeContext, type EncodeContext, type JsonValue, type TypeDefinition, type TypeSet } from '@ecson/core';
-import { defineOfficialTypeSet, isPlainObject, setOwn } from '@ecson/core/internal';
+// The Error type set (spec section 4.3): serializes ECMAScript error objects
+// under the tag `$error` and creates native errors when deserializing. Active by
+// default in every codec; `createCodec({ typeSets: { error: false } })` leaves it out.
+import { isPlainObject, setOwn, type JsonValue } from '../json.ts';
+import { defineOfficialTypeSet } from '../official.ts';
+import { defineTypeSet, type DecodeContext, type EncodeContext, type TypeDefinition, type TypeSet } from '../typedef.ts';
 
 /** Options of {@link createErrorSet}. */
 export interface ErrorSetOptions {

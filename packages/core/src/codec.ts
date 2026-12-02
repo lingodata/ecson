@@ -4,10 +4,12 @@ import { canonicalize } from './jcs.ts';
 import { isPlainObject, setOwn, type JsonObject, type JsonValue, type PlainJsonValue } from './json.ts';
 import { parseJson5 } from './json5.ts';
 import { stringifyPlainJson } from './plain-json.ts';
-import { CLASS_TAG, RESERVED_TAGS, officialInfo, type ReadHook } from './official.ts';
+import { CLASS_TAG, OFFICIAL_TAGS, RESERVED_TAGS, officialInfo, type ReadHook } from './official.ts';
 import { OMIT, type Omit as OmitMarker, type DecodeContext, type EncodeContext, type PlainContext, type TypeDefinition, type TypeSet } from './typedef.ts';
 import { UnknownTag } from './values.ts';
 import { conformanceOf, type Conformance } from './conformance.ts';
+import { createErrorSet, error, type ErrorSetOptions } from './error/index.ts';
+import { references } from './references/index.ts';
 
 /** Options of a codec (see {@link createCodec}). */
 export interface CodecOptions {
@@ -17,6 +19,16 @@ export interface CodecOptions {
    * namespaced tags (spec section 6).
    */
   types?: readonly (TypeDefinition | TypeSet)[];
+  /**
+   * The References (`$rel`, spec section 4.2) and Error (`$error`, section 4.3)
+   * type sets, active by default. The specification leaves them optional
+   * (`TYPESET_OPTIONAL`); this implementation turns them on. `false` leaves a set
+   * out, so its tag is read and written back as an unknown tag (`UNKNOWN_PRESERVE`),
+   * for example in a proxy that must forward `$rel` or `$error` unchanged.
+   * `error: { stack: true }` also writes `stack` (`ERROR_STACK_OPT_IN`). A set of
+   * the same kind given in `types` replaces the default one.
+   */
+  typeSets?: TypeSetOptions;
   /**
    * `TAG_ALLOWLIST`: when set, only these tags are processed. When
    * deserializing, typed values with other tags are handled as unknown tags;
@@ -47,6 +59,14 @@ export interface CodecOptions {
    * model that serialization handles like `JSON.stringify` (spec section 5.5).
    */
   onOutOfModel?: (entry: OutOfModelEntry) => void;
+}
+
+/** Default type sets of a codec (see {@link CodecOptions.typeSets}). */
+export interface TypeSetOptions {
+  /** The References type set (`$rel`). Default `true`. */
+  references?: boolean;
+  /** The Error type set (`$error`); an object configures it. Default `true`. */
+  error?: boolean | ErrorSetOptions;
 }
 
 /** A class registered for the `$class` form (spec section 5.4). */
@@ -123,7 +143,12 @@ export function createCodec(options: CodecOptions = {}): Codec {
   const byTag = new Map<string, TypeDefinition>();
 
   for (const def of coreTypes) byTag.set(def.tag, def);
-  for (const entry of options.types ?? []) {
+  // The default sets come after `types`, so that a set of the same kind given there wins.
+  const defaults: TypeSet[] = [];
+  if (options.typeSets?.references !== false) defaults.push(references);
+  const errorOption = options.typeSets?.error ?? true;
+  if (errorOption !== false) defaults.push(errorOption === true ? error : createErrorSet(errorOption));
+  for (const entry of [...(options.types ?? []), ...defaults]) {
     const isSet = 'types' in entry && Array.isArray((entry as TypeSet).types);
     const official = isSet ? officialInfo(entry as TypeSet) : undefined;
     const defs = isSet ? (entry as TypeSet).types : [entry as TypeDefinition];
@@ -495,7 +520,7 @@ export function createCodec(options: CodecOptions = {}): Codec {
     decode,
     toPlain,
     stringifyPlain: (value, opts = {}) => stringifyPlainJson(toPlain(value), opts.space),
-    conformance: conformanceOf(officialSets, temporal),
+    conformance: conformanceOf(Object.keys(OFFICIAL_TAGS).filter((label) => officialSets.includes(label)), temporal),
     tags,
   };
 }

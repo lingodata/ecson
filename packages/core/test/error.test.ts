@@ -1,10 +1,10 @@
 import { assert, harness } from '../../../test-support/harness.ts';
 const { describe, test } = harness(import.meta.url);
-import { EcsonError, UnknownTag, createCodec, defineType } from '@ecson/core';
-import { createErrorSet, error } from '../src/index.ts';
+import { EcsonError, UnknownTag, createCodec, createErrorSet, defineType, error, parse, stringify } from '@ecson/core';
 
-const codec = createCodec({ types: [error] });
-const stackCodec = createCodec({ types: [createErrorSet({ stack: true })] });
+// The Error type set is active by default.
+const codec = createCodec();
+const stackCodec = createCodec({ typeSets: { error: { stack: true } } });
 
 function throwsCode(fn: () => unknown, code: string, rule?: string): void {
   assert.throws(fn, (e: unknown) => {
@@ -20,16 +20,23 @@ const malformed = (text: string): void => throwsCode(() => codec.parse(text), 'T
 const NATIVE = ['Error', 'EvalError', 'RangeError', 'ReferenceError', 'SyntaxError', 'TypeError', 'URIError'] as const;
 
 describe('conformance', () => {
-  test('Core + Error', () => {
-    assert.equal(codec.conformance.level, 'Core + Error');
-    assert.deepEqual(codec.conformance.typeSets, ['Error']);
-    assert.equal(stackCodec.conformance.level, 'Core + Error');
+  test('active by default: Core + References + Error', () => {
+    assert.equal(codec.conformance.level, 'Core + References + Error');
+    assert.deepEqual(codec.conformance.typeSets, ['References', 'Error']);
+    assert.equal(stackCodec.conformance.level, 'Core + References + Error');
     assert.ok(codec.tags.includes('$error'));
     assert.equal(error.name, 'error');
+    assert.equal(createCodec({ typeSets: { error: false } }).conformance.level, 'Core + References');
+    assert.equal(createCodec({ typeSets: { error: false }, types: [error] }).conformance.level, 'Core + References + Error');
   });
 
-  test('without the set, $error is an unknown tag and is preserved', () => {
-    const plain = createCodec();
+  test('the top-level functions know $error', () => {
+    assert.equal(stringify(new TypeError('x')), '{"$error":{"name":"TypeError","message":"x"}}');
+    assert.ok(parse('{"$error":{"name":"RangeError","message":"y"}}') instanceof RangeError);
+  });
+
+  test('typeSets.error false: $error is an unknown tag and is preserved', () => {
+    const plain = createCodec({ typeSets: { error: false } });
     const text = '{"$error":{"name":"Error","message":"x"}}';
     const value = plain.parse(text);
     assert.ok(value instanceof UnknownTag);
@@ -153,6 +160,14 @@ describe('ERROR_STACK_OPT_IN', () => {
     const value = new Error('x');
     Object.defineProperty(value, 'stack', { value: undefined, configurable: true, writable: true });
     assert.equal(stackCodec.stringify(value), '{"$error":{"name":"Error","message":"x"}}');
+  });
+
+  test('a set from createErrorSet given in types replaces the default one', () => {
+    const value = new Error('x');
+    Object.defineProperty(value, 'stack', { value: 'Error: x', configurable: true, writable: true });
+    const viaTypes = createCodec({ types: [createErrorSet({ stack: true })] });
+    assert.equal(viaTypes.stringify(value), '{"$error":{"name":"Error","message":"x","stack":"Error: x"}}');
+    assert.equal(createCodec({ typeSets: { error: true } }).stringify(value), '{"$error":{"name":"Error","message":"x"}}');
   });
 
   test('createErrorSet() and createErrorSet({ stack: false }) behave as error', () => {

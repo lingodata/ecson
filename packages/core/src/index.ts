@@ -1,6 +1,7 @@
 /**
  * @ecson/core: reference implementation of ECSON (ECMAScript Object Notation)
- * 0.2.0, core type set. See the package README for the API guide.
+ * 0.2.0: the core type set, plus the References (`$rel`) and Error (`$error`)
+ * type sets, active by default. See the package README for the API guide.
  *
  * @packageDocumentation
  */
@@ -18,6 +19,7 @@ export type {
   PlainStringifyOptions,
   SerializableClass,
   StringifyOptions,
+  TypeSetOptions,
 } from './codec.ts';
 export { SPEC_VERSION } from './conformance.ts';
 export type { Conformance } from './conformance.ts';
@@ -29,21 +31,25 @@ export { OMIT, defineType, defineTypeSet } from './typedef.ts';
 export type { DecodeContext, EncodeContext, PlainContext, TypeDefinition, TypeSet } from './typedef.ts';
 export { OpaqueTemporal, UnknownTag } from './values.ts';
 export { CORE_TAGS } from './official.ts';
+export { createErrorSet, error } from './error/index.ts';
+export type { ErrorSetOptions } from './error/index.ts';
+export { Rel, isAbsoluteUri, isUri, isUriReference, parseLinkHeader, references } from './references/index.ts';
+export type { Link, RelKind } from './references/index.ts';
 
 /** `MEDIA_TYPE`: media type for ECSON content (spec section 8.3). */
 export const MEDIA_TYPE = 'application/vnd.ecson+json';
 
 const defaultCodec: Codec = createCodec();
 
-/** Host value to ECSON text, with the core type set. */
+/** Host value to ECSON text, with the default codec (core, References and Error type sets). */
 export const stringify = (value: unknown, options?: StringifyOptions): string => defaultCodec.stringify(value, options);
-/** ECSON text (JSON, or JSON5 with `{ json5: true }`) to host value, with the core type set. */
+/** ECSON text (JSON, or JSON5 with `{ json5: true }`) to host value, with the default codec (core, References and Error type sets). */
 export const parse = (text: string, options?: ParseOptions): unknown => defaultCodec.parse(text, options);
-/** Host value to ECSON tree (JSON value), with the core type set. */
+/** Host value to ECSON tree (JSON value), with the default codec (core, References and Error type sets). */
 export const encode = (value: unknown): JsonValue => defaultCodec.encode(value);
-/** ECSON tree (JSON value, e.g. a subtree of a larger parsed JSON) to host value, with the core type set. */
+/** ECSON tree (JSON value, e.g. a subtree of a larger parsed JSON) to host value, with the default codec (core, References and Error type sets). */
 export const decode = (tree: JsonValue): unknown => defaultCodec.decode(tree);
-/** Host value to plain JSON form (spec section 5.3), with the core type set. */
+/** Host value to plain JSON form (spec section 5.3), with the default codec (core, References and Error type sets). */
 export const toPlain = (value: unknown): PlainJsonValue => defaultCodec.toPlain(value);
 /** Host value to plain JSON text (spec section 5.3); `bigint` becomes a JSON number of any size. */
 export const stringifyPlain = (value: unknown, options?: PlainStringifyOptions): string =>
@@ -83,5 +89,5 @@ export function isTypedValue(node: unknown): node is Record<string, JsonValue> {
   return keys.length === 1 && (keys[0] as string).startsWith('$') && !(keys[0] as string).startsWith('$$');
 }
 
-/** Conformance declared by `@ecson/core` alone (`CONFORMANCE_DECLARE`). */
+/** Conformance of the default codec (`CONFORMANCE_DECLARE`): `Core + References + Error`. */
 export const conformance: Conformance = defaultCodec.conformance;
