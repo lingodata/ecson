@@ -17,7 +17,8 @@ Session 2026-12-02, request from the coordinator ("Lingo Data specs backlog"), o
 - `index.ts`: exports `Rel`, `references`, `parseLinkHeader`, `isUri`, `isUriReference`, `isAbsoluteUri`, `Link`, `RelKind`, `error`, `createErrorSet`, `ErrorSetOptions`, `TypeSetOptions`. The top-level functions and `conformance` use the default codec, now `Core + References + Error`.
 - Tests: the 49 Error tests and the 93 References tests moved to `packages/core/test/` and import from `@ecson/core`. Tests that relied on a default codec without the sets now turn them off (`OUT_OF_MODEL_JSON` for an `Error`, unknown `$rel` and `$error`, Core level). New tests: the top-level functions read and write `$rel` and `$error`; a set from `createErrorSet` in `types` replaces the default one. `@ecson/bson` tests: level `Core + BSON + References + Error`, and `Core + BSON` with both off.
 - Conformance runner: the vector files did not change. `typeSets` of a file is the exact list of official sets of its codec: BSON goes through `types`, References and Error come from the defaults and are turned off when the file does not declare them (core files, including the unknown tag and out-of-model cases). `errorStack` became `typeSets: { error: { stack: true } }`. `scripts/conformance-schema.ts` and `conformance/estype/` left with `@ecson/schema`.
-- `package.json`: `build` with core and bson only, no `conformance:schema` scripts, `release.verify` without it. `release.yml` and `scripts/release.ts` need no change: the script reads the packages from `packages/*`.
+- `package.json`: `build` with core and bson only, no `conformance:schema` scripts, `release.verify` without it. `release.yml` needs no change: `scripts/release.ts` reads the packages from `packages/*`.
+- `scripts/release.ts` (the same change in ESType): `publish` writes the `workspace:` dependencies at the version of this checkout, and `checkTarball` fails when an internal dependency differs. Reason: `bun pm pack` takes the version recorded in `bun.lock`, and `bun install` does not refresh it when only the version changes (the lock still said 0.1.1 after `set-version 0.2.0`), so `@ecson/bson` 0.2.0 would have gone out depending on `@ecson/core` `^0.1.1`. `bun.lock` now records the workspaces at 0.2.0 (edited by hand: regenerating it from scratch would also move `@types/node`; `bun install --frozen-lockfile` accepts it).
 - Docs: root README (packages, conformance, examples, former packages), `packages/core/README.md` (default type sets, References and Error sections, from the former READMEs), `packages/bson/README.md` (level), `conformance/README.md` (`typeSets` of a file and the runner), `docs/decisions.md`.
 
 ## Results
@@ -34,6 +35,10 @@ Session 2026-12-02, request from the coordinator ("Lingo Data specs backlog"), o
 - `bun run verify` passes. `bun scripts/release.ts publish --dry-run --packages core,bson` (npm 11.6.2 through the Volta binaries, see the 2026-11-30 learnings) packs and checks both tarballs: `exports` only with `types` and `default` under `./dist/`, no `@ecson/source`, every target in the tarball; `@ecson/bson` depends on `@ecson/core` `^0.2.0`.
 - The two tarballs installed with npm in an empty project: `import { createCodec, Rel, error } from '@ecson/core'` and `@ecson/bson` round trip `$error`, `$rel` and `$oid` on Node, Bun and Deno.
 - The README claims (levels, `typeSets`, examples of `$rel`, `$error`, stack traces, `TAG_RESERVED` with a set off) checked by a script.
+
+## Learnings
+
+- `bun pm pack` replaces `workspace:^` with the version of the workspace in `bun.lock`, and `bun install` keeps that version when only `package.json` changes. A release that relies on it ships stale internal ranges; the packed manifest is now written by `scripts/release.ts` and checked.
 
 ## Impact on the other repositories
 
