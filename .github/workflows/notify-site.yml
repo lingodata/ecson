@@ -20,6 +20,9 @@ permissions:
 
 jobs:
   notify:
+    # Only from main, also when run by hand: the workflow file of another branch does not use the token. This does not
+    # stop someone who can push a branch that edits this file, since the secret reaches every branch.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

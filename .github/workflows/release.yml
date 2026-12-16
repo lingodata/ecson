@@ -1,7 +1,9 @@
 # Publishes the packages of this monorepo to npm.
 #
 # Authentication: trusted publishing (OIDC) only, configured on npm for this workflow in each package; no token.
-# It needs `id-token: write`, npm >= 11.5.1 and no registry-url in setup-node.
+# It needs `id-token: write` (granted only to the publish job), npm >= 11.5.1 and no registry-url in setup-node.
+# Actions are pinned by commit SHA (the version in the comment beside each one) and Node by exact version; its bundled
+# npm is the one used to publish, with no global npm install from a version range.
 # Provenance only when the repository is public (npm does not generate it for private repositories).
 #
 # Every step is idempotent: versions already on npm are skipped. Packages whose dependencies on the other LingoData
@@ -24,7 +26,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: release
@@ -32,24 +33,38 @@ concurrency:
 
 jobs:
   publish:
+    # Only from a v* tag, or by hand from main or a v* tag: the workflow file of another branch does not publish.
+    # This does not stop someone who can push a branch or a tag that edits this file (docs/decisions.md, "Security fixes").
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # trusted publishing (OIDC), this job only
     env:
       PACKAGES: ${{ inputs.packages }}
       TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.2.19
 
       # No registry-url: it writes an .npmrc with a placeholder token that prevents the OIDC exchange.
-      - uses: actions/setup-node@v4
+      # Exact version, the same as volta in package.json; it bundles npm 11.17.0.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 24
+          node-version: 24.19.0
 
+      # The bundled npm is used as it is; publish also checks npm >= 11.5.1 (scripts/release.ts).
       - name: npm >= 11.5.1 (trusted publishing)
-        run: npm install -g npm@^11.5.1 && npm --version
+        run: |
+          version="$(npm --version)"
+          echo "npm $version"
+          node -e 'const [a, b, c] = process.argv[1].split(".").map(Number); process.exit(a * 1e6 + b * 1e3 + c >= 11005001 ? 0 : 1)' "$version" \
+            || { echo "::error::npm $version is older than 11.5.1, which trusted publishing needs"; exit 1; }
 
       - name: Plan
         id: plan
@@ -62,10 +77,15 @@ jobs:
       - name: Install
         env:
           FULL: ${{ steps.plan.outputs.full }}
+        # A full run installs exactly bun.lock and fails when it does not match package.json (update the lock in a
+        # pull request); only a run that left packages out installs without it, because their removal changes the lock.
         run: |
-          if [ "$FULL" = "true" ] && bun install --frozen-lockfile; then exit 0; fi
-          echo "::warning::bun.lock does not match package.json (first publication or workspace left out); installing without --frozen-lockfile"
-          bun install
+          if [ "$FULL" = "true" ]; then
+            bun install --frozen-lockfile
+          else
+            echo "::warning::packages left out of this run: installing without --frozen-lockfile"
+            bun install
+          fi
 
       - name: Build, typecheck, tests, conformance
         run: bun scripts/release.ts verify --packages "$PACKAGES"
