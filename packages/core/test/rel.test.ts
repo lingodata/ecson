@@ -538,6 +538,47 @@ describe('recursion and escaping (RECURSION)', () => {
     const data: Record<string, unknown> = {};
     data.self = data;
     assert.throws(() => new Rel({ collection: 'c', id: 'a', data }), (e: unknown) => e instanceof EcsonError && e.code === 'TYPEDEF_VALIDATE');
+    const list: unknown[] = [];
+    list.push({ list });
+    assert.throws(() => new Rel({ collection: 'c', ids: ['a'], data: [{ list }] }), (e: unknown) => e instanceof EcsonError && e.rule === 'REF_COLLECTION_DATA');
+  });
+
+  test('a shared object that is not a cycle is accepted', () => {
+    const shared = { x: 1 };
+    const rel = new Rel({ collection: 'c', id: 'a', data: { a: shared, b: [shared, shared] } });
+    assert.deepEqual((rel.value as { data: unknown }).data, { a: { x: 1 }, b: [{ x: 1 }, { x: 1 }] });
+  });
+
+  test('the constructor keeps its nesting limit of 1000 levels', () => {
+    const nest = (levels: number): unknown => {
+      let value: unknown = {};
+      for (let i = 0; i < levels; i++) value = { v: value };
+      return value;
+    };
+    // data is level 1; the innermost {} sits 999 levels below it.
+    assert.doesNotThrow(() => new Rel({ collection: 'c', id: 'a', data: nest(999) }));
+    assert.throws(() => new Rel({ collection: 'c', id: 'a', data: nest(1000) }), (e: unknown) => e instanceof EcsonError && e.rule === 'REF_COLLECTION_DATA');
+  });
+
+  test('a circular value built by fromJSON inside data fails instead of overflowing the stack', () => {
+    class Loop {
+      toJSON(): null {
+        return null;
+      }
+      static fromJSON(): unknown {
+        const value: Record<string, unknown> = {};
+        value.self = value;
+        return value;
+      }
+    }
+    const classes = createCodec({ classes: { 'acme.Loop': Loop } });
+    const text = wrap({ collection: 'c', id: 'a', data: { x: { $class: { ctor: 'acme.Loop', value: null } } } });
+    assert.throws(() => classes.parse(text), (e: unknown) => {
+      assert.ok(e instanceof EcsonError, String(e));
+      assert.equal(e.code, 'TYPEDEF_VALIDATE');
+      assert.equal(e.rule, 'REF_COLLECTION_DATA');
+      return true;
+    });
   });
 });
 

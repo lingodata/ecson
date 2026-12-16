@@ -610,14 +610,21 @@ function exceedsDepth(tree: JsonValue, max: number): boolean {
  */
 function cloneRaw(node: JsonValue, path: EcsonPath): JsonValue {
   if (typeof node === 'number') {
-    if (!Number.isFinite(node)) throw new EcsonError('UNKNOWN_PRESERVE', `cannot preserve ${node} inside an unknown tag in JSON output`, { path });
+    if (!Number.isFinite(node)) throw new EcsonError('UNKNOWN_PRESERVE', `cannot preserve ${node} inside an unknown tag in JSON output`, { path: [...path] });
     return node === 0 ? 0 : node;
   }
   if (node === null || typeof node === 'string' || typeof node === 'boolean') return node;
-  if (Array.isArray(node)) return node.map((item, i) => cloneRaw(item, [...path, i]));
-  if (!isPlainObject(node)) throw new EcsonError('VALUE_OUT_OF_MODEL', `not a JSON value: ${describe(node)}`, { path });
+  // One path array for the whole walk (push/pop), copied only when an error is thrown.
+  const child = (item: JsonValue, key: string | number): JsonValue => {
+    path.push(key);
+    const out = cloneRaw(item, path);
+    path.pop();
+    return out;
+  };
+  if (Array.isArray(node)) return node.map((item, i) => child(item, i));
+  if (!isPlainObject(node)) throw new EcsonError('VALUE_OUT_OF_MODEL', `not a JSON value: ${describe(node)}`, { path: [...path] });
   const out: JsonObject = {};
-  for (const key of Object.keys(node)) setOwn(out, key, cloneRaw(node[key] as JsonValue, [...path, key]));
+  for (const key of Object.keys(node)) setOwn(out, key, child(node[key] as JsonValue, key));
   return out;
 }
 

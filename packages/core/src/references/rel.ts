@@ -23,15 +23,18 @@ const COLLECTION_MEMBERS = new Set(['collection', 'id', 'ids', 'data']);
 
 const hasOwn = (object: object, key: string): boolean => Object.hasOwn(object, key);
 
-/** Deep frozen copy of plain objects and arrays; other values (dates, typed values, class instances) are kept as they are. */
-function freezeCopy(value: unknown, fail: Fail, rule: string, ancestors: object[] = []): unknown {
+/**
+ * Deep frozen copy of plain objects and arrays; other values (dates, typed values, class instances) are kept as they are.
+ * `ancestors` is a Set so the cycle check costs the same at any depth.
+ */
+function freezeCopy(value: unknown, fail: Fail, rule: string, ancestors: Set<object> = new Set()): unknown {
   const isArray = Array.isArray(value);
   if (!isArray && !isPlainObject(value)) return value;
   const object = value as object;
-  if (ancestors.includes(object)) return fail('circular reference', rule);
+  if (ancestors.has(object)) return fail('circular reference', rule);
   // While deserializing, the codec already enforces its own DEPTH_LIMIT.
-  if (deserializeFail === undefined && ancestors.length >= MAX_DEPTH) return fail(`nesting deeper than ${MAX_DEPTH}`, rule);
-  ancestors.push(object);
+  if (deserializeFail === undefined && ancestors.size >= MAX_DEPTH) return fail(`nesting deeper than ${MAX_DEPTH}`, rule);
+  ancestors.add(object);
   let out: unknown;
   if (isArray) {
     out = Array.from(value as unknown[], (item) => freezeCopy(item, fail, rule, ancestors));
@@ -40,7 +43,7 @@ function freezeCopy(value: unknown, fail: Fail, rule: string, ancestors: object[
     for (const key of Object.keys(object)) setOwn(copy, key, freezeCopy((object as Record<string, unknown>)[key], fail, rule, ancestors));
     out = copy;
   }
-  ancestors.pop();
+  ancestors.delete(object);
   return Object.freeze(out);
 }
 
