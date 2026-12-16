@@ -66,7 +66,13 @@ export const bigintType: TypeDefinition<bigint> = {
     if (typeof form !== 'string' || !BIGINT_FORM.test(form)) {
       return ctx.malformed(`invalid $bigint ${JSON.stringify(form)}`, 'TYPE_BIGINT');
     }
-    return BigInt(form);
+    try {
+      return BigInt(form);
+    } catch (error) {
+      // A runtime may refuse a valid but very long integer (Bun: RangeError "Out of memory"); parse only throws EcsonError.
+      if (error instanceof RangeError) return ctx.malformed(`$bigint is too large for this runtime: ${error.message}`, 'TYPE_BIGINT');
+      throw error;
+    }
   },
   plain: (value) => value,
 };

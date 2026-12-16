@@ -153,6 +153,20 @@ describe('section 3.2: $bigint', () => {
       throwsCode(() => parse(`{"$bigint":${form}}`), 'TYPEDEF_VALIDATE', 'TYPE_BIGINT');
     }
   });
+
+  test('an integer the runtime cannot hold fails with EcsonError, not RangeError', () => {
+    // Bun throws RangeError above about 315 thousand digits; Node and Deno read it.
+    const digits = '9'.repeat(400_000);
+    let host: bigint | undefined;
+    try {
+      host = BigInt(digits);
+    } catch (error) {
+      assert.ok(error instanceof RangeError);
+    }
+    const text = `{"$bigint":"${digits}"}`;
+    if (host === undefined) throwsCode(() => parse(text), 'TYPEDEF_VALIDATE', 'TYPE_BIGINT');
+    else assert.equal(parse(text), host);
+  });
 });
 
 describe('section 3.3: $number', () => {
@@ -756,6 +770,23 @@ describe('review fixes', () => {
     throwsCode(() => decode({ a: new Date(0) } as unknown as JsonValue), 'VALUE_OUT_OF_MODEL');
     throwsCode(() => decode([new Map()] as unknown as JsonValue), 'VALUE_OUT_OF_MODEL');
     throwsCode(() => decode({ $acme: { d: new Date(0) } } as unknown as JsonValue), 'VALUE_OUT_OF_MODEL');
+  });
+
+  test('errors inside an unknown tag carry the full path of the value', () => {
+    const pathOf = (fn: () => unknown): unknown => {
+      try {
+        fn();
+      } catch (error) {
+        assert.ok(error instanceof EcsonError);
+        return error.path;
+      }
+      assert.fail('expected an EcsonError');
+    };
+    assert.deepEqual(pathOf(() => parse('{x:[1,{"$acme.x":{a:[0,{b:Infinity}]}}]}', { json5: true })), ['x', 1, '$acme.x', 'a', 1, 'b']);
+    assert.deepEqual(pathOf(() => decode({ k: { $acme: [{}, { d: new Date(0) }] } } as unknown as JsonValue)), ['k', '$acme', 1, 'd']);
+    // Siblings after a nested member keep their own path.
+    const tag = parse('{"$acme.x":{"a":{"b":[1,2]},"c":[3]}}') as UnknownTag;
+    assert.deepEqual(tag.value, { a: { b: [1, 2] }, c: [3] });
   });
 
   test('maxDepth must be a finite integer', () => {
