@@ -1,6 +1,6 @@
 # @ecson/core
 
-Reference implementation of [ECSON](../../spec/) (ECMAScript Object Notation) 0.2.0, **Core + References + Error** conformance level: typed values, escape convention, every built-in type (section 3), type definitions, processing limits, plain JSON form, application classes (`$class`), values outside the model, tag ownership, unknown tags, canonical mode (RFC 8785) and JSON5 input, plus the References (`$rel`, section 4.2) and Error (`$error`, section 4.3) type sets, active by default. The BSON type set is a separate package, [`@ecson/bson`](../bson/).
+Reference implementation of [ECSON](../../spec/) (ECMAScript Object Notation) 0.3.0, **Core + References + Error** conformance level: typed values, escape convention, every built-in type (section 3), type definitions, processing limits, plain JSON form, application classes (`$class`), values outside the model, tag ownership, unknown tags, canonical mode (RFC 8785) and JSON5 input, plus the References (`$rel`, section 4.2) and Error (`$error`, section 4.3) type sets, active by default. The BSON type set is a separate package, [`@ecson/bson`](../bson/).
 
 Runtime independent TypeScript (standard APIs only), tested on Node 24, Bun and Deno. No runtime dependencies. ESM only, Node >= 24.
 
@@ -82,6 +82,9 @@ const codec = createCodec({
   allowTags: ['$date', '$set'],// TAG_ALLOWLIST: other tags are read as unknown, writing them fails
   unknownTags: 'error',        // UNKNOWN_ERROR_MODE (default 'preserve')
   maxDepth: 100,               // DEPTH_LIMIT on the ECSON tree: finite integer, default 1000
+  maxBigIntDigits: 5000,       // BIGINT_LIMIT, both ways: digits without the sign, default 10000
+  maxSymbolKeyLength: 64,      // SYMBOL_REGISTRY_LIMIT: length of a Symbol.for key read, default 256
+  maxRegisteredSymbols: 0,     // SYMBOL_REGISTRY_LIMIT: distinct Symbol.for keys per decode, default 100
   temporal: 'opaque',          // always OpaqueTemporal (default 'auto')
   classes: { 'acme.Money': Money },          // CLASS_FORM: application classes without a tag (see below)
   onOutOfModel: (e) => console.warn(e.path, e.reason), // OUT_OF_MODEL_REPORT (see below)
@@ -89,6 +92,14 @@ const codec = createCodec({
 codec.stringify(value); codec.parse(text); codec.encode(value); codec.decode(tree);
 codec.toPlain(value); codec.stringifyPlain(value); codec.conformance; codec.tags;
 ```
+
+### Limits for untrusted input
+
+Some values cost the reader more than their size in the text, so the codec limits them by default (spec section 5.2). An invalid value makes `createCodec` throw `RangeError`.
+
+- `maxDepth` (`DEPTH_LIMIT`, default 1000): nesting depth of the ECSON tree, an integer of at least 1.
+- `maxBigIntDigits` (`BIGINT_LIMIT`, default 10000): digits of a `$bigint`, without the `-`, on reading and writing. Converting a long text to an integer takes time that grows faster than the text on some runtimes, and Bun cannot hold integers above about 315 thousand digits; 10000 digits covers a 16384-bit RSA modulus (4933 digits). Reading counts the digits before the conversion; writing compares the value with 10^n, without converting it to text.
+- `maxSymbolKeyLength` and `maxRegisteredSymbols` (`SYMBOL_REGISTRY_LIMIT`, defaults 256 and 100): `{"$symbol": {"for": key}}` calls `Symbol.for(key)`, which adds the key to the global symbol registry of the process, which V8 (Node, Deno) never releases. The first limit is the length of the key (UTF-16 code units); the second, the number of distinct keys in one `parse` or `decode`. A key over a limit fails before it reaches the registry. Each of these three is an integer (at least 1 for `maxBigIntDigits`, at least 0 for the other two) or `Infinity`, which turns it off. For input from outside, consider `maxRegisteredSymbols: 0`, which rejects every registered symbol; writing is not limited.
 
 ### Default type sets: References and Error
 
@@ -361,7 +372,7 @@ Deserialization never evaluates code (`CODE_NOT_EVALUATED`): a tag such as `{"$f
 
 Every failure is an `EcsonError` with:
 
-- `code`: the rule code (`TYPEDEF_VALIDATE`, `CIRCULAR_FAIL`, `DEPTH_LIMIT`, `UNKNOWN_ERROR_MODE`, `TYPE_SYMBOL_WELL_KNOWN`, `TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY`, `TAG_ALLOWLIST`, `TAG_RESERVED`, `TAG_UNNAMESPACED_RESERVED`, `TAG_GRAMMAR`, `CLASS_FORM`, `CLASS_IDENTIFIER`, `ESCAPE_COLLISION`, `UNKNOWN_PRESERVE`, `CANONICAL_JCS`) or an implementation code (`JSON_SYNTAX`, `VALUE_OUT_OF_MODEL` for `decode` of a tree that is not JSON, `TAG_INVALID`, `TAG_DUPLICATE`);
+- `code`: the rule code (`TYPEDEF_VALIDATE`, `CIRCULAR_FAIL`, `DEPTH_LIMIT`, `BIGINT_LIMIT`, `SYMBOL_REGISTRY_LIMIT`, `UNKNOWN_ERROR_MODE`, `TYPE_SYMBOL_WELL_KNOWN`, `TYPE_TEMPORAL_ISO_YEAR_MONTH_DAY`, `TAG_ALLOWLIST`, `TAG_RESERVED`, `TAG_UNNAMESPACED_RESERVED`, `TAG_GRAMMAR`, `CLASS_FORM`, `CLASS_IDENTIFIER`, `ESCAPE_COLLISION`, `UNKNOWN_PRESERVE`, `CANONICAL_JCS`) or an implementation code (`JSON_SYNTAX`, `VALUE_OUT_OF_MODEL` for `decode` of a tree that is not JSON, `TAG_INVALID`, `TAG_DUPLICATE`);
 - `category`: `syntax`, `malformed`, `unsupported`, `circular`, `limit`, `unknown-tag` or `registry`;
 - `rule`: for `TYPEDEF_VALIDATE`, the rule of the expected form (for example `TYPE_BIGINT`);
 - `path`: keys and indexes from the root to the failing value;
@@ -369,7 +380,7 @@ Every failure is an `EcsonError` with:
 
 ### Constants
 
-`MEDIA_TYPE` (`application/vnd.ecson+json`), `SPEC_VERSION` (`0.2.0`), `CORE_TAGS`.
+`MEDIA_TYPE` (`application/vnd.ecson+json`), `SPEC_VERSION` (`0.3.0`), `CORE_TAGS`.
 
 ## License
 
