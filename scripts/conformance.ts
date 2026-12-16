@@ -74,6 +74,9 @@ function runCase(c: Case, sets: TypeSet[], typeSets: TypeSetOptions, ext: Record
   const defaults: TypeSetOptions = o.errorStack === true && typeSets.error !== false ? { ...typeSets, error: { stack: true } } : typeSets;
   const codecOptions: CodecOptions = { types: sets, typeSets: defaults };
   if (o.maxDepth !== undefined) codecOptions.maxDepth = o.maxDepth as number;
+  if (o.maxBigIntDigits !== undefined) codecOptions.maxBigIntDigits = o.maxBigIntDigits as number;
+  if (o.maxSymbolKeyLength !== undefined) codecOptions.maxSymbolKeyLength = o.maxSymbolKeyLength as number;
+  if (o.maxRegisteredSymbols !== undefined) codecOptions.maxRegisteredSymbols = o.maxRegisteredSymbols as number;
   if (o.allowTags !== undefined) codecOptions.allowTags = o.allowTags as string[];
   if (o.unknownTags !== undefined) codecOptions.unknownTags = o.unknownTags as 'preserve' | 'error';
   if (o.temporal !== undefined) codecOptions.temporal = o.temporal as 'opaque';

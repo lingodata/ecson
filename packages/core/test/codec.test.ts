@@ -155,7 +155,7 @@ describe('section 3.2: $bigint', () => {
   });
 
   test('an integer the runtime cannot hold fails with EcsonError, not RangeError', () => {
-    // Bun throws RangeError above about 315 thousand digits; Node and Deno read it.
+    // Bun throws RangeError above about 315 thousand digits; Node and Deno read it. Only without the default limit.
     const digits = '9'.repeat(400_000);
     let host: bigint | undefined;
     try {
@@ -164,8 +164,11 @@ describe('section 3.2: $bigint', () => {
       assert.ok(error instanceof RangeError);
     }
     const text = `{"$bigint":"${digits}"}`;
-    if (host === undefined) throwsCode(() => parse(text), 'TYPEDEF_VALIDATE', 'TYPE_BIGINT');
-    else assert.equal(parse(text), host);
+    const unlimited = createCodec({ maxBigIntDigits: Infinity });
+    if (host === undefined) throwsCode(() => unlimited.parse(text), 'BIGINT_LIMIT');
+    else assert.equal(unlimited.parse(text), host);
+    // The default limit fails before the conversion, on every runtime.
+    throwsCode(() => parse(text), 'BIGINT_LIMIT');
   });
 });
 
@@ -465,6 +468,105 @@ describe('section 5: processing', () => {
     throwsCode(() => parse('['.repeat(100000) + ']'.repeat(100000)), 'DEPTH_LIMIT');
   });
 
+  test('BIGINT_LIMIT: digits without the sign, both ways, fails instead of truncating', () => {
+    const codec = createCodec({ maxBigIntDigits: 3 });
+    assert.equal(codec.parse('{"$bigint":"999"}'), 999n);
+    assert.equal(codec.parse('{"$bigint":"-999"}'), -999n);
+    throwsCode(() => codec.parse('{"$bigint":"1000"}'), 'BIGINT_LIMIT');
+    throwsCode(() => codec.parse('{"$bigint":"-1000"}'), 'BIGINT_LIMIT');
+    throwsCode(() => codec.decode({ a: [{ $bigint: '1000' }] }), 'BIGINT_LIMIT');
+    assert.equal(codec.stringify(-999n), '{"$bigint":"-999"}');
+    throwsCode(() => codec.stringify(1000n), 'BIGINT_LIMIT');
+    throwsCode(() => codec.stringify(-1000n), 'BIGINT_LIMIT');
+    throwsCode(() => codec.toPlain({ n: 1000n }), 'BIGINT_LIMIT');
+    throwsCode(() => codec.stringify(new UnknownTag('$bigint', '1000')), 'BIGINT_LIMIT');
+    // A malformed form is malformed before it is long.
+    throwsCode(() => codec.parse('{"$bigint":"01000"}'), 'TYPEDEF_VALIDATE', 'TYPE_BIGINT');
+    try {
+      codec.parse('{"a":[{"$bigint":"1000"}]}');
+      assert.fail('expected BIGINT_LIMIT');
+    } catch (error) {
+      assert.ok(error instanceof EcsonError);
+      assert.equal(error.category, 'limit');
+      assert.deepEqual(error.path, ['a', 0, '$bigint']);
+    }
+  });
+
+  test('default BIGINT_LIMIT is 10000 digits; Infinity turns it off', () => {
+    const at = 10n ** 10_000n - 1n; // 10000 nines
+    assert.equal(parse(stringify(at)), at);
+    assert.equal(parse(stringify(-at)), -at);
+    throwsCode(() => stringify(at + 1n), 'BIGINT_LIMIT');
+    throwsCode(() => parse(`{"$bigint":"1${'0'.repeat(10_000)}"}`), 'BIGINT_LIMIT');
+    const unlimited = createCodec({ maxBigIntDigits: Infinity });
+    assert.equal(unlimited.parse(unlimited.stringify(at + 1n)), at + 1n);
+    for (const value of [0, -1, 1.5, NaN]) assert.throws(() => createCodec({ maxBigIntDigits: value }), RangeError);
+  });
+
+  test('BIGINT_LIMIT: a million digits fails before the conversion', () => {
+    const started = performance.now();
+    throwsCode(() => parse(`{"$bigint":"${'9'.repeat(1_000_000)}"}`), 'BIGINT_LIMIT');
+    // BigInt of a million digits takes seconds on Bun; the check is linear in the text.
+    assert.ok(performance.now() - started < 1000);
+  });
+
+  test('SYMBOL_REGISTRY_LIMIT: length of each registry key, when deserializing', () => {
+    const codec = createCodec({ maxSymbolKeyLength: 3 });
+    assert.equal(codec.parse('{"$symbol":{"for":"abc"}}'), Symbol.for('abc'));
+    throwsCode(() => codec.parse('{"$symbol":{"for":"abcd"}}'), 'SYMBOL_REGISTRY_LIMIT');
+    // UTF-16 code units: one astral character is two.
+    assert.equal(codec.parse('{"$symbol":{"for":"a\ud83d\ude00"}}'), Symbol.for('a\u{1F600}'));
+    throwsCode(() => codec.parse('{"$symbol":{"for":"ab\ud83d\ude00"}}'), 'SYMBOL_REGISTRY_LIMIT');
+    // Unique symbols are not registered and never count.
+    assert.equal(typeof codec.parse('{"$symbol":"a long description"}'), 'symbol');
+    // Serializing never adds a key: no limit.
+    assert.equal(codec.stringify(Symbol.for('abcd')), '{"$symbol":{"for":"abcd"}}');
+    try {
+      codec.parse('{"k":{"$set":[{"$symbol":{"for":"abcd"}}]}}');
+      assert.fail('expected SYMBOL_REGISTRY_LIMIT');
+    } catch (error) {
+      assert.ok(error instanceof EcsonError);
+      assert.equal(error.category, 'limit');
+      assert.deepEqual(error.path, ['k', '$set', 0, '$symbol']);
+    }
+  });
+
+  test('SYMBOL_REGISTRY_LIMIT: distinct registry keys in one deserialization', () => {
+    const codec = createCodec({ maxRegisteredSymbols: 1 });
+    const same = codec.parse('[{"$symbol":{"for":"a"}},{"$symbol":{"for":"a"}}]') as symbol[];
+    assert.deepEqual(same, [Symbol.for('a'), Symbol.for('a')]);
+    throwsCode(() => codec.parse('[{"$symbol":{"for":"a"}},{"$symbol":{"for":"b"}}]'), 'SYMBOL_REGISTRY_LIMIT');
+    throwsCode(() => codec.decode({ $map: [[{ $symbol: { for: 'a' } }, { $symbol: { for: 'b' } }]] }), 'SYMBOL_REGISTRY_LIMIT');
+    // The count is per deserialization.
+    assert.equal(codec.parse('{"$symbol":{"for":"a"}}'), Symbol.for('a'));
+    assert.equal(codec.parse('{"$symbol":{"for":"b"}}'), Symbol.for('b'));
+    assert.equal((codec.parse('[{"$symbol":"x"},{"$symbol":"y"},{"$symbol":{"for":"b"}}]') as symbol[]).length, 3);
+  });
+
+  test('SYMBOL_REGISTRY_LIMIT: zero refuses every registered symbol', () => {
+    const codec = createCodec({ maxRegisteredSymbols: 0 });
+    throwsCode(() => codec.parse('{"$symbol":{"for":"app.key"}}'), 'SYMBOL_REGISTRY_LIMIT');
+    const unique = codec.parse('{"$symbol":"app.key"}') as symbol;
+    assert.equal(Symbol.keyFor(unique), undefined);
+    assert.equal(codec.stringify(Symbol.for('app.key')), '{"$symbol":{"for":"app.key"}}');
+  });
+
+  test('default SYMBOL_REGISTRY_LIMIT: keys of 256 code units, 100 distinct keys; Infinity turns it off', () => {
+    assert.equal(parse(`{"$symbol":{"for":"${'k'.repeat(256)}"}}`), Symbol.for('k'.repeat(256)));
+    throwsCode(() => parse(`{"$symbol":{"for":"${'k'.repeat(257)}"}}`), 'SYMBOL_REGISTRY_LIMIT');
+    const keys = (n: number) => JSON.stringify(Array.from({ length: n }, (_, i) => ({ $symbol: { for: `ecson.test.${i}` } })));
+    assert.equal((parse(keys(100)) as symbol[]).length, 100);
+    throwsCode(() => parse(keys(101)), 'SYMBOL_REGISTRY_LIMIT');
+    const unlimited = createCodec({ maxSymbolKeyLength: Infinity, maxRegisteredSymbols: Infinity });
+    assert.equal((unlimited.parse(keys(101)) as symbol[]).length, 101);
+    assert.equal(unlimited.parse(`{"$symbol":{"for":"${'k'.repeat(257)}"}}`), Symbol.for('k'.repeat(257)));
+    for (const value of [-1, 1.5, NaN]) {
+      assert.throws(() => createCodec({ maxSymbolKeyLength: value }), RangeError);
+      assert.throws(() => createCodec({ maxRegisteredSymbols: value }), RangeError);
+    }
+    assert.doesNotThrow(() => createCodec({ maxSymbolKeyLength: 0, maxRegisteredSymbols: 0 }));
+  });
+
   test('TAG_ALLOWLIST: other tags are unknown when reading, fail when writing', () => {
     const codec = createCodec({ allowTags: ['$date'] });
     assert.ok(codec.parse('{"$date":0}') instanceof Date);
@@ -682,7 +784,7 @@ describe('section 8: conformance, JSON5, media type', () => {
     assert.equal(conformance.level, 'Core + References + Error');
     assert.deepEqual(conformance.typeSets, ['References', 'Error']);
     assert.equal(createCodec({ typeSets: { references: false, error: false } }).conformance.level, 'Core');
-    assert.equal(conformance.spec, '0.2.0');
+    assert.equal(conformance.spec, '0.3.0');
     assert.equal(conformance.temporal, hasTemporal ? 'native' : 'opaque');
     // Section 5: the mechanisms that stand for toJSON, fromJSON and JSON.stringify.
     assert.ok(conformance.notes.some((note) => note.includes('toJSON, the static fromJSON and JSON.stringify')));

@@ -10,6 +10,8 @@ export type EcsonErrorCode =
   | 'TYPEDEF_VALIDATE'
   | 'CIRCULAR_FAIL'
   | 'DEPTH_LIMIT'
+  | 'BIGINT_LIMIT'
+  | 'SYMBOL_REGISTRY_LIMIT'
   | 'UNKNOWN_ERROR_MODE'
   | 'UNKNOWN_PRESERVE'
   | 'TYPE_SYMBOL_WELL_KNOWN'
@@ -44,6 +46,8 @@ const CATEGORY: Record<string, EcsonErrorCategory> = {
   TYPEDEF_VALIDATE: 'malformed',
   CIRCULAR_FAIL: 'circular',
   DEPTH_LIMIT: 'limit',
+  BIGINT_LIMIT: 'limit',
+  SYMBOL_REGISTRY_LIMIT: 'limit',
   UNKNOWN_ERROR_MODE: 'unknown-tag',
   UNKNOWN_PRESERVE: 'unknown-tag',
   TYPE_SYMBOL_WELL_KNOWN: 'unsupported',

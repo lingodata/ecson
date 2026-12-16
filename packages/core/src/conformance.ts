@@ -2,7 +2,7 @@
 import { nativeTemporal } from './core-types.ts';
 
 /** Version of the ECSON specification this implementation follows. */
-export const SPEC_VERSION = '0.2.0';
+export const SPEC_VERSION = '0.3.0';
 
 /** A conformance statement. */
 export interface Conformance {
@@ -27,6 +27,8 @@ const OPTIONAL_RULES = [
   'TYPE_TEMPORAL_OPAQUE',
   'TYPE_BYTES_FALLBACK',
   'DEPTH_LIMIT',
+  'BIGINT_LIMIT',
+  'SYMBOL_REGISTRY_LIMIT',
   'TAG_ALLOWLIST',
   'UNKNOWN_ERROR_MODE',
   'PLAIN_FORM_CUSTOM',

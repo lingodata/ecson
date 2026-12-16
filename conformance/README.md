@@ -13,7 +13,7 @@ Every vector cites the rule code it tests. A runner in any language reads the ve
 {
   "format": 1,
   "spec": "ecson",
-  "specVersion": "0.2.0",
+  "specVersion": "0.3.0",
   "title": "Escape convention (section 2)",
   "typeSets": [],
   "cases": [ ... ]
@@ -80,6 +80,11 @@ Texts (ECSON, JSON, JSON5) are JSON strings inside the vector. Host values use t
 - `json5` (boolean): read the input text as JSON5 (`deserialize`, `roundtrip`, `plainFromEcson`, `readPlain`).
 - `canonical` (boolean): canonical output, RFC 8785 (`serialize`, `roundtrip`).
 - `maxDepth` (integer): nesting limit of arrays and objects in the ECSON tree (`DEPTH_LIMIT`). A top-level `[]` or `{}` has depth 1.
+- `maxBigIntDigits` (integer): limit of digits of a `$bigint`, without the sign, both ways (`BIGINT_LIMIT`).
+- `maxSymbolKeyLength` (integer): limit of the length of the registry key of a registered symbol read, in UTF-16 code units (`SYMBOL_REGISTRY_LIMIT`).
+- `maxRegisteredSymbols` (integer): limit of distinct registry keys of registered symbols in one deserialization, `0` included (`SYMBOL_REGISTRY_LIMIT`).
+
+A case without one of these limit options runs with the implementation's default, which the specification leaves open: vectors never test a default, and none goes past the defaults of the reference implementation.
 - `allowTags` (array of tags): `TAG_ALLOWLIST`.
 - `unknownTags` (`"preserve"` or `"error"`): `UNKNOWN_ERROR_MODE`.
 - `temporal` (`"opaque"`): keep Temporal values opaque (`TYPE_TEMPORAL_OPAQUE`).

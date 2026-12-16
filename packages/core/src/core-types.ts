@@ -3,7 +3,8 @@ import { decodeBase64, encodeBase64 } from './base64.ts';
 import { isPlainObject, type JsonObject, type JsonValue } from './json.ts';
 import { MAX_EPOCH_MS, parseRfc3339 } from './rfc3339.ts';
 import { isTemporalString, type TemporalKind } from './temporal-format.ts';
-import { OMIT, type DecodeContext, type TypeDefinition } from './typedef.ts';
+import type { EcsonErrorCode } from './errors.ts';
+import { OMIT, type DecodeContext, type EncodeContext, type TypeDefinition } from './typedef.ts';
 import { OpaqueTemporal } from './values.ts';
 
 const toStringTag = (value: unknown): string => Object.prototype.toString.call(value);
@@ -53,6 +54,30 @@ export const dateType: TypeDefinition<Date> = {
   },
 };
 
+// Processing limits (spec section 5.2) ----------------------------------
+
+/** Limits of a codec that the core types apply; `Infinity` is no limit. */
+export interface CoreLimits {
+  /** `BIGINT_LIMIT`: digits of a `$bigint`, without the sign. */
+  readonly bigIntDigits: number;
+  /** 10^bigIntDigits, the smallest integer with more digits; `undefined` without a limit. */
+  readonly bigIntBound: bigint | undefined;
+}
+
+/** What the codec gives the core types when serializing, besides {@link EncodeContext}. */
+export interface CoreEncodeContext extends EncodeContext {
+  readonly limits: CoreLimits;
+}
+
+/** What the codec gives the core types when deserializing, besides {@link DecodeContext}. */
+export interface CoreDecodeContext extends TemporalDecodeContext {
+  readonly limits: CoreLimits;
+  /** Fails with a limit code at the current path. */
+  fail(code: EcsonErrorCode, message: string): never;
+  /** `SYMBOL_REGISTRY_LIMIT`: counts a registry key of this deserialization, failing past a limit. */
+  registerSymbolKey(key: string): void;
+}
+
 // 3.2 $bigint -------------------------------------------------------------
 
 const BIGINT_FORM = /^(?:0|-?[1-9][0-9]*)$/;
@@ -60,17 +85,30 @@ const BIGINT_FORM = /^(?:0|-?[1-9][0-9]*)$/;
 export const bigintType: TypeDefinition<bigint> = {
   tag: '$bigint',
   is: (value) => typeof value === 'bigint',
-  serialize: (value) => value.toString(), // TYPE_BIGINT
+  serialize(value, ctx) {
+    // BIGINT_LIMIT, checked without toString (quadratic in some runtimes): more than n digits is |value| >= 10^n.
+    const { bigIntDigits, bigIntBound } = (ctx as CoreEncodeContext).limits;
+    if (bigIntBound !== undefined && (value < 0n ? -value : value) >= bigIntBound) {
+      ctx.fail('BIGINT_LIMIT', `$bigint has more than ${bigIntDigits} digits`);
+    }
+    return value.toString(); // TYPE_BIGINT
+  },
   deserialize(form, ctx) {
     // TYPE_BIGINT: decimal digits, optional "-", no "+", no leading zeros; "-0" is not the form of zero.
     if (typeof form !== 'string' || !BIGINT_FORM.test(form)) {
       return ctx.malformed(`invalid $bigint ${JSON.stringify(form)}`, 'TYPE_BIGINT');
     }
+    const core = ctx as CoreDecodeContext;
+    const { bigIntDigits } = core.limits;
+    // BIGINT_LIMIT before the conversion: without leading zeros, the length of the form is the size of the integer.
+    const digits = form.startsWith('-') ? form.length - 1 : form.length;
+    if (digits > bigIntDigits) return core.fail('BIGINT_LIMIT', `$bigint has ${digits} digits, more than ${bigIntDigits}`);
     try {
       return BigInt(form);
     } catch (error) {
-      // A runtime may refuse a valid but very long integer (Bun: RangeError "Out of memory"); parse only throws EcsonError.
-      if (error instanceof RangeError) return ctx.malformed(`$bigint is too large for this runtime: ${error.message}`, 'TYPE_BIGINT');
+      // A runtime may refuse a valid but very long integer (Bun: RangeError "Out of memory" above about 315 thousand
+      // digits, reached only with a larger limit): a limit of the runtime, and parse only throws EcsonError.
+      if (error instanceof RangeError) return core.fail('BIGINT_LIMIT', `$bigint is too large for this runtime: ${error.message}`);
       throw error;
     }
   },
@@ -171,7 +209,11 @@ export const symbolType: TypeDefinition<symbol> = {
   },
   deserialize(form, ctx) {
     if (typeof form === 'string') return Symbol(form);
-    if (hasExactKeys(form, ['for']) && typeof form.for === 'string') return Symbol.for(form.for);
+    if (hasExactKeys(form, ['for']) && typeof form.for === 'string') {
+      // SYMBOL_REGISTRY_LIMIT: checked before Symbol.for, which V8 never releases.
+      (ctx as CoreDecodeContext).registerSymbolKey(form.for);
+      return Symbol.for(form.for); // TYPE_SYMBOL_REGISTERED
+    }
     return ctx.malformed('$symbol must be a string or { for: string }', 'TYPE_SYMBOL_UNIQUE');
   },
   plain(value) {

@@ -1,6 +1,6 @@
 /**
  * @ecson/core: reference implementation of ECSON (ECMAScript Object Notation)
- * 0.2.0: the core type set, plus the References (`$rel`) and Error (`$error`)
+ * 0.3.0: the core type set, plus the References (`$rel`) and Error (`$error`)
  * type sets, active by default. See the package README for the API guide.
  *
  * @packageDocumentation

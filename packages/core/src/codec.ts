@@ -1,11 +1,11 @@
-import { coreTypes, isWellKnownSymbol, type TemporalDecodeContext } from './core-types.ts';
+import { coreTypes, isWellKnownSymbol, type CoreDecodeContext, type CoreEncodeContext, type CoreLimits } from './core-types.ts';
 import { EcsonError, type EcsonErrorCode, type EcsonPath } from './errors.ts';
 import { canonicalize } from './jcs.ts';
 import { isPlainObject, setOwn, type JsonObject, type JsonValue, type PlainJsonValue } from './json.ts';
 import { parseJson5 } from './json5.ts';
 import { stringifyPlainJson } from './plain-json.ts';
 import { CLASS_TAG, OFFICIAL_TAGS, RESERVED_TAGS, officialInfo, type ReadHook } from './official.ts';
-import { OMIT, type Omit as OmitMarker, type DecodeContext, type EncodeContext, type PlainContext, type TypeDefinition, type TypeSet } from './typedef.ts';
+import { OMIT, type Omit as OmitMarker, type PlainContext, type TypeDefinition, type TypeSet } from './typedef.ts';
 import { UnknownTag } from './values.ts';
 import { conformanceOf, type Conformance } from './conformance.ts';
 import { createErrorSet, error, type ErrorSetOptions } from './error/index.ts';
@@ -39,6 +39,24 @@ export interface CodecOptions {
   unknownTags?: 'preserve' | 'error';
   /** `DEPTH_LIMIT`: maximum nesting of JSON arrays and objects in the ECSON tree. Default 1000. */
   maxDepth?: number;
+  /**
+   * `BIGINT_LIMIT`: maximum number of digits of a `$bigint`, without the sign, when
+   * serializing and deserializing. Default 10000. `Infinity` turns the limit off.
+   */
+  maxBigIntDigits?: number;
+  /**
+   * `SYMBOL_REGISTRY_LIMIT`: maximum length, in UTF-16 code units, of the registry
+   * key of a registered symbol (`{ "$symbol": { "for": key } }`) when deserializing.
+   * Default 256. `Infinity` turns the limit off.
+   */
+  maxSymbolKeyLength?: number;
+  /**
+   * `SYMBOL_REGISTRY_LIMIT`: maximum number of distinct registry keys of registered
+   * symbols in one deserialization (one `parse` or `decode`). Default 100. `0` refuses
+   * every registered symbol, so input never adds a key to the global symbol registry,
+   * which V8 (Node, Deno) never releases. `Infinity` turns the limit off.
+   */
+  maxRegisteredSymbols?: number;
   /**
    * Temporal values when deserializing: `'auto'` (default) uses the native
    * `Temporal` when the runtime has it and {@link OpaqueTemporal} otherwise;
@@ -133,6 +151,17 @@ export interface Codec {
 }
 
 const DEFAULT_MAX_DEPTH = 1000;
+const DEFAULT_MAX_BIGINT_DIGITS = 10_000;
+const DEFAULT_MAX_SYMBOL_KEY_LENGTH = 256;
+const DEFAULT_MAX_REGISTERED_SYMBOLS = 100;
+
+/** A limit option: an integer of at least `min`, or `Infinity` for no limit. */
+function checkLimit(name: string, value: number, min: number): number {
+  if (value !== Infinity && (!Number.isInteger(value) || value < min)) {
+    throw new RangeError(`${name} must be an integer of at least ${min}, or Infinity`);
+  }
+  return value;
+}
 
 /** Creates a codec with the core type set plus the given type definitions and options. */
 export function createCodec(options: CodecOptions = {}): Codec {
@@ -180,6 +209,10 @@ export function createCodec(options: CodecOptions = {}): Codec {
 
   // A finite limit keeps deep input from overflowing the call stack.
   if (!Number.isInteger(maxDepth) || maxDepth < 1) throw new RangeError('maxDepth must be an integer of at least 1');
+  const bigIntDigits = checkLimit('maxBigIntDigits', options.maxBigIntDigits ?? DEFAULT_MAX_BIGINT_DIGITS, 1);
+  const maxSymbolKeyLength = checkLimit('maxSymbolKeyLength', options.maxSymbolKeyLength ?? DEFAULT_MAX_SYMBOL_KEY_LENGTH, 0);
+  const maxRegisteredSymbols = checkLimit('maxRegisteredSymbols', options.maxRegisteredSymbols ?? DEFAULT_MAX_REGISTERED_SYMBOLS, 0);
+  const limits: CoreLimits = { bigIntDigits, bigIntBound: bigIntDigits === Infinity ? undefined : 10n ** BigInt(bigIntDigits) };
 
   // SERIALIZE_ORDER 1 to 3: registered application types; the `$class` form of a registered class, even
   // when it is also a `Map`, `Date` or `Error` (CLASS_OVER_ERROR); the type sets. The result of a toJSON
@@ -312,9 +345,10 @@ export function createCodec(options: CodecOptions = {}): Codec {
       return out;
     };
 
-    const ctx: EncodeContext = {
+    const ctx: CoreEncodeContext = {
       encode: (value, key) => (key === undefined ? visit(value, '', false) : child(value, key, false, false, keyless ? '' : String(key))) as JsonValue,
       fail,
+      limits,
     };
 
     const tree = visit(root, '', false) as JsonValue;
@@ -421,12 +455,29 @@ export function createCodec(options: CodecOptions = {}): Codec {
       return out;
     };
 
-    const ctx: TemporalDecodeContext = {
+    // SYMBOL_REGISTRY_LIMIT: the distinct registry keys of this deserialization.
+    const symbolKeys = new Set<string>();
+
+    const ctx: CoreDecodeContext = {
       decode: (form, key) => (key === undefined ? visit(form) : child(form, key)),
       malformed: (message, rule) => {
         throw new EcsonError('TYPEDEF_VALIDATE', message, { path: [...path], ...(rule === undefined ? {} : { rule }) });
       },
+      fail: (code, message) => {
+        throw new EcsonError(code, message, { path: [...path] });
+      },
       temporal,
+      limits,
+      registerSymbolKey(key) {
+        if (key.length > maxSymbolKeyLength) {
+          ctx.fail('SYMBOL_REGISTRY_LIMIT', `registry key of ${key.length} code units, more than ${maxSymbolKeyLength}`);
+        }
+        if (symbolKeys.has(key)) return;
+        if (symbolKeys.size >= maxRegisteredSymbols) {
+          ctx.fail('SYMBOL_REGISTRY_LIMIT', `more than ${maxRegisteredSymbols} distinct registry keys in one deserialization`);
+        }
+        symbolKeys.add(key);
+      },
     };
 
     return visit(root);
@@ -485,11 +536,12 @@ export function createCodec(options: CodecOptions = {}): Codec {
     };
     // PLAIN_FORM_DEFAULT without a round trip through decode: nested values given to
     // ctx.encode become slots, replaced by their plain form (same key, no fromJSON call).
-    const encodeCtx: EncodeContext = {
+    const encodeCtx: CoreEncodeContext = {
       encode: (value, key) => new Slot(value, key === undefined || keyless ? '' : key) as unknown as JsonValue,
       fail: (code, message) => {
         throw new EcsonError(code, message);
       },
+      limits,
     };
     const plainOfForm = (node: unknown, member: boolean): PlainJsonValue | OmitMarker => {
       if (node instanceof Slot) return visit(node.value, node.key, member);
