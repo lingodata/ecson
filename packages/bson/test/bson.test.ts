@@ -415,6 +415,25 @@ describe('BSON_READ_CANONICAL_DATE', () => {
     }
   });
 
+  test('more than 19 significant digits fails before the integer conversion', () => {
+    for (const ms of ['10000000000000000000', '-10000000000000000000', '9'.repeat(1_000_000), `-${'9'.repeat(1_000_000)}`]) {
+      malformed(`{"$date":{"$numberLong":"${ms}"}}`, 'BSON_READ_CANONICAL_DATE');
+    }
+    // A million digits would take seconds on Bun (or throw RangeError) if it reached BigInt.
+    const start = performance.now();
+    malformed(`{"$date":{"$numberLong":"${'9'.repeat(1_000_000)}"}}`, 'BSON_READ_CANONICAL_DATE');
+    assert.ok(performance.now() - start < 1000, 'a long $numberLong is rejected without converting it');
+  });
+
+  test('leading zeros do not count as digits', () => {
+    assert.equal(read(`${'0'.repeat(100_000)}7`).getTime(), 7);
+    assert.equal(read(`-${'0'.repeat(100_000)}1`).getTime(), -1);
+    assert.equal(read('0'.repeat(100_000)).getTime(), 0);
+    assert.equal(read(`-${'0'.repeat(100_000)}`).getTime(), 0);
+    assert.equal(read(`${'0'.repeat(30)}8640000000000000`).getTime(), 8.64e15);
+    malformed(`{"$date":{"$numberLong":"${'0'.repeat(30)}9223372036854775808"}}`, 'BSON_READ_CANONICAL_DATE');
+  });
+
   test('other forms fall back to the core $date', () => {
     assert.equal((codec.parse('{"$date":"2024-01-15T00:00:00.000Z"}') as Date).toISOString(), '2024-01-15T00:00:00.000Z');
     assert.equal((codec.parse('{"$date":0}') as Date).getTime(), 0);

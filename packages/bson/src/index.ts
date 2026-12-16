@@ -278,16 +278,24 @@ const maxKeyType: TypeDefinition<MaxKey> = {
 const INT64_MIN = -(2n ** 63n);
 const INT64_MAX = 2n ** 63n - 1n;
 const MAX_TIME = 8_640_000_000_000_000n;
+/** Digits of the largest int64 magnitude (2^63 = 9223372036854775808). */
+const MAX_INT64_DIGITS = 19;
+
+const notInt64 = (ctx: DecodeContext): never =>
+  ctx.malformed('$date $numberLong is not a valid int64 integer', 'BSON_READ_CANONICAL_DATE');
 
 /** BSON_READ_CANONICAL_DATE: `{ "$date": { "$numberLong": "<ms>" } }` is read; the core `$date` handles every other form. */
 const readCanonicalDate: ReadHook = (form: JsonValue, ctx: DecodeContext) => {
   if (!hasExactKeys(form, ['$numberLong'])) return { matched: false };
   const text = form.$numberLong;
   if (typeof text !== 'string' || !/^-?[0-9]+$/.test(text)) return { matched: false };
-  const ms = BigInt(text);
-  if (ms < INT64_MIN || ms > INT64_MAX) {
-    return ctx.malformed('$date $numberLong is not a valid int64 integer', 'BSON_READ_CANONICAL_DATE');
-  }
+  // An integer with more than 19 significant digits is outside int64: fail before BigInt, whose
+  // conversion of a long text is slow on some runtimes (quadratic on Bun). Leading zeros stay valid.
+  const negative = text.startsWith('-');
+  const digits = text.slice(negative ? 1 : 0).replace(/^0+(?=.)/, '');
+  if (digits.length > MAX_INT64_DIGITS) return notInt64(ctx);
+  const ms = BigInt(negative ? `-${digits}` : digits);
+  if (ms < INT64_MIN || ms > INT64_MAX) return notInt64(ctx);
   if (ms < -MAX_TIME || ms > MAX_TIME) {
     return ctx.malformed('$date $numberLong is outside the range of a Date', 'BSON_READ_CANONICAL_DATE');
   }
