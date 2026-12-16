@@ -58,6 +58,38 @@ text: >
 ```
 
 ```yaml rule
+code: BIGINT_LIMIT
+requirement: MAY
+since: 0.3.0
+text: >
+  An implementation MAY limit the number of digits of a `$bigint` it
+  serializes or deserializes, counted without the leading `-`. When the
+  limit is exceeded, the implementation MUST fail, rather than truncate
+  or round the value.
+```
+
+```yaml rule
+code: SYMBOL_REGISTRY_LIMIT
+requirement: MAY
+since: 0.3.0
+text: >
+  An implementation MAY limit the registered symbols
+  (`TYPE_SYMBOL_REGISTERED`) it deserializes: the length of each registry
+  key, counted in UTF-16 code units, and the number of distinct registry
+  keys in one deserialization, a limit that MAY be zero. When a limit is
+  exceeded, deserialization MUST fail without adding the key that exceeds
+  it to the global symbol registry.
+```
+
+:::note[Rationale]
+Both limits protect a receiver of untrusted input. Converting a decimal string to a `BigInt` costs more than linear time in some runtimes, so a single long `$bigint` can stall a process; its form has no leading zeros (`TYPE_BIGINT`), so the number of digits is the size of the integer. A key added to the global symbol registry by `Symbol.for` is never released in some engines (V8), so every new registry key read from input stays in memory until the process ends. A length limit bounds what one key costs and a count limit bounds what one deserialization adds; a limit of zero keeps input from adding anything to the registry. The limits are on deserializing registered symbols only, because serializing one never adds a key.
+:::
+
+:::tip[Example]
+With a limit of 3 digits, `{ "$bigint": "-999" }` is read and `{ "$bigint": "1000" }` fails. With a limit of one registry key, `[{ "$symbol": { "for": "a" } }, { "$symbol": { "for": "a" } }]` is read (one distinct key) and `[{ "$symbol": { "for": "a" } }, { "$symbol": { "for": "b" } }]` fails. Unique symbols (`{ "$symbol": "a" }`) never count.
+:::
+
+```yaml rule
 code: TAG_ALLOWLIST
 requirement: MAY
 text: >

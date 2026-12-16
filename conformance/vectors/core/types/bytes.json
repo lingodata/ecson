@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $bytes (section 3.9)",
 "cases": [
   {"name":"serialize ArrayBuffer","rule":["TYPE_BYTES","TYPE_BYTES_TYPES"],"op":"serialize","input":{"type":"bytes","kind":"ArrayBuffer","base64":"AQID"},"expect":"{\"$bytes\":{\"type\":\"ArrayBuffer\",\"data\":\"AQID\"}}"},

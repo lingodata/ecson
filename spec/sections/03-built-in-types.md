@@ -102,6 +102,10 @@ text: >
 A string is used instead of a JSON number because JSON parsers commonly convert numbers to IEEE 754 doubles, which lose precision beyond 2^53: only integers in the range [-(2^53)+1, (2^53)-1] are interoperable ([RFC 8259, section 6](https://www.rfc-editor.org/rfc/rfc8259#section-6)), and I-JSON recommends encoding larger integers as JSON strings ([RFC 7493, section 2.2](https://www.rfc-editor.org/rfc/rfc7493#section-2.2)).
 :::
 
+:::note
+An implementation may limit the number of digits it accepts (`BIGINT_LIMIT`, section 5.2).
+:::
+
 ## 3.3 `$number`
 
 Represents the IEEE 754 values that JSON cannot express.
@@ -233,6 +237,10 @@ text: >
 | `Symbol("id")` | `{ "$symbol": "id" }` |
 | `Symbol()` | `{ "$symbol": "" }` |
 | `Symbol.for("app.key")` | `{ "$symbol": { "for": "app.key" } }` |
+:::
+
+:::note
+Deserializing a registered symbol adds its key to the global symbol registry, where some engines keep it until the process ends. An implementation may limit the length and the number of the registry keys it reads (`SYMBOL_REGISTRY_LIMIT`, section 5.2).
 :::
 
 ## 3.7 `$set`

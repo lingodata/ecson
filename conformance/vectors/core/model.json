@@ -1,4 +1,4 @@
-{"format":1,"spec":"ecson","specVersion":"0.2.0","title":"__proto__ and duplicate keys","cases":[
+{"format":1,"spec":"ecson","specVersion":"0.3.0","title":"__proto__ and duplicate keys","cases":[
   {"name":"toJSON is not called: a member named toJSON is just a member","rule":["OUTPUT_JSON","SERIALIZE_ORDER_SCOPE"],"op":"serialize","input":{"type":"object","value":{"a":1,"toJSON":2}},"expect":"{\"a\":1,\"toJSON\":2}"},
   {"name":"members named like prototype methods are plain members","rule":"OUTPUT_JSON","op":"serialize","input":{"type":"object","value":{"constructor":1,"toString":2,"hasOwnProperty":3,"valueOf":4}},"expect":"{\"constructor\":1,\"toString\":2,\"hasOwnProperty\":3,\"valueOf\":4}"},
   {"name":"__proto__ in the input is an own key","rule":["TYPED_PLAIN_OTHERWISE","PROTO_OWN_PROPERTY"],"op":"deserialize","input":"{\"__proto__\":{\"polluted\":true}}","expect":{"type":"object","entries":[["__proto__",{"type":"object","value":{"polluted":true}}]]},"note":"docs/spec-issues.md item 6: __proto__ never becomes the prototype. Hosts compare the member, so a host that sets the prototype fails this case."},

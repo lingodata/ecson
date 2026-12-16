@@ -1,4 +1,4 @@
-{"format":1,"spec":"ecson","specVersion":"0.2.0","title":"Tag ownership and namespaces (section 6)","cases":[
+{"format":1,"spec":"ecson","specVersion":"0.3.0","title":"Tag ownership and namespaces (section 6)","cases":[
   {"name":"core tag $date cannot be defined","rule":"TAG_RESERVED","op":"defineType","input":{"tag":"$date"},"error":{"rule":"TAG_RESERVED","category":"registry"}},
   {"name":"core tag $bigint cannot be defined","rule":"TAG_RESERVED","op":"defineType","input":{"tag":"$bigint"},"error":{"rule":"TAG_RESERVED","category":"registry"}},
   {"name":"core tag $number cannot be defined","rule":"TAG_RESERVED","op":"defineType","input":{"tag":"$number"},"error":{"rule":"TAG_RESERVED","category":"registry"}},

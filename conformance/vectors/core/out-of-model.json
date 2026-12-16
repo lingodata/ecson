@@ -1,4 +1,4 @@
-{"format":1,"spec":"ecson","specVersion":"0.2.0","title":"Values outside the model (section 5.5)","cases":[
+{"format":1,"spec":"ecson","specVersion":"0.3.0","title":"Values outside the model (section 5.5)","cases":[
   {"name":"function at the top level","rule":["FUNCTION_NOT_SERIALIZED","OUT_OF_MODEL_JSON"],"op":"serialize","input":{"type":"host","name":"function"},"expect":"null","note":"Functions are never serialized; at the top level, as anywhere outside an object member, they become null (docs/spec-issues.md item 23)."},
   {"name":"class-instance at the top level","rule":["OUT_OF_MODEL_JSON","SERIALIZE_ORDER"],"op":"serialize","input":{"type":"host","name":"class-instance"},"expect":"{\"x\":1}","note":"Own enumerable string-keyed properties, as JSON.stringify writes them."},
   {"name":"error at the top level","rule":["OUT_OF_MODEL_JSON","SERIALIZE_ORDER"],"op":"serialize","input":{"type":"host","name":"error"},"expect":"{}","note":"Without the $error type set, an error is an object without own enumerable properties."},

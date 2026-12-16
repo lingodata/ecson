@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $bigint (section 3.2)",
 "cases": [
   {"name":"serialize zero","rule":"TYPE_BIGINT","op":"serialize","input":{"type":"bigint","value":"0"},"expect":"{\"$bigint\":\"0\"}"},

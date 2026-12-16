@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $date (section 3.1)",
 "cases": [
   {"name":"serialize epoch zero as string","rule":"TYPE_DATE_STRING","op":"serialize","input":{"type":"date","value":"1970-01-01T00:00:00.000Z"},"expect":"{\"$date\":\"1970-01-01T00:00:00.000Z\"}"},

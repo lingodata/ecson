@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $regexp (section 3.5)",
 "cases": [
   {"name":"serialize simple anchored with i","rule":"TYPE_REGEXP","op":"serialize","input":{"type":"regexp","source":"^foo","flags":"i"},"expect":"{\"$regexp\":{\"source\":\"^foo\",\"flags\":\"i\"}}"},

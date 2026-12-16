@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $map (section 3.8)",
 "cases": [
   {"name":"serialize empty map","rule":"TYPE_MAP","op":"serialize","input":{"type":"map","entries":[]},"expect":"{\"$map\":[]}"},

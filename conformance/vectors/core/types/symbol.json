@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $symbol (section 3.6)",
 "cases": [
   {"name":"serialize unique symbol","rule":"TYPE_SYMBOL_UNIQUE","op":"serialize","input":{"type":"symbol","description":"id"},"expect":"{\"$symbol\":\"id\"}"},

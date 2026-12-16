@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $undefined (section 3.4)",
 "cases": [
   {"name":"serialize undefined at root","rule":"TYPE_UNDEFINED","op":"serialize","input":{"type":"undefined"},"expect":"{\"$undefined\":true}"},

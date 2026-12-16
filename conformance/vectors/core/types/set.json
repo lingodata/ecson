@@ -1,7 +1,7 @@
 {
 "format": 1,
 "spec": "ecson",
-"specVersion": "0.2.0",
+"specVersion": "0.3.0",
 "title": "Built-in type $set (section 3.7)",
 "cases": [
   {"name":"serialize empty set","rule":"TYPE_SET","op":"serialize","input":{"type":"set","values":[]},"expect":"{\"$set\":[]}"},

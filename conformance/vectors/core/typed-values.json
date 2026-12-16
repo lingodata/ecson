@@ -1,4 +1,4 @@
-{"format":1,"spec":"ecson","specVersion":"0.2.0","title":"Typed values (section 1)","cases":[
+{"format":1,"spec":"ecson","specVersion":"0.3.0","title":"Typed values (section 1)","cases":[
   {"name":"control characters in a string are escaped","rule":["OUTPUT_JSON"],"op":"serialize","input":{"type":"object","value":{"s":"\u0000\u0001\u001f\b\t\n\f\r"}},"expect":"{\"s\":\"\\u0000\\u0001\\u001f\\b\\t\\n\\f\\r\"}"},
   {"name":"lone high surrogate yields valid JSON","rule":"OUTPUT_JSON","op":"serialize","input":{"type":"object","value":{"s":"\ud800"}},"expect":"{\"s\":\"\\ud800\"}","note":"A lone surrogate cannot be encoded in UTF-8; the output must escape it (\\ud800) to stay valid JSON."},
   {"name":"lone low surrogate yields valid JSON","rule":"OUTPUT_JSON","op":"serialize","input":["\udc00"],"expect":"[\"\\udc00\"]"},

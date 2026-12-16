@@ -1,4 +1,4 @@
-{"format":1,"spec":"ecson","specVersion":"0.2.0","title":"JSON5 input (section 8.2)","cases":[
+{"format":1,"spec":"ecson","specVersion":"0.3.0","title":"JSON5 input (section 8.2)","cases":[
   {"name":"spec example: unquoted keys, comment and trailing comma","rule":"JSON5_INPUT","op":"deserialize","input":"{\n  createdAt: { $date: \"2024-01-15T00:00:00.000Z\" }, // unquoted key, comment\n  tags: { $set: [\"a\", \"b\",] },                       // trailing comma\n}","expect":{"type":"object","value":{"createdAt":{"type":"date","value":"2024-01-15T00:00:00.000Z"},"tags":{"type":"set","values":["a","b"]}}},"options":{"json5":true}},
   {"name":"line comment","rule":"JSON5_INPUT","op":"deserialize","input":"// leading\n{\"a\":1} // trailing","expect":{"type":"object","value":{"a":1}},"options":{"json5":true}},
   {"name":"block comment","rule":"JSON5_INPUT","op":"deserialize","input":"/* c */ {\"a\" /* x */ : /* y */ 1 /* z */}","expect":{"type":"object","value":{"a":1}},"options":{"json5":true}},

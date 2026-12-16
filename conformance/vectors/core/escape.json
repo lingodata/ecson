@@ -1,4 +1,4 @@
-{"format":1,"spec":"ecson","specVersion":"0.2.0","title":"Escape convention (section 2)","cases":[
+{"format":1,"spec":"ecson","specVersion":"0.3.0","title":"Escape convention (section 2)","cases":[
   {"name":"dollar key is escaped","rule":"ESCAPE_SERIALIZE","op":"serialize","input":{"type":"object","value":{"$price":10}},"expect":"{\"$$price\":10}"},
   {"name":"double dollar key gets a third dollar","rule":"ESCAPE_SERIALIZE","op":"serialize","input":{"type":"object","value":{"$$price":10}},"expect":"{\"$$$price\":10}"},
   {"name":"escaped key is unescaped","rule":"ESCAPE_DESERIALIZE","op":"deserialize","input":"{\"$$price\":10}","expect":{"type":"object","value":{"$price":10}}},
